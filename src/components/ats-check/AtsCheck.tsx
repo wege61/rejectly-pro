@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { track } from "@/lib/analytics";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import styled, { css, keyframes } from "styled-components";
@@ -570,6 +571,7 @@ export function AtsCheck() {
       setLinesOn(0);
       setChecksOn(0);
       setStage("scanning");
+      track("scan_started", { source: "ats_check" });
       const started = Date.now();
       try {
         const cvText = await getText();
@@ -582,6 +584,7 @@ export function AtsCheck() {
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.result) throw new Error(data.error || "We couldn't read that file. Try a PDF or DOCX with real text in it.");
         setResult(data.result);
+        track("scan_completed", { source: "ats_check", score: data.result.overallScore });
         // Let the reading play for about as long as the request took, at least a moment.
         const elapsed = Date.now() - started;
         const total = reduce ? 0 : Math.max(1600 - elapsed, 900);
@@ -592,6 +595,7 @@ export function AtsCheck() {
         for (let i = 1; i <= 19; i++) timers.current.push(setTimeout(() => setChecksOn(i), total * 0.25 + (total * 0.7 * i) / 19));
         timers.current.push(setTimeout(() => setStage("result"), total + 450));
       } catch (e) {
+        track("scan_failed", { source: "ats_check" });
         setStage("upload");
         setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
       }

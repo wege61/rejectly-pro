@@ -4,6 +4,7 @@ import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ROUTES } from "@/lib/constants";
+import { track } from "@/lib/analytics";
 import styled from "styled-components";
 
 /* ------------------------------------------------------
@@ -52,7 +53,12 @@ function AuthCallbackInner() {
       try {
         // 1️⃣ PKCE oturum değişimi
         if (code) {
-          await supabase.auth.exchangeCodeForSession(code);
+          const { data } = await supabase.auth.exchangeCodeForSession(code);
+          // A Google login whose account is minutes old is a sign-up.
+          const created = data.user?.created_at ? Date.parse(data.user.created_at) : 0;
+          if (created && Date.now() - created < 10 * 60 * 1000) {
+            track("sign_up", { method: "google" });
+          }
           router.push(redirectTo);
           return;
         }

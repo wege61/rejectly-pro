@@ -5,6 +5,7 @@ import StyledComponentsRegistry from "@/lib/registry";
 import Providers from "@/components/Providers";
 import { OrganizationSchema, WebSiteSchema, ProductSchema } from "@/components/seo/StructuredData";
 import { WebVitals } from "@/components/analytics/WebVitals";
+import { GA_MEASUREMENT_ID } from "@/lib/analytics";
 
 declare global {
   interface Window {
@@ -255,7 +256,7 @@ export default function RootLayout({
       <body suppressHydrationWarning>
         {/* Google Analytics */}
         <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-8P38Q6H1DG"
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
           strategy="afterInteractive"
         />
         <Script id="google-analytics" strategy="afterInteractive">
@@ -263,7 +264,7 @@ export default function RootLayout({
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            gtag('config', 'G-8P38Q6H1DG');
+            gtag('config', '${GA_MEASUREMENT_ID}');
           `}
         </Script>
 

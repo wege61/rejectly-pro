@@ -3,8 +3,8 @@
 import styled, { keyframes } from 'styled-components';
 import { createPortal } from 'react-dom';
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { PRICING, ROUTES } from '@/lib/constants';
+import { PRICING } from '@/lib/constants';
+import { startCheckout, type PlanId } from '@/lib/checkout';
 
 const fadeIn = keyframes`
   from { opacity: 0; }
@@ -300,7 +300,8 @@ interface NoCreditsModalProps {
 
 export function NoCreditsModal({ isOpen, onClose }: NoCreditsModalProps) {
   const [mounted, setMounted] = useState(false);
-  const router = useRouter();
+  const [busy, setBusy] = useState<PlanId | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -327,9 +328,17 @@ export function NoCreditsModal({ isOpen, onClose }: NoCreditsModalProps) {
     return () => document.removeEventListener('keydown', handleEscape);
   }, [isOpen, onClose]);
 
-  const handleBuyPackage = (packageId: string) => {
-    onClose();
-    router.push(`${ROUTES.APP.BILLING}?package=${packageId}`);
+  // Straight to Stripe, and back to this same page afterwards, so the visitor
+  // lands where they were instead of on /billing.
+  const handleBuyPackage = async (packageId: PlanId) => {
+    setBusy(packageId);
+    setError(null);
+    try {
+      await startCheckout(packageId);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "We couldn't open checkout. Please try again.");
+      setBusy(null);
+    }
   };
 
   if (!isOpen || !mounted) return null;
@@ -360,8 +369,8 @@ export function NoCreditsModal({ isOpen, onClose }: NoCreditsModalProps) {
             <PackagePrice>
               ${PRICING.SINGLE.price}
             </PackagePrice>
-            <BuyButton onClick={() => handleBuyPackage(PRICING.SINGLE.id)}>
-              Buy Now
+            <BuyButton disabled={busy !== null} onClick={() => handleBuyPackage(PRICING.SINGLE.id)}>
+              {busy === PRICING.SINGLE.id ? 'Opening checkout…' : 'Buy Now'}
             </BuyButton>
           </PackageCard>
 
@@ -373,8 +382,8 @@ export function NoCreditsModal({ isOpen, onClose }: NoCreditsModalProps) {
               ${PRICING.STARTER.price}
               <span> (${(PRICING.STARTER.price / PRICING.STARTER.credits).toFixed(1)}/credit)</span>
             </PackagePrice>
-            <BuyButton $primary onClick={() => handleBuyPackage(PRICING.STARTER.id)}>
-              Buy Now
+            <BuyButton $primary disabled={busy !== null} onClick={() => handleBuyPackage(PRICING.STARTER.id)}>
+              {busy === PRICING.STARTER.id ? 'Opening checkout…' : 'Buy Now'}
             </BuyButton>
           </PackageCard>
 
@@ -385,12 +394,13 @@ export function NoCreditsModal({ isOpen, onClose }: NoCreditsModalProps) {
               ${PRICING.PRO.price}
               <span>/mo</span>
             </PackagePrice>
-            <BuyButton onClick={() => handleBuyPackage(PRICING.PRO.id)}>
-              Go Pro
+            <BuyButton disabled={busy !== null} onClick={() => handleBuyPackage(PRICING.PRO.id)}>
+              {busy === PRICING.PRO.id ? 'Opening checkout…' : 'Go Pro'}
             </BuyButton>
           </PackageCard>
         </PackagesGrid>
 
+        {error && <FooterText role="alert" style={{ color: 'var(--rj-pen)' }}>{error}</FooterText>}
         <FooterText>
           All payments are securely processed by <a href="https://stripe.com" target="_blank" rel="noopener noreferrer">Stripe</a>.
         </FooterText>

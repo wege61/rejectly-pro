@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { checkoutRequestSchema, validateRequest } from '@/lib/validations';
 import { hasActiveSubscription } from '@/lib/credits';
 import { findStripeCustomerId } from '@/lib/subscriptions';
+import { gaMetadata } from '@/lib/analytics-server';
 
 export async function POST(req: NextRequest) {
   try {
@@ -67,6 +68,8 @@ export async function POST(req: NextRequest) {
         credits: plan.credits.toString(),
         planType: plan.type,
         planName: plan.name,
+        // Lets the webhook send `purchase` to GA4 under this visitor's session.
+        ...gaMetadata((name) => req.cookies.get(name)?.value),
       },
     });
 

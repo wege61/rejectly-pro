@@ -1,6 +1,7 @@
 'use client';
 
 import styled from 'styled-components';
+import { track } from '@/lib/analytics';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card } from '@/components/ui/Card';
@@ -344,6 +345,7 @@ export default function BillingPage() {
     try {
       const returnUrl = `${window.location.origin}/billing`;
       
+      track('begin_checkout', { price_id: priceId, mode });
       const response = await fetch('/api/stripe/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

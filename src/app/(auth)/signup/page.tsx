@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { track } from '@/lib/analytics';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signUp, signInWithGoogle } from '@/lib/auth';
@@ -43,6 +44,7 @@ export default function SignupPage() {
     setBusy(true);
     try {
       await signUp(email.trim(), password, name.trim(), token);
+      track('sign_up', { method: 'email' });
       router.push(info.redirect);
     } catch (err) {
       const text = err instanceof Error ? err.message : 'We couldn’t create your account. Please try again.';

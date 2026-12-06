@@ -2,7 +2,8 @@ import { jsPDF } from "jspdf";
 import { GeneratedCV } from "@/types/cv";
 import { loadFontsToDocument } from "./fontLoader";
 import { COLOR_TEMPLATES } from "./colorTemplates";
-import { detectLocale, CV_HEADINGS, PRESENT_MAP } from "@/lib/languageUtils";
+import { detectLocale, CV_HEADINGS } from "@/lib/languageUtils";
+import { PDF_COLORS, PDF_FONTS, PDF_MARGIN, PDF_SPACING, cvLocale, formatDateRange, parseDateForSort } from "./cvLayout";
 
 function hexToRgb(hex: string): [number, number, number] {
   const h = hex.replace('#', '');
@@ -14,33 +15,6 @@ export interface CVPDFOptions {
   colorTemplate?: string;
   photoBase64?: string;
 }
-
-const PRESENT_WORDS = ['present', 'devam', 'halen', 'günümüz', ...Object.values(PRESENT_MAP).map(p => p.toLowerCase())];
-
-const parseDateForSort = (dateStr?: string | null) => {
-  if (!dateStr || dateStr.trim() === '') return 0;
-  const lower = dateStr.toLowerCase();
-  if (PRESENT_WORDS.some(word => lower.includes(word))) {
-    return Infinity;
-  }
-  const d = new Date(dateStr);
-  if (!isNaN(d.getTime())) {
-    return d.getTime();
-  }
-  const match = dateStr.match(/\d{4}/);
-  if (match) {
-    return parseInt(match[0]) * 31556952000;
-  }
-  return 0;
-};
-
-/** "Start — End", or whichever side exists. A missing end date is shown as missing, never as "Present". */
-const formatDateRange = (start?: string | null, end?: string | null) => {
-  const s = start?.trim();
-  const e = end?.trim();
-  if (s && e) return s === e ? s : `${s} — ${e}`;
-  return s || e || '';
-};
 
 const getColorTemplateHex = (templateName?: string): string | null => {
   if (!templateName) return null;
@@ -88,47 +62,27 @@ async function renderCVPDF(
 
   await loadFontsToDocument(doc);
 
-  const marginX = 18;
-  const marginY = 16;
+  const marginX: number = PDF_MARGIN.x;
+  const marginY: number = PDF_MARGIN.y;
   const contentWidth = pageWidth - 2 * marginX;
   let yPosition = marginY;
 
-  const FONTS = {
-    name: 22,
-    section: 10.5,
-    title: 10.5,
-    subtitle: 9.5,
-    date: 9,
-    body: 9.5,
-  };
+  const FONTS = PDF_FONTS;
 
   // Line heights shrink less than gaps so text never overlaps.
   const lineDensity = Math.max(density, 0.92);
   const SPACING = {
-    line: 4.4 * lineDensity,    // between wrapped lines of the same paragraph/bullet
-    bullet: 5.2 * lineDensity,  // from one bullet to the next
-    entryGap: 3.5 * density,    // after each job/project/degree
-    row: 4.8 * lineDensity,     // after a title row or subtitle row
-    paragraph: 5 * lineDensity, // summary/skills/languages lines
+    line: PDF_SPACING.line * lineDensity,
+    bullet: PDF_SPACING.bullet * lineDensity,
+    entryGap: PDF_SPACING.entryGap * density,
+    row: PDF_SPACING.row * lineDensity,
+    paragraph: PDF_SPACING.paragraph * lineDensity,
   };
 
-  const COLORS = {
-    theme: themeColor,
-    main: '#1a1a1a',
-    secondary: '#444444',
-    light: '#666666',
-    bullet: '#333333',
-    contact: '#555555'
-  };
+  const COLORS = { theme: themeColor, ...PDF_COLORS };
 
   const experience = cv.experience || [];
-  const allText = [
-    cv.summary,
-    ...experience.map(e => `${e.title} ${(e.bullets || []).join(" ")}`)
-  ].join(" ");
-  // Older CVs don't record their language, so fall back to detecting it.
-  const lang = cv.language && CV_HEADINGS[cv.language] ? cv.language : detectLocale(allText);
-  const L = { ...CV_HEADINGS['en'], ...(CV_HEADINGS[lang] || {}) };
+  const { lang, L } = cvLocale(cv);
 
   const checkPageBreak = (requiredMM: number) => {
     if (yPosition + requiredMM > pageHeight - marginY) {

@@ -18,7 +18,8 @@ import {
 import { ATSFullResult } from "@/components/ats";
 import { useCreditConfirm } from "@/hooks/useCreditConfirm";
 import { useAuth } from "@/hooks/useAuth";
-import { loadScan, clearScan } from "@/lib/ats/savedScan";
+import { loadScan, clearScan, saveScan } from "@/lib/ats/savedScan";
+import type { ATSCheckResult } from "@/types/atsCheck";
 import { LoadingModal } from "@/components/ui/LoadingModal";
 import { Drawer, DrawerHeader, DrawerTitle, DrawerBody } from "@/components/ui/Drawer";
 import { FileUpload } from "@/components/ui/FileUpload";
@@ -30,6 +31,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { HistoryGridSkeleton } from "@/components/skeletons/HistoryGridSkeleton";
+import { PaperFix } from "@/components/paper/PaperFix";
 
 // Common Icons
 const ArrowRightIcon = () => (
@@ -2635,6 +2637,8 @@ export default function DashboardATSOptimizerPage() {
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [_file, setFile] = useState<File | null>(null);
   const [cvText, setCvText] = useState<string | null>(null);
+  const [fileName, setFileName] = useState("resume.pdf");
+  const [justPaid, setJustPaid] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [atsResult, setAtsResult] = useState<ATSResult | null>(null);
   const [optimizationResult, setOptimizationResult] = useState<OptimizationResult | null>(null);
@@ -2663,7 +2667,7 @@ export default function DashboardATSOptimizerPage() {
   const [isDeleting, setIsDeleting] = useState(false);
 
   // Credits system
-  const { credits, isLoading: isLoadingCredits } = useCredits();
+  const { credits, isLoading: isLoadingCredits, refreshCredits } = useCredits();
   const router = useRouter();
   const creditConfirm = useCreditConfirm();
   const { user } = useAuth();
@@ -2676,16 +2680,49 @@ export default function DashboardATSOptimizerPage() {
 
   // Coming from the free scan on /ats-check ("Fix it for me"): pick up that scan
   // so the visitor goes straight to optimizing instead of uploading again.
+  // Also back from Stripe (?payment=success|cancelled): the scored resume was kept in
+  // this browser before checkout, so the buyer lands on it again, ready to optimize.
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("from") !== "scan") return;
-    const saved = loadScan();
+    const params = new URLSearchParams(window.location.search);
+    const fromScan = params.get("from") === "scan";
+    const payment = params.get("payment");
+    if (!fromScan && !payment) return;
     window.history.replaceState(null, "", window.location.pathname);
-    if (!saved) return;
-    clearScan();
-    setCvText(saved.text);
-    setAtsResult(saved.result as unknown as ATSResult);
-    setStep("result");
+    const saved = loadScan();
+    if (saved) {
+      setCvText(saved.text);
+      setFileName(saved.fileName || "resume.pdf");
+      setAtsResult(saved.result as unknown as ATSResult);
+      setStep("result");
+    }
+    if (payment === "success") {
+      if (saved) {
+        // The page waits for the credits itself and then carries on with the fix.
+        setJustPaid(true);
+        return;
+      }
+      toast.success("Payment received. Your credits are on their way.");
+      // The Stripe webhook can land a few seconds after the redirect.
+      let tries = 0;
+      refreshCredits();
+      const poll = setInterval(() => {
+        tries += 1;
+        refreshCredits();
+        if (tries >= 5) clearInterval(poll);
+      }, 2000);
+      return () => clearInterval(poll);
+    }
   }, []);
+
+  // Keep the scored resume in this browser while it waits to be optimized, so a trip
+  // to checkout (or a reload) doesn't lose it. Cleared once the optimized CV exists.
+  useEffect(() => {
+    if (step === "result" && cvText && atsResult) {
+      saveScan({ fileName, text: cvText, result: atsResult as unknown as ATSCheckResult });
+    } else if (step === "optimized") {
+      clearScan();
+    }
+  }, [step, cvText, atsResult, fileName]);
 
   // Fetch existing CVs when showing the list (in modal)
   useEffect(() => {
@@ -2782,6 +2819,7 @@ export default function DashboardATSOptimizerPage() {
 
     setError(null);
     setCvText(cv.text);
+    setFileName(cv.title || "resume.pdf");
     setCurrentDocumentId(cv.id); // Remember the ID for photo extraction later
     setIsUploadModalOpen(false); // Close modal
     setStep("analyzing"); // Start analysis flow
@@ -2791,7 +2829,8 @@ export default function DashboardATSOptimizerPage() {
       const analyzeResponse = await fetch("/api/ats/check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cvText: cv.text, useAI: true }),
+        // The deterministic scorer: the same one the free scan and the fix use.
+        body: JSON.stringify({ cvText: cv.text, useAI: false }),
       });
 
       if (!analyzeResponse.ok) {
@@ -2822,6 +2861,7 @@ export default function DashboardATSOptimizerPage() {
     if (!file) return;
 
     setFile(file);
+    setFileName(file.name);
     setError(null);
     setIsUploadModalOpen(false); // Close modal immediately
     setStep("analyzing"); // Show loading
@@ -2870,7 +2910,8 @@ export default function DashboardATSOptimizerPage() {
       const analyzeResponse = await fetch("/api/ats/check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cvText: parsedText, useAI: true }),
+        // The deterministic scorer: the same one the free scan and the fix use.
+        body: JSON.stringify({ cvText: parsedText, useAI: false }),
       });
 
       if (!analyzeResponse.ok) {
@@ -3032,6 +3073,30 @@ export default function DashboardATSOptimizerPage() {
     setCurrentDocumentId(null);
     setIsUploadModalOpen(false); // Ensure modal is closed
   };
+
+  // A scored resume opens as the page itself: notes in the margin, pay, fix, download.
+  if ((step === "result" || step === "optimizing") && cvText) {
+    return (
+      <PaperFix
+        fileName={fileName}
+        cvText={cvText}
+        credits={credits.credits}
+        hasSubscription={credits.hasSubscription}
+        creditsLoading={isLoadingCredits}
+        justPaid={justPaid}
+        refreshCredits={refreshCredits}
+        onExit={() => {
+          setJustPaid(false);
+          clearScan();
+          handleReset();
+        }}
+        onFixed={() => {
+          clearScan();
+          fetchOptimizedHistory();
+        }}
+      />
+    );
+  }
 
   // Main Render
   return (

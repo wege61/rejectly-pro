@@ -4,6 +4,7 @@ import { openai, AI_MODEL } from "@/lib/ai/client";
 import { generateATSOptimizationPrompt } from "@/lib/ai/prompts";
 import { getUserAccessStatus, consumeCredit, refundCredit, hasProRunsLeft, proRunsUsedUp } from "@/lib/credits";
 import { generateCVPDF } from "@/lib/pdf/cvGenerator";
+import { INK } from "@/lib/pdf/cvLayout";
 import { GeneratedCV } from "@/types/cv";
 import { ATSOptimizationResult } from "@/types/atsCheck";
 import { postProcessCVForATS, GeneratedCVData } from "@/lib/ats/utils";
@@ -157,6 +158,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Printed in ink unless a colour was chosen; the page shows it the same way.
+    if (!colorTemplateKey) optimizedCV.themeColor = INK;
     const pdfDoc = await generateCVPDF(optimizedCV, undefined, {
       colorTemplate: colorTemplateKey || undefined,
       photoBase64: finalPhotoBase64 || undefined,
@@ -299,7 +302,9 @@ export async function POST(request: NextRequest) {
       })),
       optimizedCVId: savedCV?.id || "",
       contactName: contactName,
-      optimizedAtsResult: optimizedAtsResult
+      optimizedAtsResult: optimizedAtsResult,
+      // The rewritten resume itself, so the page can show it in place of the original.
+      cv: optimizedCV,
     };
 
     return NextResponse.json({

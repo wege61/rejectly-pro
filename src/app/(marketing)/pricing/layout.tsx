@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { BreadcrumbSchema } from "@/components/seo/StructuredData";
-import { PRICING_FAQS } from "@/components/marketing/pricing/faq";
+import { PRICING_QA } from "@/components/pricing/qa";
 import { PRICING } from "@/lib/constants";
 
 const TITLE = "Pricing: Free ATS Scan, Credits from $2 | Rejectly.pro";
-const DESCRIPTION = `The ATS scan and job match demo are free. A Job Match or ATS Optimizer run is 1 credit ($${PRICING.SINGLE.price}), ${PRICING.STARTER.credits} credits are $${PRICING.STARTER.price}, or Pro is $${PRICING.PRO.price}/month for ${PRICING.PRO.runsPerPeriod} runs. Credits never expire.`;
+const DESCRIPTION = `The ATS scan, job matching and cover letters are free. A tailored or fixed resume is 1 credit ($${PRICING.SINGLE.price}), ${PRICING.STARTER.credits} credits are $${PRICING.STARTER.price}, or Pro is $${PRICING.PRO.price}/month for ${PRICING.PRO.runsPerPeriod} runs. Credits never expire.`;
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -33,10 +33,10 @@ export const metadata: Metadata = {
 const faqJsonLd = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: PRICING_FAQS.map((f) => ({
+  mainEntity: PRICING_QA.map((f) => ({
     "@type": "Question",
-    name: f.question,
-    acceptedAnswer: { "@type": "Answer", text: f.answer },
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
   })),
 };
 

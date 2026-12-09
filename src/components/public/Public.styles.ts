@@ -183,7 +183,15 @@ export const PublicRoot = styled.div`
 }
 & .pb-btn:active { transform: scale(.97); }
 & .pb-btn.two { color: var(--ink); background: rgba(255, 255, 255, .75); box-shadow: inset 0 0 0 .5px rgba(13, 14, 16, .12); padding: 0 18px; }
+/* a counter inside the pill */
+& .pb-stp { display: flex; align-items: center; gap: 4px; flex: none; }
+& .pb-stp button { width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .75); box-shadow: inset 0 0 0 .5px rgba(13, 14, 16, .14); font: 500 22px/1 var(--ui); color: var(--ink); cursor: pointer; }
+& .pb-stp button:disabled { opacity: .35; cursor: default; }
+& .pb-stp b { min-width: 76px; text-align: center; font: 600 16px/1.15 var(--ui); font-variant-numeric: tabular-nums; }
+& .pb-stp b small { display: block; font: 400 11.5px var(--ui); color: var(--ink-3); }
 @media (max-width: 560px) {
+  & .pb-pill .pb-hide-p { display: none; }
+  & .pb-stp b { min-width: 58px; }
   & .pb-pill { padding-left: 18px; }
   & .pb-tx { font-size: 14.5px; }
   & .pb-tx small { display: none; }

@@ -1,35 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { track } from "@/lib/analytics";
-import { contactLine } from "@/lib/pdf/cvLayout";
 import type { Asks } from "@/lib/match/asks";
 import type { SourcedLetter } from "@/lib/letters/sourced";
-import type { GeneratedCV } from "@/types/cv";
 import { Shell } from "./Shell";
-import { Band, LetterDoc, Sheet, letterParagraphs, longDate, shortDate } from "./Paper";
+import { longDate } from "./Paper";
 import { jobLabel } from "./jobData";
-import { LetterMargin, LetterPage, useLetter, type LetterRow } from "./LetterView";
+import { JobPage, prefetchJob } from "./JobPage";
+import { readLetter, type LetterRow } from "./LetterView";
+import { useDeskFit } from "./MatchingView";
 
-/* Letters: no index page. The latest letter lies open at real size; the others wait in a deck
-   on the left, each a small page under its job's band. A job with a tailored resume and no
-   letter is a dashed page in the deck: open it and the pill offers to write it. */
+/*
+ * Letters: a folder. There is no list page: the newest letter lies open, and it works exactly
+ * as it does on its job's page. Every other letter is its job's black band, sticking up above
+ * the page like a folder tab. A red dot: that letter has a line the resume doesn't back.
+ * A dashed tab: a tailored job with no letter yet; open it and the pill offers to write it.
+ * On narrow screens the tabs are a row that scrolls, above the page.
+ */
 
 interface Item {
   reportId: string;
   company: string;
   role: string;
-  cv: GeneratedCV | null;
   letter: LetterRow | null;
   at: string;
 }
-
-const TONES = ["professional", "friendly", "formal"] as const;
-const LENGTHS = ["short", "medium", "long"] as const;
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function useLetters() {
   const { user } = useAuth();
@@ -41,7 +39,7 @@ function useLetters() {
       const [{ data: reports }, { data: letters }] = await Promise.all([
         supabase
           .from("reports")
-          .select("id, job_ids, generated_cv, created_at, asks:score_breakdown->asks")
+          .select("id, job_ids, created_at, asks:score_breakdown->asks")
           .eq("user_id", user.id)
           .not("generated_cv", "is", null)
           .order("created_at", { ascending: false })
@@ -66,7 +64,7 @@ function useLetters() {
           .map((r) => {
             const { company, role } = jobLabel(r.asks as Asks | null, titleOf.get((r.job_ids as string[])?.[0]) || "");
             const letter = letterOf.get(r.id) || null;
-            return { reportId: r.id, company, role, cv: (r.generated_cv as GeneratedCV | null) || null, letter, at: letter?.created_at || r.created_at };
+            return { reportId: r.id, company, role, letter, at: letter?.created_at || r.created_at };
           })
           // Letters newest first, then the jobs still waiting for one.
           .sort((a, b) => Number(!!b.letter) - Number(!!a.letter) || +new Date(b.at) - +new Date(a.at))
@@ -77,285 +75,218 @@ function useLetters() {
 }
 
 export function Letters({ initial }: { initial?: string }) {
+  const { user } = useAuth();
   const { items, setItems } = useLetters();
   const [openId, setOpenId] = useState<string | null>(initial || null);
-  const [opts, setOpts] = useState(false);
-  const [tone, setTone] = useState<(typeof TONES)[number]>("professional");
-  const [length, setLength] = useState<(typeof LENGTHS)[number]>("medium");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
-  const [narrow, setNarrow] = useState(false);
-  const [editing, setEditing] = useState(false);
-  const [reading, setReading] = useState(false);
-  const boxRef = useRef<HTMLDivElement>(null);
-
   const item = items?.find((i) => i.reportId === openId) || items?.[0] || null;
-  const letter = item?.letter || null;
-  const model = useLetter(letter);
-  const name = item ? item.company || item.role || "this job" : "";
+  const current = item?.reportId ?? null;
+
+  // the first tabs are read ahead, so opening one shows its letter at once
+  useEffect(() => {
+    if (user && items) items.slice(0, 6).forEach((i) => prefetchJob(user.id, i.reportId));
+  }, [user, items]);
 
   const open = useCallback((id: string) => {
     setOpenId(id);
-    setOpts(false);
-    setEditing(false);
-    setError("");
     const url = new URL(window.location.href);
     url.searchParams.set("r", id);
     window.history.replaceState(null, "", url.toString());
     document.getElementById("dk-desk")?.scrollTo({ top: 0 });
   }, []);
 
+  const onLetter = useCallback(
+    (row: LetterRow) =>
+      setItems((list) => {
+        const at = list?.find((i) => i.reportId === current);
+        if (!list || !at || at.letter === row) return list;
+        return list.map((i) => (i === at ? { ...i, letter: row } : i));
+      }),
+    [current, setItems]
+  );
+
+  const tabs = useCallback(
+    (narrow: boolean) => (items && current ? <Tabs items={items} current={current} narrow={narrow} onOpen={open} onPeek={(id) => user && prefetchJob(user.id, id)} /> : null),
+    [items, current, open, user]
+  );
+  const mode = useMemo(() => ({ tabs, onLetter }), [tabs, onLetter]);
+
+  if (items && !items.length) return <NoLetters name={(user?.user_metadata?.name as string | undefined) || ""} />;
+  if (!current) return <Shell current="letters">{null}</Shell>;
+  return <JobPage key={current} id={current} letters={mode} />;
+}
+
+/* ---------- the tabs ---------- */
+
+function Tabs({ items, current, narrow, onOpen, onPeek }: { items: Item[]; current: string; narrow: boolean; onOpen: (id: string) => void; onPeek: (id: string) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [hidden, setHidden] = useState<string[]>([]);
+  const [menu, setMenu] = useState(false);
+  const list = narrow ? items : items.filter((i) => i.reportId !== current);
+
+  // wide: the tabs start after the open page's band, and only whole tabs show; the rest gather in "+N"
   useLayoutEffect(() => {
-    const fit = () => {
-      const isNarrow = window.innerWidth < 1180;
-      setNarrow(isNarrow);
-      const desk = document.getElementById("dk-desk");
-      const box = boxRef.current;
-      if (!desk || !box) return;
-      const cs = getComputedStyle(desk);
-      const room = desk.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      box.style.setProperty("--pz", Math.max(0.3, Math.min(1, (room - 150 - 280 - 72) / 793.7)).toFixed(4));
-    };
-    fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-  }, [items]);
-
-  const write = useCallback(async () => {
-    if (!item) return;
-    setBusy(true);
-    setError("");
-    try {
-      const res = await fetch("/api/cover-letter/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reportId: item.reportId, tone, length, language: "en", existingLetterId: item.letter?.id }),
+    const row = ref.current;
+    if (!row || narrow) return;
+    const place = () => {
+      const band = row.parentElement?.querySelector<HTMLElement>(".dk-band.dk-clip");
+      row.style.left = `${40 + (band?.offsetWidth ?? 0) + 8}px`;
+      const tabs = [...row.querySelectorAll<HTMLElement>(".dk-ftab[data-id]")];
+      tabs.forEach((t) => (t.hidden = false));
+      const room = row.clientWidth - 64;
+      const out: string[] = [];
+      tabs.forEach((t) => {
+        if (out.length || t.offsetLeft + t.offsetWidth > room) {
+          t.hidden = true;
+          out.push(t.dataset.id!);
+        }
       });
-      const data = await res.json().catch(() => ({}));
-      const c = data.coverLetter;
-      if (!res.ok || !c?.content) throw new Error(data.error || "We couldn't write it. Try again.");
-      const row: LetterRow = { id: c.id, content: c.content, tone: c.tone, length: c.length, created_at: new Date().toISOString(), sourced: c.sourced || null };
-      setItems((list) => (list ? list.map((i) => (i.reportId === item.reportId ? { ...i, letter: row, at: row.created_at } : i)) : list));
-      track("letter_written", { tone, length, from: "letters" });
-      setOpts(false);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "That didn't work.");
-    } finally {
-      setBusy(false);
-    }
-  }, [item, tone, length, setItems]);
+      setHidden((h) => (h.join() === out.join() ? h : out));
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(row);
+    document.fonts?.ready.then(place);
+    return () => ro.disconnect();
+  }, [narrow, list]);
 
-  const pdf = useCallback(async () => {
-    if (!item?.letter) return;
-    const { generateLetterPDF } = await import("@/lib/pdf/letterPdf");
-    const doc = await generateLetterPDF({
-      paragraphs: letterParagraphs(item.letter.content),
-      name: item.cv?.contact?.name,
-      contact: item.cv ? contactLine(item.cv) : undefined,
-      date: longDate(item.letter.created_at),
-    });
-    const who = (item.cv?.contact?.name || "Cover").replace(/[^\p{L}\p{N} ]/gu, "").trim().replace(/\s+/g, "_");
-    doc.save(`${who}_Cover_Letter_${(item.company || "job").replace(/[^\p{L}\p{N}]/gu, "")}.pdf`);
-    track("letter_downloaded", { from: "letters" });
-  }, [item]);
+  // narrow: the open letter's tab in view
+  useEffect(() => {
+    if (!narrow) return;
+    ref.current?.querySelector<HTMLElement>(".dk-ftab.dk-on")?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [narrow, current]);
 
-  const copy = useCallback(async () => {
-    if (!item?.letter) return;
-    await navigator.clipboard.writeText(letterParagraphs(item.letter.content).join("\n\n"));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
-  }, [item]);
+  useEffect(() => {
+    if (!menu) return;
+    const down = (e: PointerEvent) => !(e.target as HTMLElement).closest(".dk-fmore, .dk-fmenu") && setMenu(false);
+    document.addEventListener("pointerdown", down);
+    return () => document.removeEventListener("pointerdown", down);
+  }, [menu]);
 
-  // Done editing: save it and read it back against the resume.
-  const check = useCallback(async () => {
-    if (!item?.letter) return;
-    const paragraphs = [...document.querySelectorAll<HTMLElement>(".dk-lpage p[data-edit]")].map((p) => p.innerText.trim()).filter(Boolean);
-    setReading(true);
-    setError("");
-    try {
-      const res = await fetch(`/api/letters/${item.letter.id}/check`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paragraphs }) });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.sourced) throw new Error(data.error || "We couldn't read it back. Try again.");
-      const row: LetterRow = { ...item.letter, content: data.content, sourced: data.sourced };
-      setItems((list) => (list ? list.map((i) => (i.reportId === item.reportId ? { ...i, letter: row } : i)) : list));
-      setEditing(false);
-      track("letter_edited", {});
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "That didn't work.");
-    } finally {
-      setReading(false);
-    }
-  }, [item, setItems]);
-
-  const pill = (() => {
-    if (!item) return null;
-    if (reading)
-      return (
-        <div className="dk-pane">
-          <span className="dk-tx" aria-live="polite">
-            <b className="dk-dots">Reading it against your resume</b>
-            <small className="dk-hideP">Anything it doesn&apos;t back gets the red pen.</small>
-          </span>
-          <div className="dk-progress" aria-hidden="true" />
-        </div>
-      );
-    if (editing)
-      return (
-        <div className="dk-pane">
-          <span className="dk-tx">
-            {error ? <b className="dk-err">{error}</b> : <b>Edit it right on the page.</b>}
-            <small className="dk-hideP">When you&apos;re done, we read it against your resume.</small>
-          </span>
-          <button type="button" className="dk-btn dk-two" onClick={() => setEditing(false)}>
-            Cancel
-          </button>
-          <button type="button" className="dk-btn" onClick={check}>
-            Done
-          </button>
-        </div>
-      );
-    if (busy)
-      return (
-        <div className="dk-pane">
-          <span className="dk-tx" aria-live="polite">
-            <b className="dk-dots">Writing your letter</b>
-            <small className="dk-hideP">From your resume&apos;s own lines, then read back against it.</small>
-          </span>
-          <div className="dk-progress" aria-hidden="true" />
-        </div>
-      );
-    if (!letter || opts)
-      return (
-        <div className="dk-pane dk-opts">
-          <div className="dk-rows">
-            <div className="dk-r">
-              <span>Tone</span>
-              {TONES.map((t) => (
-                <button key={t} type="button" aria-pressed={tone === t} onClick={() => setTone(t)}>
-                  {cap(t)}
-                </button>
-              ))}
-            </div>
-            <div className="dk-r">
-              <span>Length</span>
-              {LENGTHS.map((l) => (
-                <button key={l} type="button" aria-pressed={length === l} onClick={() => setLength(l)}>
-                  {cap(l)}
-                </button>
-              ))}
-            </div>
-            {error && <small className="dk-err">{error}</small>}
-          </div>
-          {letter && (
-            <button type="button" className="dk-x" onClick={() => setOpts(false)} aria-label="Keep this letter">
-              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                <path d="M2 2l8 8M10 2l-8 8" />
-              </svg>
-            </button>
-          )}
-          <button type="button" className="dk-btn" onClick={write}>
-            {letter ? "Rewrite it" : "Write it"}
-          </button>
-        </div>
-      );
+  const tab = (i: Item) => {
+    const reds = i.letter ? readLetter(i.letter).reds : 0;
+    const label = i.company || i.role || "Job posting";
     return (
-      <div className="dk-pane">
-        <span className="dk-tx">
-          {!model?.sourced ? (
-            <>
-              <b>Written before sources.</b>
-              <small className="dk-hideP">Rewrite it to see where each line comes from.</small>
-            </>
-          ) : model.reds ? (
-            <>
-              <b className="dk-err">
-                {model.reds} {model.reds === 1 ? "line isn't" : "lines aren't"} on your resume.
-              </b>
-              <small className="dk-hideP">They&apos;ll read both. Cut it, or add it to your resume if it&apos;s true.</small>
-            </>
-          ) : (
-            <>
-              <b>Every line is from your resume.</b>
-              <small className="dk-hideP">Click the page to edit it. {model.words} words.</small>
-            </>
-          )}
-        </span>
-        <button type="button" className="dk-btn dk-two dk-hideP" onClick={() => setOpts(true)}>
-          Rewrite
-        </button>
-        <button type="button" className="dk-btn dk-two" onClick={copy}>
-          {copied ? "Copied" : "Copy"}
-        </button>
-        <button type="button" className="dk-btn" onClick={pdf}>
-          PDF
-        </button>
-      </div>
+      <button
+        key={i.reportId}
+        type="button"
+        data-id={i.reportId}
+        className={`dk-ftab ${i.letter ? "" : "dk-none"} ${i.reportId === current ? "dk-on" : ""}`}
+        aria-current={i.reportId === current ? "page" : undefined}
+        aria-label={`${label}${i.letter ? "" : ", no letter yet"}${reds ? `, ${reds === 1 ? "a line isn't" : `${reds} lines aren't`} on your resume` : ""}`}
+        onPointerEnter={() => onPeek(i.reportId)}
+        onFocus={() => onPeek(i.reportId)}
+        onClick={() => {
+          setMenu(false);
+          onOpen(i.reportId);
+        }}
+      >
+        {reds > 0 && <i className="dk-rd" aria-hidden="true" />}
+        {label}
+      </button>
     );
-  })();
-
-  if (items && !items.length)
-    return (
-      <Shell current="letters">
-        <div className="dk-inner">
-          <h1 className="dk-say">
-            No letters yet. <em>A letter comes free with each tailored resume.</em>
-          </h1>
-          <Link className="dk-btn dk-start" href="/jobs">
-            Go to your jobs
-          </Link>
-        </div>
-      </Shell>
-    );
+  };
 
   return (
-    <Shell current="letters" title={item ? `Letter · ${name}` : " "} narrow={narrow} className="dk-jobdesk dk-letters" pill={item ? <div className="dk-pill">{pill}</div> : null}>
-      {items && item && (
-        <div className="dk-work">
-          <nav className="dk-rail dk-deck" aria-label="Your letters">
-            {items.map((i) => (
-              <button key={i.reportId} type="button" className="dk-leaf" aria-current={i === item ? "page" : undefined} onClick={() => open(i.reportId)}>
-                {i.letter ? (
-                  <Sheet>
-                    <LetterDoc content={i.letter.content} name={i.cv?.contact?.name} />
-                  </Sheet>
-                ) : (
-                  <span className="dk-slot" />
-                )}
-                <Band company={i.company} role={i.company ? i.role : ""} />
-                <span>{i.letter ? shortDate(i.letter.created_at) : "Waiting"}</span>
+    <nav className={`dk-ftabs ${narrow ? "dk-frow" : ""}`} ref={ref} aria-label="Your letters">
+      {list.map(tab)}
+      {!narrow && hidden.length > 0 && (
+        <button type="button" className="dk-ftab dk-fmore" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
+          +{hidden.length}
+        </button>
+      )}
+      {menu && (
+        <div className="dk-fmenu" role="menu">
+          {items
+            .filter((i) => hidden.includes(i.reportId))
+            .map((i) => (
+              <button
+                key={i.reportId}
+                type="button"
+                role="menuitem"
+                onPointerEnter={() => onPeek(i.reportId)}
+                onClick={() => {
+                  setMenu(false);
+                  onOpen(i.reportId);
+                }}
+              >
+                <b>{i.company || i.role || "Job posting"}</b>
+                <small>{i.letter ? (i.company && i.role ? i.role : "Letter") : "No letter yet"}</small>
               </button>
             ))}
-          </nav>
-          <div className="dk-pagebox" ref={boxRef}>
-            {letter && !opts && !busy ? (
-              <LetterPage
-                key={`${letter.id}-${editing}`}
-                editing={editing}
-                onEdit={reading ? undefined : () => setEditing(true)}
-                letter={letter} name={item.cv?.contact?.name} contact={item.cv ? contactLine(item.cv) : ""} date={longDate(letter.created_at)} narrow={narrow} label={`Your letter for ${name}`} />
-            ) : (
-              <div className="dk-slotpage">
-                <div>
-                  <b>Your letter for {name}</b>
-                  <span>
-                    {busy ? (
-                      <>Every line from your resume, then read back against it.</>
-                    ) : (
-                      <>
-                        Written from your tailored resume and this posting.
-                        <br />
-                        Pick a tone below. Free.
-                      </>
-                    )}
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-          {letter && !opts && !busy && !narrow && !editing && <LetterMargin letter={letter} page={item.reportId} />}
         </div>
       )}
+    </nav>
+  );
+}
+
+/* ---------- no letters at all: your own letterhead, waiting ---------- */
+
+function NoLetters({ name }: { name: string }) {
+  const { narrow, pz } = useDeskFit();
+  return (
+    <Shell
+      current="letters"
+      narrow={narrow}
+      className="dk-jobdesk dk-onejob dk-inletters"
+      pill={
+        <div className="dk-pill">
+          <div className="dk-pane">
+            <span className="dk-tx">
+              <b>Letters come after a tailored resume.</b>
+              <small className="dk-hideP">Tailor one on any job. Its letter is free.</small>
+            </span>
+            <Link className="dk-btn" href="/jobs">
+              Open Jobs
+            </Link>
+          </div>
+        </div>
+      }
+    >
+      <div className={`dk-one ${narrow ? "dk-n" : ""}`}>
+        <aside className="dk-marg">
+          <div className="dk-verdict">
+            <h2>No letters yet.</h2>
+            <p className="dk-vsub">Each one is written for one job, from your resume&apos;s own lines. It comes after a tailored resume.</p>
+          </div>
+        </aside>
+        <div className="dk-stk">
+          <div className="dk-zoom" style={narrow ? undefined : { zoom: pz }}>
+            <div className="dk-band dk-clip dk-ghost">
+              <b>Your next job</b>
+            </div>
+            <div className="dk-front">
+              <article className="dk-page dk-lpage dk-lskel dk-dashpage" aria-label="Your next letter, not written yet">
+                <div className="dk-doc dk-letter">
+                  {name && (
+                    <div className="dk-from">
+                      <b>{name}</b>
+                    </div>
+                  )}
+                  <div className="dk-date">{longDate(new Date().toISOString())}</div>
+                  <p>Dear hiring team,</p>
+                  {[
+                    [100, 94, 62],
+                    [100, 97, 100, 48],
+                    [100, 92, 71],
+                    [58],
+                  ].map((ws, i) => (
+                    <div className="dk-lns" key={i}>
+                      {ws.map((w, j) => (
+                        <i key={j} style={{ width: `${w}%` }} />
+                      ))}
+                    </div>
+                  ))}
+                  <p className="dk-sig">
+                    Sincerely,
+                    <br />
+                    {name}
+                  </p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
     </Shell>
   );
 }

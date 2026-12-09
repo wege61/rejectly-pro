@@ -50,8 +50,7 @@ export function MatchingView({
   shake?: number;
 }) {
   const [phase, setPhase] = useState<"raw" | "list">(instant ? "list" : "raw");
-  const [narrow, setNarrow] = useState(false);
-  const [pz, setPz] = useState(1);
+  const { narrow, pz } = useDeskFit();
   const workRef = useRef<HTMLDivElement>(null);
   const postRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
@@ -63,23 +62,6 @@ export function MatchingView({
     const t = setTimeout(() => setPhase("list"), reduce ? 0 : 1100);
     return () => clearTimeout(t);
   }, [instant]);
-
-  // the job page's sizes, so nothing moves when it takes over
-  useLayoutEffect(() => {
-    const fit = () => {
-      const desk = document.getElementById("dk-desk");
-      if (!desk) return;
-      const cs = getComputedStyle(desk);
-      const room = desk.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      const isNarrow = window.innerWidth < 1100;
-      setNarrow(isNarrow);
-      const beside = room >= 1330;
-      setPz(isNarrow ? 1 : Math.max(0.6, Math.min(1, (room - 330 - 64 - (beside ? 150 : 0)) / 793.7)));
-    };
-    fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-  }, []);
 
   const asks = useMemo(() => postingAsks(posting), [posting]);
   const listed = asks.length >= 3;
@@ -292,6 +274,28 @@ export function MatchingView({
       </div>
     </Shell>
   );
+}
+
+/** The job page's sizes: narrow below 1100px, else the page's zoom beside a 330px margin. */
+export function useDeskFit() {
+  const [narrow, setNarrow] = useState(false);
+  const [pz, setPz] = useState(1);
+  useLayoutEffect(() => {
+    const fit = () => {
+      const desk = document.getElementById("dk-desk");
+      if (!desk) return;
+      const cs = getComputedStyle(desk);
+      const room = desk.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const isNarrow = window.innerWidth < 1100;
+      setNarrow(isNarrow);
+      const beside = room >= 1330;
+      setPz(isNarrow ? 1 : Math.max(0.6, Math.min(1, (room - 330 - 64 - (beside ? 150 : 0)) / 793.7)));
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
+  return { narrow, pz };
 }
 
 /** The posting's first line, when it reads like a title ("Data Analyst at Brightline"); else nothing. */

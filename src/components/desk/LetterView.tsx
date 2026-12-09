@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useMemo, type CSSProperties, type ReactNode } from "react";
 import type { SourcedLetter } from "@/lib/letters/sourced";
 import { Marked, letterParagraphs } from "./Paper";
 
@@ -63,8 +63,12 @@ interface Para {
 
 /** The letter's paragraphs with what to mark in each, and the resume lines behind each. */
 export function useLetter(letter: LetterRow | null) {
-  return useMemo(() => {
-    if (!letter) return null;
+  return useMemo(() => (letter ? readLetter(letter) : null), [letter]);
+}
+
+/** A letter read against its sources: its paragraphs with their marks, and the lines nothing backs. */
+export function readLetter(letter: LetterRow) {
+  {
     const all = letterParagraphs(letter.content);
     const src = letter.sourced?.paragraphs || [];
     const paras: Para[] = all.map((text) => {
@@ -111,7 +115,7 @@ export function useLetter(letter: LetterRow | null) {
     const words = paras.slice(1, -1).reduce((n, p) => n + p.text.split(/\s+/).length, 0);
     const gap = (letter.sourced?.gaps || []).find((g) => letter.content.toLowerCase().includes(g.toLowerCase()));
     return { paras, sourced, reds, words, gap };
-  }, [letter]);
+  }
 }
 
 function Text({ p, k, active }: { p: Para; k: number; active?: string | null }) {
@@ -243,55 +247,3 @@ export function LetterPage({
   );
 }
 
-/** Beside the page: each paragraph's resume lines, level with the paragraph. */
-export function LetterMargin({ letter, page }: { letter: LetterRow; page?: string }) {
-  const model = useLetter(letter);
-  const ref = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    const margin = ref.current;
-    if (!margin) return;
-    const place = () => {
-      const base = margin.getBoundingClientRect().top;
-      let last = 34;
-      margin.querySelectorAll<HTMLElement>("[data-at]").forEach((g) => {
-        const a = document.getElementById(g.dataset.at!);
-        if (!a) return;
-        const y = Math.max(a.getBoundingClientRect().top - base, last + 14);
-        g.style.top = `${y}px`;
-        last = y + g.offsetHeight;
-      });
-      margin.style.minHeight = `${last + 40}px`;
-    };
-    place();
-    const ro = new ResizeObserver(place);
-    ro.observe(document.body);
-    const t = setTimeout(place, 400);
-    return () => {
-      ro.disconnect();
-      clearTimeout(t);
-    };
-  }, [model, page]);
-  if (!model) return null;
-  return (
-    <aside className="dk-margin dk-lmargin" ref={ref} aria-label="Where each line comes from">
-      {model.sourced && (
-        <div className="dk-key">
-          <span className="dk-ky">From your resume</span>
-          {model.reds > 0 && <span className="dk-kr">Not on your resume</span>}
-        </div>
-      )}
-      {model.paras.map((p, i) =>
-        p.strips.length || p.red.length ? (
-          <div className="dk-lgrp" key={i} data-at={`dk-lp-${i}`}>
-            <Strips p={p} />
-          </div>
-        ) : null
-      )}
-      {model.gap && (
-        <p className="dk-lgap" data-at={`dk-lp-${model.paras.findIndex((p) => p.text.toLowerCase().includes(model.gap!.toLowerCase()))}`}>
-          {model.gap} is named as a gap, not claimed.
-        </p>
-      )}
-    </aside>
-  );
-}

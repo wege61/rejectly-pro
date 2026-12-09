@@ -63,46 +63,70 @@ async function post(url: string, body: unknown) {
   return { res, data };
 }
 
+type Supabase = ReturnType<typeof createClient>;
+
+/** Jobs already read this session, so a page opened again (a letter's tab) shows at once. */
+const jobCache = new Map<string, Job>();
+
+async function loadJob(supabase: Supabase, userId: string, id: string): Promise<Job | null> {
+  const { data: r } = await supabase
+    .from("reports")
+    .select("id, cv_id, job_ids, fit_score, pro, generated_cv, optimized_score, asks:score_breakdown->asks, missing:score_breakdown->components->hardSkills->missingSkills")
+    .eq("id", id)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (!r) return null;
+  const jobId = (r.job_ids as string[])?.[0];
+  const [jobDoc, cvDoc, letter, resumes] = await Promise.all([
+    supabase.from("documents").select("title, text").eq("id", jobId).maybeSingle(),
+    supabase.from("documents").select("text").eq("id", r.cv_id).maybeSingle(),
+    supabase.from("cover_letters").select("id, content, tone, length, created_at, sourced:structured_content->sourced").eq("report_id", id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("documents").select("id, title, created_at").eq("user_id", userId).eq("type", "cv").order("created_at", { ascending: false }).limit(8),
+  ]);
+  return {
+    fit: r.fit_score ?? 0,
+    pro: !!r.pro,
+    cv: (r.generated_cv as GeneratedCV | null) || null,
+    tailored: r.generated_cv ? (r.optimized_score ?? null) : null,
+    missing: (r.missing as MissingSkill[] | null) || null,
+    asks: (r.asks as Asks | null) || null,
+    title: jobDoc.data?.title || "",
+    posting: jobDoc.data?.text || "",
+    original: cvDoc.data?.text || "",
+    letter: (letter.data as Letter | null) || null,
+    jobId,
+    cvId: r.cv_id,
+    resumes: resumes.data || [],
+  };
+}
+
+/** Read a job ahead of time, so its page opens with nothing to wait for. */
+export function prefetchJob(userId: string, id: string) {
+  if (jobCache.has(id)) return;
+  loadJob(createClient(), userId, id).then((j) => j && !jobCache.has(id) && jobCache.set(id, j));
+}
+
 function useJob(id: string) {
   const { user } = useAuth();
-  const [job, setJob] = useState<Job | null>(null);
+  const [job, setJob] = useState<Job | null>(() => jobCache.get(id) ?? null);
   const [missingReport, setMissingReport] = useState(false);
 
   useEffect(() => {
     if (!user) return;
-    const supabase = createClient();
-    (async () => {
-      const { data: r } = await supabase
-        .from("reports")
-        .select("id, cv_id, job_ids, fit_score, pro, generated_cv, optimized_score, asks:score_breakdown->asks, missing:score_breakdown->components->hardSkills->missingSkills")
-        .eq("id", id)
-        .eq("user_id", user.id)
-        .maybeSingle();
-      if (!r) return setMissingReport(true);
-      const jobId = (r.job_ids as string[])?.[0];
-      const [jobDoc, cvDoc, letter, resumes] = await Promise.all([
-        supabase.from("documents").select("title, text").eq("id", jobId).maybeSingle(),
-        supabase.from("documents").select("text").eq("id", r.cv_id).maybeSingle(),
-        supabase.from("cover_letters").select("id, content, tone, length, created_at, sourced:structured_content->sourced").eq("report_id", id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
-        supabase.from("documents").select("id, title, created_at").eq("user_id", user.id).eq("type", "cv").order("created_at", { ascending: false }).limit(8),
-      ]);
-      setJob({
-        fit: r.fit_score ?? 0,
-        pro: !!r.pro,
-        cv: (r.generated_cv as GeneratedCV | null) || null,
-        tailored: r.generated_cv ? (r.optimized_score ?? null) : null,
-        missing: (r.missing as MissingSkill[] | null) || null,
-        asks: (r.asks as Asks | null) || null,
-        title: jobDoc.data?.title || "",
-        posting: jobDoc.data?.text || "",
-        original: cvDoc.data?.text || "",
-        letter: (letter.data as Letter | null) || null,
-        jobId,
-        cvId: r.cv_id,
-        resumes: resumes.data || [],
-      });
-    })();
+    let live = true;
+    loadJob(createClient(), user.id, id).then((j) => {
+      if (!live) return;
+      if (!j) return setMissingReport(true);
+      setJob(j);
+    });
+    return () => {
+      live = false;
+    };
   }, [id, user]);
+
+  useEffect(() => {
+    if (job) jobCache.set(id, job);
+  }, [id, job]);
 
   // Postings matched before the current asks get them now, once.
   useEffect(() => {
@@ -250,10 +274,17 @@ interface Opened {
   noteTop: number;
 }
 
-export function JobPage({ id, initial }: { id: string; initial?: string }) {
+/** On Letters the job page shows only its letter, with the other letters as tabs above it. */
+export interface LettersMode {
+  tabs: (narrow: boolean) => ReactNode;
+  /** A letter was written or changed here: its tab should say so. */
+  onLetter?: (row: LetterRow) => void;
+}
+
+export function JobPage({ id, initial, letters }: { id: string; initial?: string; letters?: LettersMode }) {
   const { job, setJob, missingReport } = useJob(id);
   const { credits, refreshCredits, openNoCreditsModal } = useCredits();
-  const [front, setFront] = useState<Front>(initial === "letter" ? "letter" : "resume");
+  const [front, setFront] = useState<Front>(letters || initial === "letter" ? "letter" : "resume");
   const [busy, setBusy] = useState<"" | "credit" | "tailor" | "letter" | "reading">("");
   const [late, setLate] = useState(false);
   const [error, setError] = useState("");
@@ -338,6 +369,12 @@ export function JobPage({ id, initial }: { id: string; initial?: string }) {
     return out;
   }, [answered, narrow]);
   const hotKey = hot >= 0 ? tied[hot]?.key ?? null : null;
+
+  const onLetter = letters?.onLetter;
+  const letterRow = job?.letter;
+  useEffect(() => {
+    if (letterRow) onLetter?.(letterRow);
+  }, [letterRow, onLetter]);
 
   const loaded = !!job;
   useEffect(() => {
@@ -697,7 +734,7 @@ export function JobPage({ id, initial }: { id: string; initial?: string }) {
 
   if (missingReport)
     return (
-      <Shell current="jobs" title="Not found" back={{ href: ROUTES.APP.JOBS, label: "Jobs" }}>
+      <Shell current={letters ? "letters" : "jobs"} title="Not found" back={{ href: ROUTES.APP.JOBS, label: "Jobs" }}>
         <div className="dk-inner">
           <h1 className="dk-say">
             This job isn&apos;t on your desk. <em>It may have been deleted.</em>
@@ -723,6 +760,8 @@ export function JobPage({ id, initial }: { id: string; initial?: string }) {
           </div>
         }
       />
+    ) : letters ? (
+      <Shell current="letters">{null}</Shell>
     ) : (
       <Shell current="jobs" title=" " back={{ href: ROUTES.APP.JOBS, label: "Jobs" }}>
         {null}
@@ -840,7 +879,7 @@ export function JobPage({ id, initial }: { id: string; initial?: string }) {
         );
       return (
         <div className="dk-pane">
-          <span className="dk-tx">
+          <span className={`dk-tx ${err ? "" : "dk-hideP"}`}>
             <b>{rewrite ? "Write it again." : "Free with the tailored resume."}</b>
             {err || <small className="dk-hideP">Every line from your resume.</small>}
           </span>
@@ -974,9 +1013,20 @@ export function JobPage({ id, initial }: { id: string; initial?: string }) {
           )
         ) : (
           <>
-            <h2>{busy === "letter" ? "Reading your resume." : "Your letter, written over your resume."}</h2>
-            <p className="dk-vsub">{busy === "letter" ? "Each line it uses, it takes from your resume." : "Every line will come from the page underneath."}</p>
+            <h2>{busy === "letter" ? "Reading your resume." : letters ? `No letter for ${name} yet.` : "Your letter, written over your resume."}</h2>
+            <p className="dk-vsub">
+              {busy === "letter" ? "Each line it uses, it takes from your resume." : letters ? "It's written from your tailored resume's own lines. Free." : "Every line will come from the page underneath."}
+            </p>
           </>
+        )}
+        {letters && showLetter && job.letter && (
+          <p className="dk-lmeta">
+            <span>Written {shortDate(job.letter.created_at)}</span>
+            <span className="dk-hideP">
+              {cap(job.letter.tone || "professional")} · {cap(job.letter.length || "medium")}
+            </span>
+            <Link href={`/jobs/${id}`}>Open the job ›</Link>
+          </p>
         )}
       </div>
       {showLetter && !editing && tip && (
@@ -991,8 +1041,8 @@ export function JobPage({ id, initial }: { id: string; initial?: string }) {
             <b>Where is that from?</b>
             Tap a yellow line. The page opens there, with your resume underneath.
           </span>
-          <button type="button" aria-label="Close tip" onClick={tipSeen}>
-            ×
+          <button type="button" onClick={tipSeen}>
+            Got it
           </button>
         </div>
       )}
@@ -1105,20 +1155,22 @@ export function JobPage({ id, initial }: { id: string; initial?: string }) {
           Hold to compare
         </button>
       )}
-      <button type="button" className={`dk-glass dk-ulab ${front === "resume" && job.cv && !job.letter ? "dk-next" : ""}`} onClick={() => flip()}>
-        <DocIcon />
-        {front === "resume" ? "Letter" : "Resume"}
-      </button>
+      {!letters && (
+        <button type="button" className={`dk-glass dk-ulab ${front === "resume" && job.cv && !job.letter ? "dk-next" : ""}`} onClick={() => flip()}>
+          <DocIcon />
+          {front === "resume" ? "Letter" : "Resume"}
+        </button>
+      )}
     </div>
   );
 
   return (
     <Shell
-      current="jobs"
-      title={name}
+      current={letters ? "letters" : "jobs"}
+      title={letters ? undefined : name}
       narrow={narrow}
-      back={{ href: ROUTES.APP.JOBS, label: "Jobs" }}
-      className="dk-jobdesk dk-onejob"
+      back={letters ? undefined : { href: ROUTES.APP.JOBS, label: "Jobs" }}
+      className={`dk-jobdesk dk-onejob ${letters ? "dk-inletters" : ""}`}
       pill={
         <div className={`dk-pill ${nudge ? "dk-nudge" : ""}`} key={nudge}>
           {menu && (
@@ -1150,6 +1202,7 @@ export function JobPage({ id, initial }: { id: string; initial?: string }) {
           {front === "resume" ? resumeMargin : letterMargin}
         </aside>
 
+        {letters && narrow && letters.tabs(true)}
         <div className="dk-stk" ref={stackRef} onClick={onStackClick} style={opened ? { marginBottom: opened.gap * (narrow ? 1 : pz) } : undefined}>
           {chips}
           {pop && (
@@ -1162,6 +1215,7 @@ export function JobPage({ id, initial }: { id: string; initial?: string }) {
             </div>
           )}
           <div className="dk-zoom" style={narrow ? undefined : { zoom: pz }}>
+            {letters && !narrow && letters.tabs(false)}
             <div
               ref={underRef}
               className={`dk-under2 ${front === "letter" ? "dk-ur" : job.letter ? "" : "dk-dash"} ${opened ? "dk-see" : ""} ${opened?.red ? "dk-gone" : ""}`}
@@ -1169,7 +1223,7 @@ export function JobPage({ id, initial }: { id: string; initial?: string }) {
               onClick={(e) => {
                 e.stopPropagation();
                 if (opened) closeOpen();
-                else flip();
+                else if (!letters) flip();
               }}
               aria-hidden="true"
             >

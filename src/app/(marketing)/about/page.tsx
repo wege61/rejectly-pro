@@ -1,11 +1,5 @@
-import { AboutPage } from "@/components/about/AboutPage";
-import { Footer } from "@/components/ui/Footer";
+import { About } from "@/components/about/About";
 
-export default function About() {
-  return (
-    <>
-      <AboutPage />
-      <Footer />
-    </>
-  );
+export default function AboutPage() {
+  return <About />;
 }

@@ -191,6 +191,8 @@ export const PublicRoot = styled.div`
 & .pb-stp b small { display: block; font: 400 11.5px var(--ui); color: var(--ink-3); }
 @media (max-width: 560px) {
   & .pb-pill .pb-hide-p { display: none; }
+  & .pb-pill:has(.pb-hide-p) .pb-pane { justify-content: flex-end; }
+  & .pb-pill:has(.pb-hide-p) .pb-pane > .pb-btn { flex: 1; }
   & .pb-stp b { min-width: 58px; }
   & .pb-pill { padding-left: 18px; }
   & .pb-tx { font-size: 14.5px; }

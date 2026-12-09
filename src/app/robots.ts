@@ -39,6 +39,8 @@ export default function robots(): MetadataRoute.Robots {
           '/settings/*',
           '/billing',
           '/billing/*',
+          '/account',
+          '/account/*',
           '/analyze',
           '/analyze/*',
           '/jobs',

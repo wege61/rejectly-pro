@@ -136,8 +136,9 @@ export const ROUTES = {
     JOBS: "/jobs",
     ANALYZE: "/analyze",
     COVER_LETTERS: "/cover-letters",
-    BILLING: "/billing",
-    SETTINGS: "/settings",
+    ACCOUNT: "/account",
+    BILLING: "/account",
+    SETTINGS: "/account",
   },
 } as const;
 

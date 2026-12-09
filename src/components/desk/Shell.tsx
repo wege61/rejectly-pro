@@ -31,7 +31,7 @@ export function Shell({
   className?: string;
   /** A page inside a section: a glass "‹ Jobs" in place of the wordmark, on every screen. */
   back?: { href: string; label: string };
-  current: IndexKey;
+  current: IndexKey | null;
   /** On a phone, a page inside a section shows "‹ Desk" and its title instead of the index. */
   title?: string;
   narrow?: boolean;
@@ -88,7 +88,7 @@ export function Shell({
         </nav>
         {title && <span className="dk-ttl">{title}</span>}
         <span className="dk-me" ref={meRef}>
-          <Link className="dk-cr" href={ROUTES.APP.BILLING}>
+          <Link className="dk-cr" href={ROUTES.APP.ACCOUNT}>
             {credits.hasSubscription ? (
               <b>Pro</b>
             ) : (
@@ -102,12 +102,12 @@ export function Shell({
           </button>
           {menu && (
             <div className="dk-menu" role="menu">
-              {user?.email && <small>{user.email}</small>}
-              <Link role="menuitem" href={ROUTES.APP.BILLING}>
-                Billing
-              </Link>
-              <Link role="menuitem" href={ROUTES.APP.SETTINGS}>
-                Settings
+              <div className="dk-who">
+                {user?.user_metadata?.name && <b>{user.user_metadata.name}</b>}
+                {user?.email}
+              </div>
+              <Link role="menuitem" href={ROUTES.APP.ACCOUNT} onClick={() => setMenu(false)}>
+                Account and credits <span>{credits.hasSubscription ? "Pro" : credits.credits}</span>
               </Link>
               <hr />
               <button role="menuitem" type="button" onClick={() => signOut()}>

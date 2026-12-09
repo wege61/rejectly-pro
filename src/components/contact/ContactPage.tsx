@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import styled, { css, keyframes } from "styled-components";
 import { ROUTES } from "@/lib/constants";
@@ -242,6 +242,11 @@ const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 export function ContactPage() {
   const [email, setEmail] = useState("");
   const [topic, setTopic] = useState<ContactTopic>("question");
+  // Sent here from somewhere that knows what it's about (the account's "Ask for a refund").
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("topic");
+    if (t && t in CONTACT_TOPICS) setTopic(t as ContactTopic);
+  }, []);
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
   const [errors, setErrors] = useState<{ email?: boolean; message?: boolean }>({});

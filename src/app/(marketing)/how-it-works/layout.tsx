@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { BreadcrumbSchema } from "@/components/seo/StructuredData";
 
 export const metadata: Metadata = {
-  title: { absolute: "How Rejectly Works: Follow One Resume From Upload to Interview" },
-  description: "See what an ATS reads in a real student resume, how the 19-check score works, how a job match and rewrite stay honest, and which parts are AI and which are code.",
+  title: { absolute: "How Rejectly Works: 19 ATS Checks on One Page" },
+  description: "Every check our free ATS scan runs, drawn on one resume with the points it is worth; how job matching quotes the posting and your resume; and which parts are code and which are AI.",
   keywords: [
     "how ATS reads a resume",
     "how ATS optimization works",
@@ -17,8 +17,8 @@ export const metadata: Metadata = {
     "resume analysis explained",
   ],
   openGraph: {
-    title: "How Rejectly Works: Follow One Resume From Upload to Interview",
-    description: "See what an ATS reads in a real student resume, how the 19-check score works, how a job match and rewrite stay honest, and which parts are AI and which are code.",
+    title: "How Rejectly Works: 19 ATS Checks on One Page",
+    description: "Every check our free ATS scan runs, drawn on one resume with the points it is worth; how job matching quotes the posting and your resume; and which parts are code and which are AI.",
     url: "https://rejectly.pro/how-it-works",
     type: "website",
     images: [
@@ -37,8 +37,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@rejectlypro",
     creator: "@rejectlypro",
-    title: "How Rejectly Works: Follow One Resume From Upload to Interview",
-    description: "See what an ATS reads in a real student resume, how the 19-check score works, how a job match and rewrite stay honest, and which parts are AI and which are code.",
+    title: "How Rejectly Works: 19 ATS Checks on One Page",
+    description: "Every check our free ATS scan runs, drawn on one resume with the points it is worth; how job matching quotes the posting and your resume; and which parts are code and which are AI.",
     images: ["/og-image.png"],
   },
   robots: {

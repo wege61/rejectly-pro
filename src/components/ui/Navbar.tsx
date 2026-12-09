@@ -73,7 +73,7 @@ const LINKS = [
 // Older pages keep a solid bar so its ink stays readable on their own backgrounds.
 const BLEND_AT_TOP = new Set<string>([ROUTES.PUBLIC.HOME, ROUTES.PUBLIC.ATS_CHECK, ROUTES.PUBLIC.PRICING, ROUTES.PUBLIC.BLOG, ROUTES.PUBLIC.FAQ, ROUTES.PUBLIC.HOW_IT_WORKS, ROUTES.PUBLIC.ABOUT, ROUTES.PUBLIC.CONTACT, ROUTES.PUBLIC.TERMS, ROUTES.PUBLIC.PRIVACY]);
 /* Pages redesigned on the paper desk bring their own bar (components/public). */
-export const OWN_BAR = new Set<string>([ROUTES.PUBLIC.HOME, ROUTES.PUBLIC.PRICING, ROUTES.PUBLIC.ABOUT]);
+export const OWN_BAR = new Set<string>([ROUTES.PUBLIC.HOME, ROUTES.PUBLIC.PRICING, ROUTES.PUBLIC.ABOUT, ROUTES.PUBLIC.HOW_IT_WORKS]);
 
 const blendsAtTop = (path: string) => BLEND_AT_TOP.has(path) || path.startsWith(`${ROUTES.PUBLIC.BLOG}/`);
 

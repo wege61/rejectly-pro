@@ -882,6 +882,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (!user) return null;
 
+  // Redesigned pages draw their own desk and top index; the sidebar stays for the rest until they move over.
+  if (pathname === ROUTES.APP.DASHBOARD || pathname === ROUTES.APP.JOBS || pathname === ROUTES.APP.COVER_LETTERS || /^\/jobs\/(wait\/)?[^/]+$/.test(pathname)) {
+    return <CreditsProvider>{children}</CreditsProvider>;
+  }
+
   const SidebarContent = () => (
     <>
       {/* Logo */}

@@ -103,8 +103,8 @@ export function CvDoc({ cv, blocks, changed, ids, marks, before, hot }: { cv: Ge
   let afterSummary = false;
   return (
     <div className="dk-doc" style={{ "--theme": theme, "--rule": ruleColor(theme) } as CSSProperties}>
-      {cv.contact?.name && <div className="dk-nm">{cv.contact.name}</div>}
-      {contact && <div className="dk-ct">{contact}</div>}
+      {cv.contact?.name && <div {...at("nm", "dk-nm")}>{cv.contact.name}</div>}
+      {contact && <div {...at("ct", "dk-ct")}>{contact}</div>}
       <div className="dk-dv" />
       {list.map((b, k) => {
         const key = String(k);

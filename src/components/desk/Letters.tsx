@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import type { Asks } from "@/lib/match/asks";
@@ -12,6 +12,7 @@ import { jobLabel } from "./jobData";
 import { JobPage, prefetchJob } from "./JobPage";
 import { readLetter, type LetterRow } from "./LetterView";
 import { useDeskFit } from "./MatchingView";
+import { FolderTabs } from "./FolderTabs";
 
 /*
  * Letters: a folder. There is no list page: the newest letter lies open, and it works exactly
@@ -105,7 +106,28 @@ export function Letters({ initial }: { initial?: string }) {
   );
 
   const tabs = useCallback(
-    (narrow: boolean) => (items && current ? <Tabs items={items} current={current} narrow={narrow} onOpen={open} onPeek={(id) => user && prefetchJob(user.id, id)} /> : null),
+    (narrow: boolean) =>
+      items && current ? (
+        <FolderTabs
+          label="Your letters"
+          narrow={narrow}
+          current={current}
+          onOpen={open}
+          onPeek={(id) => user && prefetchJob(user.id, id)}
+          tabs={items.map((i) => {
+            const reds = i.letter ? readLetter(i.letter).reds : 0;
+            const label = i.company || i.role || "Job posting";
+            return {
+              id: i.reportId,
+              label,
+              sub: i.letter ? (i.company && i.role ? i.role : "Letter") : "No letter yet",
+              kind: i.letter ? undefined : ("none" as const),
+              dot: reds > 0,
+              aria: `${label}${i.letter ? "" : ", no letter yet"}${reds ? `, ${reds === 1 ? "a line isn't" : `${reds} lines aren't`} on your resume` : ""}`,
+            };
+          })}
+        />
+      ) : null,
     [items, current, open, user]
   );
   const mode = useMemo(() => ({ tabs, onLetter }), [tabs, onLetter]);
@@ -113,110 +135,6 @@ export function Letters({ initial }: { initial?: string }) {
   if (items && !items.length) return <NoLetters name={(user?.user_metadata?.name as string | undefined) || ""} />;
   if (!current) return <Shell current="letters">{null}</Shell>;
   return <JobPage key={current} id={current} letters={mode} />;
-}
-
-/* ---------- the tabs ---------- */
-
-function Tabs({ items, current, narrow, onOpen, onPeek }: { items: Item[]; current: string; narrow: boolean; onOpen: (id: string) => void; onPeek: (id: string) => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [hidden, setHidden] = useState<string[]>([]);
-  const [menu, setMenu] = useState(false);
-  const list = narrow ? items : items.filter((i) => i.reportId !== current);
-
-  // wide: the tabs start after the open page's band, and only whole tabs show; the rest gather in "+N"
-  useLayoutEffect(() => {
-    const row = ref.current;
-    if (!row || narrow) return;
-    const place = () => {
-      const band = row.parentElement?.querySelector<HTMLElement>(".dk-band.dk-clip");
-      row.style.left = `${40 + (band?.offsetWidth ?? 0) + 8}px`;
-      const tabs = [...row.querySelectorAll<HTMLElement>(".dk-ftab[data-id]")];
-      tabs.forEach((t) => (t.hidden = false));
-      const room = row.clientWidth - 64;
-      const out: string[] = [];
-      tabs.forEach((t) => {
-        if (out.length || t.offsetLeft + t.offsetWidth > room) {
-          t.hidden = true;
-          out.push(t.dataset.id!);
-        }
-      });
-      setHidden((h) => (h.join() === out.join() ? h : out));
-    };
-    place();
-    const ro = new ResizeObserver(place);
-    ro.observe(row);
-    document.fonts?.ready.then(place);
-    return () => ro.disconnect();
-  }, [narrow, list]);
-
-  // narrow: the open letter's tab in view
-  useEffect(() => {
-    if (!narrow) return;
-    ref.current?.querySelector<HTMLElement>(".dk-ftab.dk-on")?.scrollIntoView({ block: "nearest", inline: "center" });
-  }, [narrow, current]);
-
-  useEffect(() => {
-    if (!menu) return;
-    const down = (e: PointerEvent) => !(e.target as HTMLElement).closest(".dk-fmore, .dk-fmenu") && setMenu(false);
-    document.addEventListener("pointerdown", down);
-    return () => document.removeEventListener("pointerdown", down);
-  }, [menu]);
-
-  const tab = (i: Item) => {
-    const reds = i.letter ? readLetter(i.letter).reds : 0;
-    const label = i.company || i.role || "Job posting";
-    return (
-      <button
-        key={i.reportId}
-        type="button"
-        data-id={i.reportId}
-        className={`dk-ftab ${i.letter ? "" : "dk-none"} ${i.reportId === current ? "dk-on" : ""}`}
-        aria-current={i.reportId === current ? "page" : undefined}
-        aria-label={`${label}${i.letter ? "" : ", no letter yet"}${reds ? `, ${reds === 1 ? "a line isn't" : `${reds} lines aren't`} on your resume` : ""}`}
-        onPointerEnter={() => onPeek(i.reportId)}
-        onFocus={() => onPeek(i.reportId)}
-        onClick={() => {
-          setMenu(false);
-          onOpen(i.reportId);
-        }}
-      >
-        {reds > 0 && <i className="dk-rd" aria-hidden="true" />}
-        {label}
-      </button>
-    );
-  };
-
-  return (
-    <nav className={`dk-ftabs ${narrow ? "dk-frow" : ""}`} ref={ref} aria-label="Your letters">
-      {list.map(tab)}
-      {!narrow && hidden.length > 0 && (
-        <button type="button" className="dk-ftab dk-fmore" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
-          +{hidden.length}
-        </button>
-      )}
-      {menu && (
-        <div className="dk-fmenu" role="menu">
-          {items
-            .filter((i) => hidden.includes(i.reportId))
-            .map((i) => (
-              <button
-                key={i.reportId}
-                type="button"
-                role="menuitem"
-                onPointerEnter={() => onPeek(i.reportId)}
-                onClick={() => {
-                  setMenu(false);
-                  onOpen(i.reportId);
-                }}
-              >
-                <b>{i.company || i.role || "Job posting"}</b>
-                <small>{i.letter ? (i.company && i.role ? i.role : "Letter") : "No letter yet"}</small>
-              </button>
-            ))}
-        </div>
-      )}
-    </nav>
-  );
 }
 
 /* ---------- no letters at all: your own letterhead, waiting ---------- */

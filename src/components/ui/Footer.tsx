@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import styled from "styled-components";
 import Link from "next/link";
 import { ROUTES } from "@/lib/constants";
+import { RESUME_GUIDES } from "@/lib/roleLinks";
 import { LogoMark } from "./Navbar";
 
 /*
@@ -12,20 +13,6 @@ import { LogoMark } from "./Navbar";
  * accordion so the role list doesn't run the page long.
  */
 
-const RESUME_GUIDES = [
-  { slug: "software-engineer", label: "Software Engineer" },
-  { slug: "product-manager", label: "Product Manager" },
-  { slug: "data-analyst", label: "Data Analyst" },
-  { slug: "marketing-manager", label: "Marketing Manager" },
-  { slug: "project-manager", label: "Project Manager" },
-  { slug: "ux-designer", label: "UX Designer" },
-  { slug: "business-analyst", label: "Business Analyst" },
-  { slug: "sales-representative", label: "Sales Representative" },
-  { slug: "human-resources", label: "Human Resources" },
-  { slug: "accountant", label: "Accountant" },
-  { slug: "nurse", label: "Nurse" },
-  { slug: "teacher", label: "Teacher" },
-];
 
 const COLUMNS: { title: string; roles?: boolean; links: { label: string; href: string }[] }[] = [
   {

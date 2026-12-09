@@ -72,6 +72,9 @@ const LINKS = [
 // Pages on the paper design, where the bar can blend into the page at the top.
 // Older pages keep a solid bar so its ink stays readable on their own backgrounds.
 const BLEND_AT_TOP = new Set<string>([ROUTES.PUBLIC.HOME, ROUTES.PUBLIC.ATS_CHECK, ROUTES.PUBLIC.PRICING, ROUTES.PUBLIC.BLOG, ROUTES.PUBLIC.FAQ, ROUTES.PUBLIC.HOW_IT_WORKS, ROUTES.PUBLIC.ABOUT, ROUTES.PUBLIC.CONTACT, ROUTES.PUBLIC.TERMS, ROUTES.PUBLIC.PRIVACY]);
+/* Pages redesigned on the paper desk bring their own bar (components/public). */
+export const OWN_BAR = new Set<string>([ROUTES.PUBLIC.HOME]);
+
 const blendsAtTop = (path: string) => BLEND_AT_TOP.has(path) || path.startsWith(`${ROUTES.PUBLIC.BLOG}/`);
 
 const ease = "cubic-bezier(0.2, 0.8, 0.2, 1)";
@@ -693,6 +696,8 @@ export function Navbar() {
   const ready = mounted && !loading;
   const balanceLabel = balance ? (balance.pro ? "Pro" : `${balance.credits} ${balance.credits === 1 ? "credit" : "credits"}`) : null;
   const themeLabel = mode === "dark" ? "Switch to light theme" : "Switch to dark theme";
+
+  if (OWN_BAR.has(pathname ?? "")) return null;
 
   return (
     <>

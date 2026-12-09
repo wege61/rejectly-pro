@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { takePendingFile } from "@/lib/scan/pending";
 import { track } from "@/lib/analytics";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -616,6 +617,13 @@ export function AtsCheck() {
       return data.text as string;
     });
   };
+
+  // A resume picked or dropped on another public page: scan it straight away.
+  useEffect(() => {
+    const file = takePendingFile();
+    if (file) onFile(file);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
 
   // Score reveal: the ring fills and the number counts up, then focus moves to the verdict.
   useEffect(() => {

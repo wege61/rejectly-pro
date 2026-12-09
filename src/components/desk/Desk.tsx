@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { failedChecks } from "@/lib/ats/annotate";
-import { track } from "@/lib/analytics";
 import { ROUTES } from "@/lib/constants";
 import type { GeneratedCV } from "@/types/cv";
 import type { Asks } from "@/lib/match/asks";
@@ -14,6 +13,7 @@ import { Shell } from "./Shell";
 import { Band, CvDoc, Grade, LetterDoc, PASS, PlainDoc, Sheet, shortDate } from "./Paper";
 import { jobLabel, stillMissing, type MissingSkill } from "./jobData";
 import { FIXED_SUFFIX } from "@/lib/match/resumeText";
+import { clearPendingPosting, pendingPosting, setPendingPosting } from "@/lib/match/pending";
 
 /* The dashboard is a desk. Your resume lies on it, graded in the corner. Every job is a
    stack of your pages for it, banded with the company's name. A missing page is a dashed
@@ -195,25 +195,25 @@ export function Pill({ resume, idle, jobFirst }: { resume: Resume | null; idle?:
 
   const firstLine = text.split("\n").map((l) => l.trim()).find((l) => l.length > 2) || "";
 
-  const match = useCallback(async () => {
+  // The job page opens at once and the match runs there: there is no waiting in the pill.
+  const match = useCallback(() => {
+    // what can be told here is told here, in the pill
+    const t = text.trim();
+    if (/^https?:\/\/\S+$/.test(t)) return setError("We can't open links yet. Paste the posting's text.");
+    if (t.length < 120) return setError("That's too short to be a posting. Paste the whole thing.");
     setBusy(true);
-    setError("");
-    try {
-      const res = await fetch("/api/jobs/match", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.waiting && data.jobId) {
-        track("job_kept", {});
-        router.push(`/jobs/wait/${data.jobId}`);
-        return;
-      }
-      if (!res.ok || !data.reportId) throw new Error(data.error || "We couldn't match that. Try again.");
-      track("job_matched", { score: data.fitScore });
-      router.push(`/jobs/${data.reportId}`);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "We couldn't match that. Try again.");
-      setBusy(false);
-    }
+    setPendingPosting(text);
+    router.push("/jobs/new");
   }, [text, router]);
+
+  // Back from a match that failed, to change the posting: it's in the pill again.
+  useEffect(() => {
+    const kept = pendingPosting();
+    if (!kept || !canMatch) return;
+    clearPendingPosting();
+    setText(kept);
+    setOpen(true);
+  }, [canMatch]);
 
   if (!resume && !jobFirst)
     return (
@@ -292,10 +292,6 @@ export function Pill({ resume, idle, jobFirst }: { resume: Resume | null; idle?:
             <span className="dk-err" role="alert">
               {error}
             </span>
-          ) : busy ? (
-            <span className="dk-dots" aria-live="polite">
-              Reading it against your resume
-            </span>
           ) : (
             <span>{firstLine ? <><b>{firstLine.slice(0, 60)}</b> · free to match</> : "Matching is free."}</span>
           )}
@@ -305,7 +301,7 @@ export function Pill({ resume, idle, jobFirst }: { resume: Resume | null; idle?:
             </svg>
           </button>
           <button type="button" className="dk-btn" onClick={match} disabled={busy || text.trim().length < 120}>
-            {busy ? "Matching" : "Match it"}
+            Match it
           </button>
         </div>
       </div>

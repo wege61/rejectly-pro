@@ -120,7 +120,7 @@ export function Wallet() {
       .eq("type", "job")
       .order("created_at", { ascending: false })
       .limit(20)
-      .then(({ data }) => setKept((data || []).map((d) => ({ ...jobLabel(null, d.title || ""), id: d.id, step: 0 as Step, grade: null, href: `/jobs/wait/${d.id}` }))));
+      .then(({ data }) => setKept((data || []).map((d) => ({ ...jobLabel(null, d.title || ""), id: d.id, step: 0 as Step, grade: null, href: `/jobs/posting/${d.id}` }))));
   }, [loading, resume, user]);
   const sorted = useMemo(() => [...kept, ...stacks.map(fromStack)].sort((a, b) => RANK[a.step] - RANK[b.step]), [stacks, kept]);
   const [frontId, setFrontId] = useState<string | null>(null);

@@ -410,28 +410,12 @@ export const DeskRoot = styled.div`
   .dk-btn small { display: inline; }
 }
 /* ================= ONBOARDING: a posting waiting for its resume ================= */
-.dk-waiting { max-width: 1060px; margin: 0 auto; }
-.dk-mine-slots { flex: none; display: flex; align-items: flex-start; gap: 14px; }
-.dk-mini { display: grid; justify-items: center; gap: 7px; font: 500 12.5px var(--ui); color: var(--ink-3); }
-.dk-mini i { display: block; width: 48px; height: 68px; border: 1.5px dashed var(--slot); border-radius: 1.5px; }
-.dk-mini.dk-next { color: var(--ink); font-weight: 600; }
-.dk-mini.dk-next i { border-color: var(--ink); animation: dk-float 2.4s ease-in-out infinite; }
-@keyframes dk-float { 50% { transform: translateY(-3px); } }
-.dk-mine-slots .dk-grade { position: relative; margin-left: 18px; }
 .dk-grade.dk-empty { color: var(--pencil); }
 .dk-grade.dk-empty path { stroke-dasharray: 5 7; stroke-width: 1.6; animation: none; }
 .dk-progress { position: absolute; left: 22px; right: 22px; bottom: 6px; height: 2px; border-radius: 2px; background: rgba(13, 14, 16, .1); overflow: hidden; }
 .dk-progress::after { content: ""; display: block; height: 100%; width: 0; background: var(--ink); animation: dk-grow 20s cubic-bezier(.2, .6, .1, 1) forwards; }
 @keyframes dk-grow { to { width: 94%; } }
-/* the drop: a glass lens over the desk */
-.dk-drop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(243, 244, 241, .35); -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4); animation: dk-fade .2s both; pointer-events: none; }
 @keyframes dk-fade { from { opacity: 0; } }
-.dk-lens { width: 360px; max-width: calc(100% - 40px); padding: 34px 30px 30px; border-radius: 34px; display: grid; justify-items: center; gap: 14px; text-align: center; background: rgba(255, 255, 255, .5); -webkit-backdrop-filter: blur(22px) saturate(1.9); backdrop-filter: blur(22px) saturate(1.9); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .55), 0 0 0 .5px rgba(13, 14, 16, .16), 0 24px 50px -20px rgba(13, 14, 16, .35); }
-.dk-lens b { font: 600 20px var(--ui); letter-spacing: -.015em; }
-.dk-lens > span:last-child { font-size: 14px; color: var(--ink-3); }
-.dk-file { width: 92px; height: 130px; background: #FFFFFF; border-radius: 2px; box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .45), 0 0 0 1px rgba(0, 0, 0, .06); padding: 14px 12px; display: grid; gap: 6px; align-content: start; transform: rotate(-5deg); animation: dk-hover 1.8s ease-in-out infinite; }
-.dk-file i { display: block; height: 3px; background: #D9DBDF; } .dk-file i:first-child { width: 60%; height: 5px; background: #9EA2A9; } .dk-file i:nth-child(4) { width: 70%; }
-@keyframes dk-hover { 50% { transform: rotate(-3deg) translateY(-6px); } }
 /* which resume it was matched with; a glass menu when there is more than one */
 .dk-with { position: relative; margin-top: 12px; font-size: 14px; color: var(--ink-3); }
 .dk-with b { color: var(--ink); font-weight: 500; }
@@ -453,9 +437,6 @@ export const DeskRoot = styled.div`
 .dk-pick > small.dk-pen { color: var(--pen); }
 @media (max-width: 640px) {
   .dk-pick { position: fixed; top: auto; left: 10px; right: 10px; bottom: 110px; width: auto; }
-  .dk-waiting .dk-ask { grid-template-columns: 1fr; gap: 10px; } .dk-waiting .dk-gapline { height: 30px; }
-  .dk-waiting .dk-jobhead { flex-wrap: wrap; }
-  .dk-mine-slots { gap: 10px; } .dk-mini i { width: 38px; height: 54px; } .dk-mine-slots .dk-grade { margin-left: 4px; }
 }
 /* ================= LETTERS: every line has a source ================= */
 .dk-deck .dk-leaf .dk-band { position: relative; margin: -50px 0 0 -12px; }
@@ -665,6 +646,72 @@ export const DeskRoot = styled.div`
   .dk-slit.dk-void span { inset: 10px 18px; }
   .dk-backbtn { height: 36px; font-size: 15px; }
 }
+/* the match, before it is back: the posting distils in the margin */
+.dk-vstat { display: flex; align-items: center; gap: 10px; margin-top: 14px; font: 500 13.5px var(--ui); color: var(--ink-3); }
+.dk-vstat i { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--pencil); border-top-color: transparent; animation: dk-spin .9s linear infinite; }
+@keyframes dk-spin { to { transform: rotate(360deg); } }
+.dk-verdict h2 { transition: color .3s; }
+.dk-post { position: relative; margin-top: 22px; font: 400 13px/1.5 var(--ui); color: var(--ink-3); }
+.dk-pl { overflow: hidden; max-height: 140px; margin: 0 0 6px; overflow-wrap: anywhere; transition: max-height .7s cubic-bezier(.2, .8, .2, 1), opacity .45s, margin .7s cubic-bezier(.2, .8, .2, 1), font-size .6s cubic-bezier(.2, .8, .2, 1), color .5s; }
+.dk-pl.dk-co { font: 600 15px/1.35 var(--ui); color: var(--ink); }
+.dk-pl.dk-h { margin-top: 12px; font-weight: 600; color: var(--ink-2); }
+.dk-pl.dk-li, .dk-pl.dk-da { position: relative; padding-left: 14px; }
+.dk-pl.dk-li::before, .dk-pl.dk-da::before { content: "•"; position: absolute; left: 2px; top: 0; }
+.dk-pl .dk-q { quotes: none; }
+.dk-distil .dk-pl:not(.dk-da) { max-height: 0; margin: 0; opacity: 0; }
+.dk-distil .dk-pl.dk-da { padding-left: 0; margin: 0 0 14px; font: 500 15.5px/1.42 var(--ui); color: var(--ink); overflow: visible; }
+.dk-distil .dk-pl.dk-da::before { content: none; }
+.dk-distil .dk-da .dk-q::before { content: "“"; margin-left: -.42em; color: var(--pencil); }
+.dk-distil .dk-da .dk-q::after { content: "”"; color: var(--pencil); }
+.dk-post.dk-flat .dk-pl:nth-child(n + 14) { display: none; }
+.dk-cut { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(rgba(243, 244, 241, 0), var(--desk)); pointer-events: none; }
+.dk-post:not(.dk-flat) { max-height: 64vh; overflow: hidden; }
+.dk-post.dk-distil { max-height: none; overflow: visible; }
+/* shared words: a highlighter sweep, on both sides at once */
+.dk-post mark, .dk-unlit .dk-doc mark { color: inherit; padding: 0 1px; background-color: transparent; background-repeat: no-repeat; background-size: 0% 100%; transition: background-size .5s cubic-bezier(.2, .8, .2, 1); }
+.dk-post mark { background-image: linear-gradient(transparent 54%, var(--hl) 54%, var(--hl) 94%, transparent 94%); }
+.dk-unlit .dk-doc mark { background-image: linear-gradient(transparent 10%, #FFE14D 10%, #FFE14D 92%, transparent 92%); padding: 0 2px; }
+.dk-post mark.dk-on, .dk-unlit .dk-doc mark.dk-on { background-size: 100% 100%; }
+/* the grade waits in pencil */
+.dk-grade.dk-pencil { color: var(--pencil); opacity: .6; }
+.dk-grade.dk-pencil path { stroke-width: 1.6; stroke-dasharray: 2.5 4; animation: none; }
+.dk-grade.dk-pencil b { font-size: 24px; color: var(--pencil); font-weight: 500; }
+/* the sheet: blank while the resume is fetched, an empty dashed page when there is none */
+.dk-page.dk-blank, .dk-page.dk-empty { aspect-ratio: 210 / 297; }
+.dk-page.dk-empty { display: grid; place-items: start center; padding-top: 250px; text-align: center; background: rgba(255, 255, 255, .5); box-shadow: none; outline: 2px dashed var(--slot); outline-offset: -2px; transition: background .3s, outline-color .3s, box-shadow .3s; }
+.dk-page.dk-empty.dk-over { background: #FFFFFF; outline: 2px solid rgba(13, 14, 16, .55); box-shadow: 0 0 0 8px rgba(255, 225, 77, .35); }
+.dk-page.dk-empty.dk-no { animation: dk-shake .45s cubic-bezier(.2, .8, .2, 1); outline-color: var(--pen); }
+@keyframes dk-shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(6px); } }
+.dk-dropin { display: grid; justify-items: center; gap: 10px; padding: 0 30px; }
+.dk-dropin b { font: 600 22px/1.2 var(--ui); letter-spacing: -.02em; color: var(--ink); }
+.dk-dropin > span:last-child { max-width: 300px; font-size: 15px; line-height: 1.45; color: var(--ink-3); }
+.dk-mdoc { position: relative; width: 64px; height: 80px; margin-bottom: 8px; border-radius: 4px; background: #FFFFFF; box-shadow: var(--sheet-sh); }
+.dk-mdoc i { position: absolute; left: 12px; height: 4px; border-radius: 2px; background: rgba(13, 14, 16, .1); }
+.dk-over .dk-mdoc { animation: dk-bob 1s cubic-bezier(.2, .8, .2, 1) infinite alternate; }
+@keyframes dk-bob { to { transform: translateY(-8px) rotate(-3deg); } }
+.dk-inking .dk-doc > * { animation: dk-ink .55s cubic-bezier(.2, .8, .2, 1) both; }
+.dk-inkdoc { min-height: calc(297 * var(--mm)); display: grid; align-content: start; gap: 11px; }
+.dk-inkdoc i { display: block; height: 9px; border-radius: 3px; background: linear-gradient(90deg, rgba(13, 14, 16, .05), rgba(13, 14, 16, .1), rgba(13, 14, 16, .05)); background-size: 200% 100%; animation: dk-shimmer 1.4s linear infinite; }
+.dk-inkdoc i:first-child { height: 22px; margin-bottom: 8px; }
+.dk-inkdoc i.dk-gap { margin-top: 16px; }
+/* loose threads: asks waiting for lines */
+.dk-threads circle.dk-open { fill: none; stroke: var(--pencil); stroke-width: 1; opacity: .8; }
+.dk-threads.dk-loose path { opacity: .6; }
+.dk-threads.dk-taut path { opacity: .75; }
+.dk-matching:not(.dk-still) .dk-band.dk-clip { animation: dk-bandin .6s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes dk-bandin { from { opacity: 0; transform: translateY(36px); } }
+&.dk-onejob .dk-still .dk-front > .dk-page { animation: none; }
+/* the match is back: the asks land, the threads tie, the grade is circled */
+&.dk-onejob .dk-arrive .dk-front > .dk-page { animation: none; }
+.dk-arrive .dk-tied { animation: dk-land .62s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--k, 0) * 45ms); }
+@keyframes dk-land { from { opacity: 0; transform: translateY(-16px); } }
+.dk-arrive .dk-misses > .dk-ask2 { animation: dk-land .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.1s + var(--k, 0) * 60ms); }
+.dk-arrive .dk-threads path { stroke-dasharray: 1; animation: dk-thread .7s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.5s + var(--k, 0) * 80ms); }
+.dk-arrive .dk-threads circle { animation: dk-fade .25s both; animation-delay: calc(1.1s + var(--k, 0) * 80ms); }
+@keyframes dk-thread { from { stroke-dashoffset: 1; } }
+.dk-n .dk-page.dk-blank, .dk-n .dk-page.dk-empty { aspect-ratio: auto; min-height: 520px; }
+.dk-n .dk-page.dk-empty { padding-top: 120px; }
+@media (max-width: 640px) { .dk-dropin b { font-size: 20px; } .dk-n .dk-page.dk-empty { min-height: 440px; padding-top: 100px; } }
 @media (prefers-reduced-motion: reduce) {
   & *, & *::before, & *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

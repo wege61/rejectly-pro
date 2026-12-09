@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent, type CSSProperties, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useCredits } from "@/contexts/CreditsContext";
@@ -12,10 +12,12 @@ import { INK, contactLine, cvBlocks } from "@/lib/pdf/cvLayout";
 import type { GeneratedCV } from "@/types/cv";
 import type { Ask, Asks } from "@/lib/match/asks";
 import { FIXED_SUFFIX } from "@/lib/match/resumeText";
+import { previewFor } from "@/lib/match/pending";
 import { Shell } from "./Shell";
 import { Band, CvDoc, Grade, PlainDoc, letterParagraphs, longDate, shortDate } from "./Paper";
 import { LetterPage, useLetter, type LetterRow } from "./LetterView";
-import { changedBlocks, cvLines, jobLabel, matchLine, plainLines, type DocLine, type MissingSkill } from "./jobData";
+import { MatchingView } from "./MatchingView";
+import { changedBlocks, cvLines, jobLabel, matchLine, plainLines, sharedWords, type DocLine, type MissingSkill } from "./jobData";
 
 /*
  * A job: one sheet. The screen is your resume, with the job's band clipped to it.
@@ -131,14 +133,6 @@ function useJob(id: string) {
 }
 
 /* ---------- the asks, tied to the page that's showing ---------- */
-
-const STOP = new Set("and the for with our your you who are that this from into own will can all any per its their them they have has team teams work working year years plus nice using use used able strong good great clear".split(" "));
-
-/** The words an ask and a resume line share, as they are written in the line. */
-function sharedWords(ask: string, line: string): string[] {
-  const want = new Set((ask.toLowerCase().match(/[a-z0-9+#/.]+/g) || []).map((w) => w.replace(/[.]+$/, "")).filter((w) => (w.length > 2 || /[+#]/.test(w)) && !STOP.has(w)));
-  return (line.match(/[A-Za-z0-9+#/.]+/g) || []).map((w) => w.replace(/[.]+$/, "")).filter((w) => want.has(w.toLowerCase()));
-}
 
 const flat = (s: string) => s.toLowerCase().replace(/[^a-z0-9+#]+/g, " ").trim();
 
@@ -282,6 +276,10 @@ export function JobPage({ id, initial }: { id: string; initial?: string }) {
   const [tip, setTip] = useState(false);
   const [opened, setOpened] = useState<Opened | null>(null);
   const [phase, setPhase] = useState<"" | "opening" | "open" | "closing">("");
+  // Sent here by a match that just ran: the page it showed stays until this one is ready,
+  // then the asks land and tie.
+  const [seen] = useState(() => previewFor(id));
+  const [arrive, setArrive] = useState(!!seen);
   const workRef = useRef<HTMLDivElement>(null);
   const margRef = useRef<HTMLElement>(null);
   const stackRef = useRef<HTMLDivElement>(null);
@@ -341,6 +339,13 @@ export function JobPage({ id, initial }: { id: string; initial?: string }) {
   }, [answered, narrow]);
   const hotKey = hot >= 0 ? tied[hot]?.key ?? null : null;
 
+  const loaded = !!job;
+  useEffect(() => {
+    if (!loaded || !arrive) return;
+    const t = setTimeout(() => setArrive(false), 2600);
+    return () => clearTimeout(t);
+  }, [loaded, arrive]);
+
   /* size: wide screens get a margin beside the page; narrow ones fold it into the page */
   useLayoutEffect(() => {
     const fit = () => {
@@ -373,6 +378,7 @@ export function JobPage({ id, initial }: { id: string; initial?: string }) {
       const head = marg.querySelector<HTMLElement>(".dk-verdict");
       let last = head ? head.offsetTop + head.offsetHeight + 30 : 0;
       let out = "";
+      let k = 0;
       marg.querySelectorAll<HTMLElement>("[data-to]").forEach((el) => {
         const t = document.getElementById(el.dataset.to!);
         if (!t) return;
@@ -394,7 +400,7 @@ export function JobPage({ id, initial }: { id: string; initial?: string }) {
         const y2 = r.top + Math.min(r.height, 22) / 2 - W.top;
         const i = Number(el.dataset.i);
         const cls = hot === -1 ? "" : hot === i ? "dk-hot" : "dk-dim";
-        out += `<g class="${cls}"><path d="M${x1.toFixed(1)} ${y1.toFixed(1)} C${(x1 + 70).toFixed(1)} ${y1.toFixed(1)}, ${(x2 - 70).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}"/><circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="2.2"/></g>`;
+        out += `<g class="${cls}" style="--k:${k++}"><path pathLength="1" d="M${x1.toFixed(1)} ${y1.toFixed(1)} C${(x1 + 70).toFixed(1)} ${y1.toFixed(1)}, ${(x2 - 70).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}"/><circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="2.2"/></g>`;
       });
       marg.style.minHeight = `${last}px`;
       svg.innerHTML = out;
@@ -700,7 +706,28 @@ export function JobPage({ id, initial }: { id: string; initial?: string }) {
       </Shell>
     );
 
-  if (!job) return <Shell current="jobs" title=" " back={{ href: ROUTES.APP.JOBS, label: "Jobs" }}>{null}</Shell>;
+  if (!job)
+    return seen ? (
+      <MatchingView
+        posting={seen.posting}
+        resume={seen.resume}
+        title={seen.title}
+        instant
+        pill={
+          <div className="dk-pill">
+            <div className="dk-pane" aria-live="polite">
+              <span className="dk-tx">
+                <b className="dk-dots">Tying each ask to its line</b>
+              </span>
+            </div>
+          </div>
+        }
+      />
+    ) : (
+      <Shell current="jobs" title=" " back={{ href: ROUTES.APP.JOBS, label: "Jobs" }}>
+        {null}
+      </Shell>
+    );
 
   const contact = job.cv ? contactLine(job.cv) : "";
   const asksReady = job.asks?.version === 3;
@@ -883,8 +910,8 @@ export function JobPage({ id, initial }: { id: string; initial?: string }) {
         </h2>
         {missing.length > 0 && (
           <div className="dk-misses">
-            {missing.map(({ ask, i }) => (
-              <div className="dk-ask2 dk-miss" key={i}>
+            {missing.map(({ ask, i }, n) => (
+              <div className="dk-ask2 dk-miss" key={i} style={{ "--k": n } as CSSProperties}>
                 <q className="dk-q">{ask.ask}</q>
                 <span className="dk-nt2 dk-pen">{missNote(ask)}</span>
               </div>
@@ -903,9 +930,10 @@ export function JobPage({ id, initial }: { id: string; initial?: string }) {
         )}
       </div>
       {!narrow &&
-        answered.map(({ ask, i, key }) => (
+        answered.map(({ ask, i, key }, n) => (
           <div
             key={i}
+            style={{ "--k": n } as CSSProperties}
             className={`dk-ask2 dk-tied ${hot === i ? "dk-hot" : hot >= 0 ? "dk-dim" : ""}`}
             data-to={anchor(key!)}
             data-i={i}
@@ -1117,7 +1145,7 @@ export function JobPage({ id, initial }: { id: string; initial?: string }) {
         </div>
       }
     >
-      <div className={`dk-one ${narrow ? "dk-n" : ""} ${side && !narrow ? "" : "dk-chipsup"}`} ref={workRef}>
+      <div className={`dk-one ${narrow ? "dk-n" : ""} ${side && !narrow ? "" : "dk-chipsup"} ${arrive ? "dk-arrive" : ""}`} ref={workRef}>
         <aside className={`dk-marg ${opened ? "dk-seeing" : ""}`} ref={margRef} aria-label={front === "resume" ? "What they ask for" : "Where the letter comes from"}>
           {front === "resume" ? resumeMargin : letterMargin}
         </aside>

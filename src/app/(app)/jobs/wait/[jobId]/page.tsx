@@ -1,6 +1,7 @@
-import { WaitPage } from "@/components/desk/WaitPage";
+import { redirect } from "next/navigation";
 
+/* Old links to a kept posting. */
 export default async function Page({ params }: { params: Promise<{ jobId: string }> }) {
   const { jobId } = await params;
-  return <WaitPage jobId={jobId} />;
+  redirect(`/jobs/posting/${jobId}`);
 }

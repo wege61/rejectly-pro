@@ -146,3 +146,12 @@ export function matchLine(lines: DocLine[], quote: string, min = 0.5): string | 
   }
   return score >= min ? best : null;
 }
+
+const STOP = new Set("and the for with our your you who are that this from into own will can all any per its their them they have has team teams work working year years plus nice using use used able strong good great clear".split(" "));
+
+/** The words an ask and a resume line share, as they are written in the line. */
+export function sharedWords(ask: string, line: string): string[] {
+  const want = new Set((ask.toLowerCase().match(/[a-z0-9+#/.]+/g) || []).map((w) => w.replace(/[.]+$/, "")).filter((w) => (w.length > 2 || /[+#]/.test(w)) && !STOP.has(w)));
+  return (line.match(/[A-Za-z0-9+#/.]+/g) || []).map((w) => w.replace(/[.]+$/, "")).filter((w) => want.has(w.toLowerCase()));
+}
+

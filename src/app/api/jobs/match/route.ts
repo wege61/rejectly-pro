@@ -52,6 +52,31 @@ async function currentResumeId(supabase: Awaited<ReturnType<typeof createClient>
   return doc?.id ?? null;
 }
 
+/**
+ * The resume a new match will use, as text, so the job page can show it while the match runs.
+ * Reads only: the POST makes the fixed resume a document when it uses it.
+ */
+export async function GET() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const [{ data: doc }, { data: fixed }] = await Promise.all([
+    supabase.from("documents").select("text, created_at").eq("user_id", user.id).eq("type", "cv").not("title", "like", `%${FIXED_SUFFIX}`).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("optimized_cvs").select("text, created_at").eq("user_id", user.id).eq("source", "ats-optimizer").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  if (fixed && (!doc || new Date(fixed.created_at) > new Date(doc.created_at))) {
+    try {
+      const text = resumeText(JSON.parse(fixed.text) as GeneratedCV);
+      if (text.length > 100) return NextResponse.json({ text });
+    } catch {
+      // fall back to the upload
+    }
+  }
+  return NextResponse.json({ text: doc?.text ?? null });
+}
+
 export async function POST(request: NextRequest) {
   try {
     const supabase = await createClient();

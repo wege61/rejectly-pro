@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rejectly · Mektuplar</title>
+<meta name="claude:search" content="Simulation of a cover letters screen: one letter lies open at full size, and the other letters stick out above it as black job tabs, like folder tabs. Tapping a highlighted phrase opens the page onto the resume line it came from. Step-by-step walk with laptop, tablet and phone views.">
+<link rel="stylesheet" href="base.css">
+<style>
+/* LETTERS: A FOLDER OF TABS
+   1. No list page. The newest letter lies open; every other letter is its job's black band, sticking up above the page like a folder tab.
+   2. Tap a tab: that letter comes up. A dashed tab is a job with no letter yet.
+   3. The open letter works exactly like the job page's: tap yellow, the page opens on your resume; red opens on the bare desk.
+   4. The margin says one thing: is every line yours? Under it, when and how it was written, and the way back to the job. */
+:root { --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", sans-serif; }
+.jobB { padding-top: 64px; }
+.tabs { position: absolute; z-index: 0; top: -27px; left: 40px; right: 16px; display: flex; gap: 6px; align-items: flex-start; }
+.ftab { flex: none; height: 46px; display: inline-flex; align-items: flex-start; gap: 8px; padding: 9px 15px 0; border: 0; border-radius: 10px 10px 0 0; background: #2A2B30 linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,0)); color: rgba(255,255,255,.78); font: 600 14px var(--font-ui); letter-spacing: -.01em; cursor: pointer; transition: transform .25s var(--ease), background .2s; white-space: nowrap; box-shadow: 0 0 0 .5px rgba(0,0,0,.4); }
+.ftab:hover, .ftab.peek { transform: translateY(-6px); background-color: #0D0E10; color: #fff; }
+.ftab .rd { width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; background: #FF6A5E; }
+.ftab.none { background: rgba(255,255,255,.55); color: var(--ink-3); box-shadow: none; outline: 1.5px dashed var(--slot); outline-offset: -1.5px; }
+.ftab.none:hover, .ftab.none.peek { background: #fff; color: var(--ink); }
+.ftab.more { background: rgba(255,255,255,.7); color: var(--ink-2); font-weight: 500; box-shadow: inset 0 0 0 .5px rgba(13,14,16,.14); }
+.sheet.pull { animation: pull .5s var(--ease) both; }
+@keyframes pull { from { transform: translateY(-34px) scale(.985); opacity: 0; } }
+.lmeta { margin: 18px 0 0; font: 400 14px/1.5 var(--font-ui); color: var(--ink-3); }
+.lmeta a { color: var(--ink); text-decoration: none; font-weight: 500; border-bottom: 1px solid var(--slot); }
+.lmeta span + span::before { content: " · "; }
+.lmeta a { display: inline-block; margin-top: 6px; }
+.lmeta span:last-child::before { content: ""; }
+.lmeta span:last-child { display: block; }
+.band.ghost { background: transparent; color: var(--ink-3); box-shadow: none; outline: 1.5px dashed var(--slot); outline-offset: -1.5px; }
+.band.ghost b { color: var(--ink-3); font-weight: 500; }
+.verdict { margin-bottom: 0; }
+/* no letters yet */
+.blank { max-width: 680px; margin: 40px auto 0; text-align: center; }
+.blank .sheet { min-height: 640px; display: grid; place-items: center; }
+.blank .sheet .ln { margin-left: auto; margin-right: auto; }
+.blank h2 { margin: 0 0 8px; font: 600 25px/1.2 var(--font-ui); letter-spacing: -.02em; color: var(--ink); }
+.blank p { margin: 0 auto; max-width: 380px; font: 400 15px/1.5 var(--font-ui); color: var(--ink-3); }
+.blank .tabs { position: static; justify-content: center; margin-bottom: -18px; }
+/* narrow: the tabs become a row you can scroll, above the page */
+.app:not([data-dev="desktop"]) .jobB { padding-top: 6px; }
+.app:not([data-dev="desktop"]) .tabs { position: relative; top: auto; left: auto; right: auto; z-index: 3; margin: 0 -16px 30px; padding: 6px 16px 4px; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; white-space: nowrap; }
+.app:not([data-dev="desktop"]) .tabs::-webkit-scrollbar { display: none; }
+.app:not([data-dev="desktop"]) .ftab { height: 38px; padding: 0 14px; align-items: center; border-radius: 999px; }
+.app:not([data-dev="desktop"]) .ftab .rd { margin-top: 0; }
+.app:not([data-dev="desktop"]) .ftab:hover { transform: none; }
+.app:not([data-dev="desktop"]) .ftab.on { background: #0D0E10; color: #fff; }
+.app:not([data-dev="desktop"]) .lmeta { margin-top: 10px; }
+.app:not([data-dev="desktop"]) .ulab { display: none; }
+.app:not([data-dev="desktop"]) .marg { margin-bottom: 26px !important; }
+.app[data-dev="iphone"] .lmeta .hide-p { display: none; }
+.app:not([data-dev="desktop"]) .sheet .band { display: none; }
+.app:not([data-dev="desktop"]) .sheet.letter { padding-top: 48px; }
+.app:not([data-dev="desktop"]) .tabs { margin-bottom: 18px; }
+.app[data-dev="desktop"] .tip { background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; padding: 0 70px 0 0; right: -64px; font-size: 14.5px; color: var(--ink-3); }
+.app[data-dev="desktop"] .tip .ti { display: none; }
+.app[data-dev="desktop"] .tip.glass::before { display: none; }
+.app[data-dev="desktop"] .tip b { color: var(--ink-2); font-weight: 600; }
+.app[data-dev="desktop"] .tip::after { content: ""; position: absolute; right: 2px; top: 4px; width: 60px; height: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24'%3E%3Cpath d='M2 18 C 18 22, 36 18, 54 8 M46 6 L55 7.5 L50 15' fill='none' stroke='%238A8E96' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.app[data-dev="desktop"] .tip > button { top: auto; bottom: -30px; right: auto; left: 0; width: auto; height: auto; background: none; font: 500 12.5px var(--font-ui); text-decoration: underline; text-decoration-color: var(--slot); text-underline-offset: 3px; }
+</style></head>
+<body><div class="wrap">
+  <header class="studio">
+    <h1>Rejectly · Mektuplar <span>tek açık mektup; diğerleri üstünden taşan iş sekmeleri</span></h1>
+    <div class="controls">
+      <a class="nav prev" href="index.html" style="text-decoration:none">‹ Rapor</a>
+      <button class="nav prev" id="prev" type="button">‹ Geri</button><span class="dots" id="dots"></span><button class="nav" id="next" type="button">İleri ›</button>
+      <span style="flex:1"></span>
+      <div class="seg" role="group" aria-label="Cihaz"><button data-dev="desktop">MacBook Air</button><button data-dev="ipad">iPad mini</button><button data-dev="iphone">iPhone 16 Pro</button></div>
+    </div>
+    <div class="cap"><div class="n" id="cn">1</div><div class="act" id="ca"></div><h2 id="ch"></h2><p id="cp"></p><p class="try" id="ct"></p></div>
+  </header>
+  <div class="stage" id="stage"><div class="stage-inner" id="stageInner"><div class="device mac" id="device">
+    <div class="chrome"><i></i><i></i><i></i><span id="url">rejectly.pro/cover-letters</span></div><div class="island"></div>
+    <div class="screen" id="screen">
+      <div class="app" lang="en" id="app" data-view="job">
+        <header class="bar">
+          <span class="mark" style="display:block">Rejectly<i></i></span>
+          <nav class="index glass"><a href="#">Desk</a><a href="#">Resumes</a><a href="#">Jobs</a><a href="#" aria-current="page">Letters</a></nav>
+          <span class="me glass"><span class="cr"><b>1</b> credit</span><span class="av">M</span></span>
+        </header>
+        <div class="desk" id="desk"><div class="jobB" id="vJob"></div></div>
+        <div class="edge" id="edge"></div>
+        <div class="pill glass" id="pill"><div class="pane" id="pane"></div></div>
+        <div class="menu glass" id="menu" hidden></div>
+      </div>
+    </div>
+  </div></div></div>
+
+  <section class="notes">
+    <h2>Fikir <small>klasör sekmeleri</small></h2>
+    <ol>
+      <li><b>Bugün:</b> solda küçük sayfalardan bir deste, ortada mektup, sağda kaynak şeritleri. İş sayfasındaki "sayfa açılır" diliyle çelişiyor ve üç sütunlu ekran kalabalık.</li>
+      <li><b>Yeni: liste sayfası yok, sekmeler var.</b> En yeni mektup açık. Diğer her mektup, kendi işinin siyah bandı olarak kâğıdın üst kenarından bir klasör sekmesi gibi taşıyor. Bant zaten bizim "iş" nesnemiz (cüzdanda kart, iş sayfasında kâğıda iliştirilmiş): burada aynı nesne bir indeks oluyor. Yeni bir parça icat etmedik.</li>
+      <li><b>Sekmede yalnızca gerekeni söylüyoruz.</b> Kırmızı nokta: o mektupta CV'nde olmayan bir satır var. Kesik çizgili sekme: o iş için mektup henüz yazılmadı; açınca hap "Write it" der.</li>
+      <li><b>Açık mektup iş sayfasındakiyle birebir aynı.</b> Sarıya dokun, sayfa CV'nin o satırında açılır. Kırmızıya dokun, altında masa var. Kullanıcı ikinci bir dil öğrenmez.</li>
+      <li><b>Kenar tek şey söyler</b> ("Every line is from your resume.") ve altında küçük bir satır: ne zaman, hangi tonda yazıldı, işe nasıl dönülür.</li>
+      <li><b>Telefonda sekmeler kaydırılan bir şerit olur</b>, Safari'nin sekme çubuğu gibi; açık olan siyah.</li>
+    </ol>
+    <h2>Riskler</h2>
+    <ul>
+      <li>Masaüstünde 5'ten fazla sekme sığmaz: fazlası "+3" sekmesinde toplanır (cam menü).</li>
+      <li>Mektuplar sekmesi ile iş sayfasının mektubu aynı şeyi gösteriyor. Bu bilinçli: Mektuplar, bütün mektuplarına tek yerden bakmak için bir kısayol. İleride sekme menüden kaldırılabilir; ürün yine eksiksiz kalır.</li>
+    </ul>
+  </section>
+</div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var HEAD='<h3>Maya Chen</h3><div class="ct">maya.chen@mail.com • (555) 014-2290 • Lakeside, CA • linkedin.com/in/mayachen</div>';
+  var JOBS=[
+    {co:'Brightline Health',role:'Data Analyst',when:'Dec 8',tone:'Professional · Medium',
+     p:[{t:'I earned a B.S. in Economics at Lakeside University in May 2026, and I\'m applying for the Data Analyst role at Brightline Health.'},
+        {t:'At Halden Analytics, I <mark data-s="r-exp1">helped build weekly sales reports in Tableau for a team of 8</mark>. I also <mark data-s="r-crm">handled data entry for 12,000 CRM records and flagged duplicates for the sales team</mark>.'},
+        {t:'In a group project on churn prediction, I <mark data-s="r-proj">built a predictive model in Python</mark> to flag customers likely to churn. I work in <mark data-s="r-sk">SQL, Python, Tableau and Excel</mark>.'},
+        {t:'I haven\'t used Looker yet. Thank you for considering my application.',gap:'Looker is named as a gap, not claimed.'}]},
+    {co:'Corvid Logistics',role:'Jr. Business Analyst',when:'Dec 6',tone:'Friendly · Short',red:1,
+     p:[{t:'I\'m applying for the Junior Business Analyst role at Corvid Logistics. I finished a B.S. in Economics at Lakeside University in May 2026.'},
+        {t:'At Halden Analytics I <mark data-s="r-crm">handled data entry for 12,000 CRM records and flagged duplicates for the sales team</mark>, which taught me what a clean list is worth before any analysis starts.',
+         red:' <span class="red" id="lp1r">I built dashboards used by 200 drivers.</span>'},
+        {t:'Your posting mentions routing data. I haven\'t worked with it yet, but I <mark data-s="r-proj">built a predictive model in Python to flag customers likely to churn</mark>, and I\'d bring the same care to it.',gap:'Routing data is named as a gap, not claimed.'},
+        {t:'Thank you for your time.'}]},
+    {co:'Harbor &amp; Pine',role:'Operations Analyst',when:'Dec 3',tone:'Professional · Short',
+     p:[{t:'I\'m writing about the Operations Analyst role at Harbor &amp; Pine.'},
+        {t:'In my internship at Halden Analytics I <mark data-s="r-exp1">helped build weekly sales reports in Tableau for a team of 8</mark> and <mark data-s="r-meet">wrote up action items for the account manager</mark> after client meetings.'},
+        {t:'I work in <mark data-s="r-sk">SQL, Python, Tableau and Excel</mark>, and I like the part of the job where a messy sheet becomes a clear one.'},
+        {t:'Thank you for reading.'}]},
+    {co:'Fennel &amp; Co.',role:'Marketing Analyst',none:1},
+    {co:'Kestrel Bank',role:'Risk Analyst',when:'Nov 28',tone:'Formal · Medium',p:[]},
+    {co:'Orchard Labs',role:'Data Intern',when:'Nov 25',tone:'Professional · Medium',p:[]},
+    {co:'Tidewater',role:'Junior Analyst',when:'Nov 21',tone:'Friendly · Medium',p:[]}
+  ];
+  var SRC={'r-exp1':'Experience · Halden Analytics','r-crm':'Experience · Halden Analytics','r-meet':'Experience · Halden Analytics','r-proj':'Projects · Churn prediction','r-sk':'Skills'};
+  var D={front:0,letter:2,tip:false,seeOn:'',peek:-1,empty:false,menu:false,busy:false};
+  var S=JSON.parse(JSON.stringify(D));
+  var app=$('app'), desk=$('desk');
+  var narrow=function(){ return app.dataset.dev!=='desktop'; };
+  var scale=function(){ return $('screen').getBoundingClientRect().width/$('screen').offsetWidth; };
+  var timers=[]; function later(f,ms){ timers.push(setTimeout(f,ms)); } function clearT(){ timers.forEach(clearTimeout); timers=[]; }
+
+  function resume(){
+    return HEAD+'<h4>Summary</h4><p>Economics graduate with hands-on experience building weekly sales reports in Tableau and cleaning CRM data. Comfortable with SQL, Python and Excel.</p>'+
+      '<h4>Experience</h4><div class="row">Data Analyst Intern <span>June 2026 – August 2026</span></div><div class="sub">Halden Analytics · Lakeside, CA</div><ul>'+
+      '<li><span class="tg" id="r-exp1">Helped build weekly sales reports in Tableau for a team of 8</span></li><li><span class="tg" id="r-crm">Handled data entry for 12,000 CRM records and flagged duplicates for the sales team</span></li><li><span class="tg" id="r-meet">Attended client meetings and wrote up action items for the account manager</span></li></ul>'+
+      '<div class="row">Marketing Society Volunteer <span>September 2024 – May 2026</span></div><div class="sub">Lakeside University · Lakeside, CA</div><ul><li>Ran the society\'s social media accounts and planned the posting calendar</li></ul>'+
+      '<h4>Projects</h4><div class="row">Churn prediction <span>Group project</span></div><ul><li><span class="tg" id="r-proj">Built a predictive model in Python to flag customers likely to churn</span></li><li>Built data visualizations in Python for coursework</li></ul>'+
+      '<h4>Education</h4><div class="row">B.S. Economics <span>May 2026</span></div><div class="sub">Lakeside University, Lakeside, CA</div>'+
+      '<h4>Skills</h4><p><span class="tg" id="r-sk">SQL • Python • Tableau • Excel</span></p>';
+  }
+  function band(j){ return '<div class="band" id="band"><b>'+j.co+'</b><i>'+j.role+'</i></div>'; }
+  function letterSheet(){
+    var j=JOBS[S.front];
+    if(j.none&&S.letter<2){
+      var W=[[100,94,62],[100,97,100,48],[100,92,71],[58]];
+      return '<article class="sheet letter dash'+(S.letter===1?' writing':'')+(S.pull?' pull':'')+'" id="sheet">'+band(j)+HEAD+'<div class="dt">December 9, 2026</div><p>Dear '+j.co+' hiring team,</p><div class="body">'+W.map(function(w,i){ return '<div class="lns">'+w.map(function(x){return '<div class="ln" style="width:'+x+'%"></div>';}).join('')+'</div>'; }).join('')+'</div><p class="sig">Sincerely,<br>Maya Chen</p></article>';
+    }
+    var ps=j.none?[{t:'I\'m applying for the Marketing Analyst role at Fennel &amp; Co., and I\'d bring the reporting habits I built at Halden Analytics.'},{t:'There I <mark data-s="r-exp1">helped build weekly sales reports in Tableau for a team of 8</mark>, and as a volunteer I <mark data-s="r-mkt">ran the society\'s social media accounts and planned the posting calendar</mark>.'},{t:'I work in <mark data-s="r-sk">SQL, Python, Tableau and Excel</mark>. Thank you for considering my application.'}]:j.p;
+    return '<article class="sheet letter'+(S.pull?' pull':'')+'" id="sheet">'+band(j)+HEAD+'<div class="dt">December '+(j.when?j.when.split(' ')[1]:'9')+', 2026</div><p>Dear '+j.co+' hiring team,</p><div class="body">'+ps.map(function(p,i){
+      var red=p.red||''; return '<p id="lp'+i+'"'+(S.inked?' class="inked" style="animation-delay:'+(i*.35)+'s"':'')+'>'+p.t+red+'</p>'+(p.red&&narrow()?'<span class="inote rn">Nothing on your resume says this.</span>':'');
+    }).join('')+'<p>Sincerely,<br>Maya Chen</p></div></article>';
+  }
+  function tabs(){
+    var list=JOBS.map(function(j,i){return i;}).filter(function(i){ return narrow()||i!==S.front; });
+    var max=99, more=list.length>max?list.length-max:0; if(more) list=list.slice(0,max);
+    return '<div class="tabs" id="tabs">'+list.map(function(i){ var j=JOBS[i];
+      var none=j.none&&!(i===S.front&&S.letter===2);
+      return '<button class="ftab'+(none?' none':'')+(S.peek===i?' peek':'')+(i===S.front?' on':'')+'" data-i="'+i+'" type="button">'+(j.red?'<i class="rd" aria-label="A line isn\'t on your resume"></i>':'')+j.co+'</button>'; }).join('')+(narrow()?'':'<button class="ftab more" type="button" hidden>+0</button>')+'</div>';
+  }
+  function render(){
+    var J=$('vJob'), h='';
+    if(S.empty){
+      var W=[[100,94,62],[100,97,100,48],[100,92,71],[58]];
+      J.innerHTML='<div class="marg" id="marg"><div class="verdict" id="verdict"><h2>No letters yet.</h2><p class="vsub">Each one is written for one job, from your resume\'s own lines. It comes after a tailored resume.</p></div></div>'+
+        '<div class="stack" id="stack"><article class="sheet letter dash" id="sheet"><div class="band ghost"><b>Your next job</b></div>'+HEAD+'<div class="dt">December 9, 2026</div><p>Dear hiring team,</p><div class="body">'+W.map(function(w){ return '<div class="lns">'+w.map(function(x){return '<div class="ln" style="width:'+x+'%"></div>';}).join('')+'</div>'; }).join('')+'</div><p class="sig">Sincerely,<br>Maya Chen</p></article></div>';
+      renderPill(); return;
+    }
+    J.style.display='';
+    var j=JOBS[S.front], L=S.letter===2||!j.none, red=j.red&&L;
+    h+='<div class="marg" id="marg"><div class="verdict" id="verdict"><h2>'+(!L?(S.letter===1?'Reading your resume.':'No letter for '+j.co+' yet.'):red?'<span class="err">1 line isn\'t on your resume.</span>':'Every line is from your resume.')+'</h2><p class="vsub">'+(!L?(S.letter===1?'Every line will come from it.':'It\'s written from your tailored resume, one line at a time.'):red?'Tap it. There\'s nothing under it.':'Tap any yellow line. The page opens on your resume.')+'</p>'+
+      (L?'<p class="lmeta"><span>Written '+(j.when||'just now')+'</span><span class="hide-p">'+(j.tone||'Professional · Medium')+'</span><span><a href="#">Open the job ›</a></span></p>':'')+'</div>';
+    if(L&&!narrow()) (j.p||[]).forEach(function(p,i){ if(p.gap) h+='<p class="lnote" data-at="lp'+i+'">'+p.gap+'</p>'; });
+    if(red&&!narrow()) h+='<p class="lnote pen" data-at="lp1r">Nothing on your resume says this.</p>';
+    h+='<p class="seenote" id="seenote"></p>';
+    if(S.tip&&L) h+='<div class="tip glass" id="tip" data-at="lp1"><span class="ti"><svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4.5 4.5"/></svg></span><span><b>Where is that from?</b>Tap a yellow line. The page opens there, with your resume underneath.</span><button type="button" aria-label="Close tip">Got it</button></div>';
+    h+='</div>';
+    if(narrow()) h+=tabs();
+    h+='<div class="stack" id="stack">'+(narrow()?'':tabs());
+    h+='<button class="ulab glass" id="ulab" type="button"><svg viewBox="0 0 18 18"><path d="M5 2.5h6l3 3v10H5z"/><path d="M11 2.5v3h3"/></svg>Resume</button>';
+    h+='<div class="under ur" id="under"><div class="uin">'+resume().replace('<li>Ran the society','<li><span class="tg" id="r-mkt">Ran the society')+'</div></div>';
+    h+=letterSheet()+'</div><svg class="threads" id="threads"></svg>';
+    J.innerHTML=h.replace('planned the posting calendar</li>','planned the posting calendar</span></li>');
+    OPEN=null; closing=false; S.pull=false; S.inked=false;
+    wire(); requestAnimationFrame(function(){ place(); if(S.seeOn){ var el=document.querySelector(S.seeOn); if(el) setTimeout(function(){ see(el); },350); } });
+    renderPill(); edge();
+  }
+  function place(){
+    var t=$('tabs'), b=$('band');
+    if(t&&b&&!narrow()){ t.style.left=(40+b.offsetWidth+8)+'px';
+      /* only whole tabs: the rest gather in "+N" */
+      var mo=t.querySelector('.more'), all=[].slice.call(t.querySelectorAll('.ftab[data-i]')), room=t.clientWidth-56, hid=0;
+      all.forEach(function(x){ x.hidden=false; }); var cut=false; all.forEach(function(x){ if(cut||x.offsetLeft+x.offsetWidth>room){ cut=true; x.hidden=true; hid++; } });
+      mo.hidden=!hid; mo.textContent='+'+hid; }
+    if(narrow()) return; var marg=$('marg'); if(!marg) return; var m=rel(marg), last=$('verdict').offsetHeight+30;
+    [].slice.call(marg.querySelectorAll('[data-at]')).filter(function(e){ return $(e.dataset.at); }).map(function(e){ return {e:e,p:rel($(e.dataset.at))}; }).sort(function(a,b){ return a.p.y-b.p.y; }).forEach(function(o){ var y=Math.max(o.p.y-m.y-(o.e.id==='tip'?14:0),last); o.e.style.top=y+'px'; last=y+o.e.offsetHeight+14; });
+    marg.style.minHeight=last+'px';
+  }
+  function rel(el){ var j=$('vJob').getBoundingClientRect(), r=el.getBoundingClientRect(), s=scale(); return {x:(r.left-j.left)/s,y:(r.top-j.top)/s,w:r.width/s,h:r.height/s}; }
+  var OPEN=null, closing=false;
+  function offTop(el,anc){ var y=0; while(el&&el!==anc){ y+=el.offsetTop; el=el.offsetParent; } return y; }
+  function see(el){
+    var st=$('stack'), sh=$('sheet'), u=$('under'); if(!st||!sh||!u||closing) return;
+    var tip=$('tip'); if(tip){ S.tip=false; tip.remove(); }
+    OPEN=el; el.classList.add('act');
+    var s=scale(), shr=sh.getBoundingClientRect(), rs=el.getClientRects(), last=rs[rs.length-1];
+    var lh=parseFloat(getComputedStyle(el.closest('p')||sh).lineHeight)||23;
+    var red=!el.dataset.s, Y=Math.round((last.bottom-shr.top)/s+(lh-last.height/s)/2)+(red?5:0), G=narrow()?64:72, top=sh.offsetTop;
+    var lo=sh.cloneNode(true); lo.removeAttribute('id'); [].forEach.call(lo.querySelectorAll('[id]'),function(x){x.removeAttribute('id');});
+    lo.classList.remove('pull'); lo.classList.add('lower'); lo.setAttribute('aria-hidden','true');
+    lo.style.top=top+'px'; lo.style.clipPath='inset('+Y+'px -80px -80px -80px)';
+    sh.style.clipPath='inset(-80px -80px calc(100% - '+Y+'px) -80px)';
+    st.appendChild(lo);
+    var sl=document.createElement('div'); sl.className='slit'+(red?' void':''); sl.style.top=(top+Y)+'px'; sl.style.height=G+'px';
+    if(red) sl.innerHTML='<span>Nothing on your resume says this.</span>';
+    st.appendChild(sl);
+    u.style.maxHeight='none'; u.style.height=(sh.offsetHeight+G)+'px'; u.classList.toggle('gone',red);
+    [].forEach.call(u.querySelectorAll('.lit'),function(x){x.classList.remove('lit');});
+    if(!red){ var src=$(el.dataset.s); src.classList.add('lit'); u.style.setProperty('--dy',(top+Y+G/2-src.offsetHeight/2-offTop(src,u))+'px'); }
+    st.classList.add('see'); st.style.marginBottom=G+'px';
+    var sn=$('seenote'), mg=$('marg'); if(mg) mg.classList.add('seeing');
+    if(sn&&!narrow()&&!red){ sn.innerHTML='From your resume<small>'+SRC[el.dataset.s]+'</small>'; sn.style.top=(rel(sh).y-rel(mg).y+Y+G/2-20)+'px'; sn.classList.add('on'); }
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ lo.style.transform='translateY('+G+'px)'; sl.classList.add('on'); }); });
+  }
+  function unsee(then){
+    if(!OPEN||closing) return; closing=true; OPEN=null;
+    var st=$('stack'), sh=$('sheet'), u=$('under'), lo=st&&st.querySelector('.sheet.lower'), sl=st&&st.querySelector('.slit');
+    if(lo) lo.style.transform='translateY(0)'; if(sl) sl.classList.remove('on');
+    var sn=$('seenote'); if(sn) sn.classList.remove('on'); var mg=$('marg'); if(mg) mg.classList.remove('seeing');
+    setTimeout(function(){ closing=false; if(!st||!document.body.contains(st)) return;
+      if(lo) lo.remove(); if(sl) sl.remove(); sh.style.clipPath=''; st.style.marginBottom='';
+      [].forEach.call(st.querySelectorAll('.act,.lit'),function(x){x.classList.remove('act','lit');});
+      st.classList.remove('see'); u.style.height=''; u.style.maxHeight=''; u.classList.remove('gone'); if(then) then(); },470);
+  }
+  function toggle(el){ if(closing) return; if(OPEN===el){ unsee(); return; } if(OPEN){ unsee(function(){ see(el); }); return; } see(el); }
+  function wire(){
+    var stk=$('stack'); if(stk) stk.addEventListener('click',function(e){
+      var m=e.target.closest('mark[data-s], .red'); if(!m||!m.closest('.sheet.letter')) return; e.stopPropagation();
+      var list=[].slice.call(m.closest('.sheet').querySelectorAll('mark[data-s], .red')), orig=$('sheet').querySelectorAll('mark[data-s], .red')[list.indexOf(m)];
+      if(orig) toggle(orig);
+    });
+    document.querySelectorAll('.ftab[data-i]').forEach(function(t){ t.onclick=function(){ go(+t.dataset.i); }; });
+    var tip=$('tip'); if(tip) tip.querySelector('button').onclick=function(){ S.tip=false; tip.remove(); };
+  }
+  function go(i){
+    if(i===S.front||(!JOBS[i].none&&!JOBS[i].p.length)) return; clearT();
+    var sh=$('sheet'); var then=function(){ S.front=i; S.letter=JOBS[i].none?0:2; S.pull=true; S.seeOn=''; S.peek=-1; render(); desk.scrollTo({top:0}); };
+    if(OPEN) unsee(); if(sh&&!narrow()){ sh.animate([{transform:'none',opacity:1},{transform:'translate(30px,30px) rotate(.7deg)',opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'}); setTimeout(then,240); } else then();
+  }
+  function renderPill(){
+    var P=$('pane'), h='', j=JOBS[S.front];
+    if(S.empty) h='<span class="tx"><b>Letters come after a tailored resume.</b><small>Fennel &amp; Co. is one tap from one.</small></span><button class="btn" type="button">Open Jobs</button>';
+    else if(S.letter===1) h='<span class="tx busy"><b>Writing from your resume\'s lines</b><small>Professional · Medium · about 30 seconds</small></span><div class="prog"><i></i></div>';
+    else if(j.none&&S.letter===0) h='<span class="tx hide-p"><b>Free with the tailored resume.</b><small>Every line from your resume.</small></span><button class="chipm" data-a="menu" type="button">Professional · Medium <svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button><button class="btn" data-a="write" type="button">Write it</button>';
+    else if(j.red) h='<span class="tx"><b class="err">1 line isn\'t on your resume.</b><small>They\'ll read it. Cut it, or add it to your resume if it\'s true.</small></span><button class="btn two hide-p" type="button">Copy</button><button class="btn" type="button">Download</button>';
+    else h='<span class="tx"><b>Ready for '+j.co.replace(' Health','').replace(/\.$/,'')+'.</b><small>Click the page to edit it.</small></span><button class="btn two hide-p" type="button">Rewrite</button><button class="btn two hide-p" type="button">Copy</button><button class="btn" type="button">Download</button>';
+    P.innerHTML=h;
+    P.querySelectorAll('[data-a]').forEach(function(b){ b.onclick=function(){ if(b.dataset.a==='write') write(); }; });
+  }
+  function write(){
+    S.letter=1; render(); if(STEP<7) setStep(7,true);
+    later(function(){ S.letter=2; S.inked=true; render(); if(STEP<8) setStep(8,true); },2600);
+  }
+  function edge(){ $('edge').classList.toggle('on',desk.scrollTop>8); }
+  desk.addEventListener('scroll',edge);
+  app.addEventListener('pointerdown',function(e){ if(OPEN && !e.target.closest('mark,.red,#tip')) unsee(); });
+
+  var STEPS=[null,
+    {a:'1 · Mektuplar açılır',h:'Liste yok. En yeni mektup açık; diğerleri kâğıdın üstünden taşan sekmeler.',p:'Her sekme bir işin siyah bandı. <b>Corvid</b>\'deki kırmızı nokta: o mektupta CV\'nde olmayan bir satır var. <b>Fennel & Co.</b> kesik çizgili: o iş için mektup henüz yok. Fazlası "+3"te. Kenar tek cümle söyler; altında ne zaman ve nasıl yazıldığı, işe dönüş bağlantısı.',t:'Sarı bir satıra dokun.',s:{tip:true}},
+    {a:'2 · Sayfa açılır',h:'İş sayfasındakiyle aynı: sarıya dokun, mektup o satırda açılır, altında CV\'n.',p:'Kullanıcı ikinci bir dil öğrenmiyor. Kenarda satırın hangi bölümden geldiği yazar.',t:'Bir sekmenin üzerine gel.',s:{seeOn:'#lp1 mark'}},
+    {a:'3 · Sekme kalkar',h:'Sekmenin üzerine gelince hafifçe kalkar, koyulaşır.',p:'Klasörden kâğıt çeker gibi. Tek tıkla o mektup öne gelir; açık olan sağ alta, alttaki kâğıdın yanına kayıp gider.',t:'Corvid sekmesine tıkla.',s:{peek:1}},
+    {a:'4 · Corvid öne geldi',h:'Bu mektupta CV\'nde olmayan bir satır var: kenar kırmızı.',p:'Sekmedeki kırmızı nokta burada açıklanıyor. "1 line isn\'t on your resume. Tap it. There\'s nothing under it."',t:'Kırmızı satıra dokun.',s:{front:1}},
+    {a:'5 · Altında masa',h:'Kırmızı satırda sayfa açılır, altında kâğıt yok: masa ve kırmızı kesik çerçeve.',p:'Hap aynı şeyi söylüyor: "They\'ll read it. Cut it, or add it to your resume if it\'s true."',t:'Kesik çizgili Fennel sekmesine tıkla.',s:{front:1,seeOn:'#lp1r'}},
+    {a:'6 · Mektubu olmayan iş',h:'Kesik çizgili sekme: kâğıdın başı hazır, gövdesi kalem çizgileri.',p:'Hap tek şeyi söyler: "Write it". Ton ve uzunluk menüde. Uyarlanmış CV\'si olan her iş burada bir sekme olarak bekler; kullanıcıya "mektup yazmayı unuttun" demenin en sessiz yolu.',t:'"Write it".',s:{front:3,letter:0}},
+    {a:'7 · Yazılıyor',h:'Kalem çizgileri parlar; mektup CV\'nin satırlarından yazılıyor.',p:'İş sayfasında her paragrafta sayfa açılıp kaynağını gösteriyordu; burada aynı hareket kullanılır (simülasyonda kısaltıldı).',t:'Bekle.',s:{front:3,letter:1},run:'write'},
+    {a:'8 · Yazıldı',h:'Mektup mürekkeplenir; sekmenin kesik çizgisi kalkar.',p:'Fennel artık dolu bir sekme.',t:'İleri: hiç mektubu olmayan kullanıcı.',s:{front:3,letter:2}},
+    {a:'9 · Hiç mektup yok',h:'Yeni kullanıcı: boş ekran değil, kendi antetli kâğıdı.',p:'Kâğıdın başı onun CV\'sinden gerçek: adı, iletişim bilgileri, bugünün tarihi. Gövde kalem çizgileri; bant kesik çizgili: "Your next job". Kenar tek cümle söyler, hap seni mektuba en yakın işe götürür. Boş ekran bir çıkmaz değil, bir yön.',t:'Bitti. "‹ Rapor".',s:{empty:true}}
+  ];
+  var STEP=1, dev='desktop';
+  function setStep(n,keep){
+    STEP=n; var st=STEPS[n];
+    if(!keep){ clearT(); S=JSON.parse(JSON.stringify(D)); Object.keys(st.s).forEach(function(k){S[k]=st.s[k];}); if(S.front===3&&S.letter===2) JOBS[3].none=1; render(); desk.scrollTo({top:0}); if(st.run==='write'){ S.letter=0; write(); } }
+    $('cn').textContent=n; $('ca').textContent=st.a; $('ch').textContent=st.h; $('cp').innerHTML=st.p; $('ct').textContent=st.t;
+    $('prev').disabled=n===1; $('next').disabled=n===STEPS.length-1;
+    [].forEach.call($('dots').children,function(d,i){d.classList.toggle('on',i===n-1);});
+  }
+  for(var i=1;i<STEPS.length;i++){ var d=document.createElement('i'); d.dataset.n=i; d.onclick=function(){ setStep(+this.dataset.n); }; $('dots').appendChild(d); }
+  $('prev').onclick=function(){ if(STEP>1) setStep(STEP-1); };
+  $('next').onclick=function(){ if(STEP<STEPS.length-1) setStep(STEP+1); };
+  var DEV={desktop:{w:1440,h:900,cls:'mac',bezel:0,chrome:40},ipad:{w:744,h:1133,cls:'tab',bezel:18,chrome:0},iphone:{w:402,h:874,cls:'phone',bezel:14,chrome:0}};
+  var q=new URLSearchParams(location.search); if(DEV[q.get('dev')]) dev=q.get('dev');
+  var stage=$('stage'),inner=$('stageInner'),device=$('device'),screen=$('screen');
+  function press(a,v){document.querySelectorAll('.studio button[data-'+a+']').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset[a]==v));});}
+  function fit(){ var dd=DEV[dev],tw=dd.w+dd.bezel*2,th=dd.h+dd.bezel*2+dd.chrome;
+    var sc=Math.min(1,stage.clientWidth/tw,Math.max(420,window.innerHeight*.82)/th);
+    device.className='device '+dd.cls; app.dataset.dev=dev; screen.style.width=dd.w+'px'; screen.style.height=dd.h+'px';
+    device.style.transform='scale('+sc+')'; inner.style.width=(tw*sc)+'px'; inner.style.height=(th*sc)+'px'; press('dev',dev); }
+  document.querySelectorAll('.studio button[data-dev]').forEach(function(b){b.onclick=function(){dev=b.dataset.dev;fit();setStep(STEP);};});
+  var ro; if(window.ResizeObserver){ ro=new ResizeObserver(function(){ fit(); place(); }); ro.observe(stage); }
+  fit(); setStep(Math.min(STEPS.length-1,Math.max(1,parseInt(q.get('step'),10)||1)));
+  window.__sim={setStep:setStep,S:function(){return S;}};
+})();
+</script></body></html>

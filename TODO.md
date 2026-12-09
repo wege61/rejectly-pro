@@ -33,6 +33,20 @@ Every page is shown as an HTML simulation first, approved, then built.
 - [x] `/login`, `/signup`, `/forgot-password`, `/reset-password`: one Name field, context from ?redirect
       (builder draft, saved scan, pricing plan → billing checkout). Untested end to end: the
       pricing → signup → Stripe checkout path needs a real login and test keys.
+- [ ] The app ("desk", `components/desk`), paper design:
+  - [x] Jobs wallet (`/jobs`)
+  - [x] Job page (`/jobs/[id]`), design B "one sheet": the resume is the screen, asks in the
+        margin tied by pencil threads, missing asks on top in red, tailor in place, hold to
+        compare, the letter is the sheet beneath. Tapping a yellow phrase opens the page onto
+        the resume line it came from; an unbacked line opens onto the bare desk. Edit in place,
+        "Download both". Degree, school, job title, employer and dates aren't marked.
+  - [x] Matching: the summary is never proof (asks v3, `summaryOnly`)
+  - [x] System font (SF) across the desk
+  - [ ] Wait page (`/jobs/wait`) starts on the same sheet, so there's no layout jump after matching
+  - [ ] Letters page (`/cover-letters`) in the same language as the job page
+  - [ ] Resumes page, then Settings, Billing, CV builder sample, auth logo, `/reports/[id]` redirect
+  - [ ] Matching quality: the same posting can get different answers run to run (gpt-4o-mini);
+        an ask answered only by a skills list is sometimes left unanswered
 - [ ] Merge `redesign/hero` into `main` after the preview is reviewed (ask first)
 
 ## 2. Decisions waiting
@@ -104,3 +118,29 @@ never expire, untouched packs refunded within 14 days).
       from word count; the stored column is unused and can be fixed or dropped)
 - [ ] Re-check every post for numbers it can't source
 - [ ] "How ATS Parses Your Resume": source or drop "98% of Fortune 500 companies"
+
+## Night of 2026-12-09: simulations and brain audit
+Report (Turkish) with all sims: https://claude.ai/artifact/RYqMSKJEfuccwnfDrJsuhP
+Night 2 added public-page sims (home, how-it-works, about, pricing) and v2 of account, builder, auth/404.
+All sims APPROVED 2026-12-09; copies in design/sims/. Build them next. Brain-audit fixes are parked.
+- [ ] Change the live homepage hero "Get past the bot" (claims policy).
+- [ ] About page: owners approve the founders' letter and signature.
+- [ ] Ship how-it-works redesign only after the scan fixes (section detection, columns, plain numbers).
+Sims awaiting the owners' verdict: match moment (no /jobs/wait), letters (folder tabs),
+resumes (story + hold for original), account (credits as a receipt), builder (write on the
+page), smalls (auth pill, 404, error, PDFs, emails).
+
+Before ads:
+- [ ] Fabricated testimonials in `reports/[id]/page.tsx:3077` (gone once /reports redirects)
+- [ ] Redirect `/reports/[id]`→`/jobs/[id]`, `/reports`→`/jobs`, `/analyze`→`/jobs?paste=1`; fix links in `lib/email.ts`, OnboardingWizard, `cv/page.tsx`
+- [ ] Builder sample is Gordon Freeman (Half-Life): replace in `components/cv-builder/store.ts`, delete `/gordon-freeman.png`
+- [ ] `cv/page.tsx:1969` calls `generatePDF` without data: built CVs never download, toast says success
+- [ ] Welcome email subject "get past the robot filter"; delete unused `sendReportReadyEmail` / `sendFreeReportFOMOEmail`
+- [ ] Prose postings collapse to one ask: `asks.ts` dedupes by the posting line; dedupe by the ask quote, skip benefits in prose
+- [ ] Match grade varies up to 28 points on the same input and contradicts the asks: compute it from the asks
+- [ ] Free scan: sections found anywhere in the text (a cover letter scores 76); two-column tables pass single-column; plain counts ("24 students") not seen as numbers; skills matched as substrings ("good" = Go); "it" flagged as IT
+Later:
+- [ ] Skills-list answers as a third state ("listed, not shown"); looser education "related" match
+- [ ] Entry-level anomaly check throws a 500 instead of retrying
+- [ ] Delete `getPercentile` / `getPercentileMessage` (invented percentiles)
+- [ ] Optimizer PDF photo off by default; PDF title/author metadata; resume filename without company

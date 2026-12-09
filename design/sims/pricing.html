@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rejectly · Fiyatlar</title>
+<meta name="claude:search" content="Simulation of a pricing page printed as a receipt: a counter in the bottom pill sets how many jobs you will apply to, and the receipt reprints itself with the free items at $0, the cheapest way to pay, and the dearer options struck out in red pen. Laptop, tablet and phone views.">
+<link rel="stylesheet" href="base.css">
+<style>
+.desk { padding: 0 !important; }
+.app[data-dev="desktop"] .edge { display: none; }
+.mbar .rt { justify-self: end; display: flex; gap: 8px; align-items: center; }
+.mbar .rt a { font: 500 14px var(--font-ui); color: var(--ink); text-decoration: none; padding: 9px 14px; border-radius: 999px; }
+.mbar .rt a.cta { background: var(--ink); color: #fff; font-weight: 600; }
+.mbar .index a[aria-current] { color: var(--ink); font-weight: 600; background: rgba(255,255,255,.9); box-shadow: 0 1px 3px rgba(13,14,16,.14); }
+.pg { max-width: 1060px; margin: 0 auto; padding: 120px 40px 220px; display: grid; grid-template-columns: 400px 470px; justify-content: space-between; gap: 60px; align-items: start; }
+.mg { position: sticky; top: 120px; }
+.mg h1 { margin: 0; font: 700 60px/1.02 var(--font-ui); letter-spacing: -.045em; }
+.mg h1 em { font-style: normal; background: linear-gradient(transparent 58%, var(--hl) 58%, var(--hl) 92%, transparent 92%); }
+.mg p.s { margin: 18px 0 0; font-size: 17.5px; line-height: 1.55; color: var(--ink-2); }
+.mg p.s b { color: var(--ink); font-weight: 600; }
+.big { margin-top: 40px; display: flex; align-items: baseline; gap: 14px; }
+.big b { font: 700 96px/1 var(--font-mono); letter-spacing: -.06em; }
+.big span { font-size: 17px; color: var(--ink-3); line-height: 1.3; }
+.qa { margin-top: 40px; display: grid; gap: 14px; }
+.qa div { font-size: 14.5px; line-height: 1.5; color: var(--ink-3); border-top: 1px solid var(--line); padding-top: 10px; }
+.qa b { display: block; color: var(--ink); font-weight: 600; }
+/* receipt */
+.rc { position: relative; background: #fff; padding: 36px 36px 50px; font: 400 14.5px/1.8 var(--font-mono); color: #222; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 18px 30px -20px rgba(0,0,0,.4), 0 0 0 1px rgba(0,0,0,.04); transform: rotate(-.7deg); transform-origin: 50% 0;
+  -webkit-mask: linear-gradient(#000,#000) top/100% calc(100% - 10px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Cpath d='M0 0h20v2l-5 8-5-8-5 8-5-8z'/%3E%3C/svg%3E") bottom/20px 10px repeat-x;
+  mask: linear-gradient(#000,#000) top/100% calc(100% - 10px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Cpath d='M0 0h20v2l-5 8-5-8-5 8-5-8z'/%3E%3C/svg%3E") bottom/20px 10px repeat-x; }
+.rc.print { animation: printin .9s steps(14) both; }
+@keyframes printin { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.rc .hd { text-align: center; margin-bottom: 18px; } .rc .hd b { display: block; font: 700 18px var(--font-ui); letter-spacing: -.02em; color: #111; } .rc .hd b i { display: inline-block; width: 6px; height: 6px; margin-left: 2px; border-radius: 50%; background: var(--hl); } .rc .hd span { color: #888; font-size: 12px; }
+.rc .r { display: flex; gap: 8px; align-items: baseline; } .rc .r em { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; color: #ccc; font-style: normal; } .rc .r em::before { content: "................................................................"; }
+.rc .r b { font-weight: 600; color: #111; white-space: nowrap; } .rc .r.z b { color: var(--pass); }
+.rc .r.alt { color: #999; } .rc .r.alt span, .rc .r.alt b { text-decoration: line-through; text-decoration-color: var(--pen); text-decoration-thickness: 2px; color: #999; }
+.rc .r.pick { background: linear-gradient(transparent 50%, var(--hl) 50%, var(--hl) 94%, transparent 94%); }
+.rc hr { border: 0; border-top: 1.5px dashed #ccc; margin: 14px 0; }
+.rc .lab { color: #888; font-size: 11.5px; letter-spacing: .08em; }
+.rc .tot { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; } .rc .tot span { font: 700 16px var(--font-mono); } .rc .tot b { font: 700 44px/1 var(--font-mono); letter-spacing: -.04em; }
+.rc .tot small { font: 400 13px var(--font-mono); color: #777; }
+.rc .fine { margin-top: 14px; font-size: 12.5px; color: #555; line-height: 1.6; }
+.pnote { margin-top: 2px; font: 400 13.5px/1.4 var(--font-ui); color: var(--pen); }
+/* stepper in the pill */
+.stp { display: flex; align-items: center; gap: 4px; flex: none; }
+.stp button { width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(255,255,255,.75); box-shadow: inset 0 0 0 .5px rgba(13,14,16,.14); font: 500 22px/1 var(--font-ui); color: var(--ink); cursor: pointer; }
+.stp b { min-width: 92px; text-align: center; font: 600 16px var(--font-ui); }
+.stp b small { display: block; font: 400 11.5px var(--font-ui); color: var(--ink-3); }
+/* narrow */
+.app:not([data-dev="desktop"]) .mbar .index { display: none; }
+.app[data-dev="iphone"] .mbar .rt a:not(.cta) { display: none; }
+.app:not([data-dev="desktop"]) .pg { grid-template-columns: minmax(0,1fr); padding: 96px 22px 190px; gap: 16px; }
+.app:not([data-dev="desktop"]) .mg { position: static; }
+.app:not([data-dev="desktop"]) .mg h1 { font-size: 44px; } .app[data-dev="iphone"] .mg h1 { font-size: 38px; }
+.app:not([data-dev="desktop"]) .big { margin-top: 24px; } .app[data-dev="iphone"] .big b { font-size: 72px; }
+.app:not([data-dev="desktop"]) .mg { display: contents; }
+.app:not([data-dev="desktop"]) .pg > div:last-child { order: 1; }
+.app:not([data-dev="desktop"]) .qa { order: 2; margin-top: 10px; }
+.app[data-dev="iphone"] .rc { padding: 28px 20px 44px; font-size: 13px; }
+.app[data-dev="iphone"] .pane .tx { display: none; }
+.app[data-dev="iphone"] .stp b { min-width: 74px; }
+</style></head>
+<body><div class="wrap">
+  <header class="studio">
+    <h1>Rejectly · Fiyatlar <span>fişi sen yazdırırsın: kaç işe başvuracağını seç, fiş en ucuz yolu bulur</span></h1>
+    <div class="controls">
+      <a class="nav prev" href="index.html" style="text-decoration:none">‹ Rapor</a>
+      <button class="nav prev" id="prev" type="button">‹ Geri</button><span class="dots" id="dots"></span><button class="nav" id="next" type="button">İleri ›</button>
+      <span style="flex:1"></span>
+      <div class="seg" role="group" aria-label="Cihaz"><button data-dev="desktop">MacBook Air</button><button data-dev="ipad">iPad mini</button><button data-dev="iphone">iPhone 16 Pro</button></div>
+    </div>
+    <div class="cap"><div class="n" id="cn">1</div><div class="act" id="ca"></div><h2 id="ch"></h2><p id="cp"></p><p class="try" id="ct"></p></div>
+  </header>
+  <div class="stage" id="stage"><div class="stage-inner" id="stageInner"><div class="device mac" id="device">
+    <div class="chrome"><i></i><i></i><i></i><span id="url">rejectly.pro/pricing</span></div><div class="island"></div>
+    <div class="screen" id="screen">
+      <div class="app" lang="en" id="app">
+        <header class="bar mbar">
+          <span class="mark" style="display:block">Rejectly<i></i></span>
+          <nav class="index glass"><a href="#">How it works</a><a href="#" aria-current="page">Pricing</a><a href="#">Guides</a><a href="#">About</a></nav>
+          <span class="rt"><a href="#">Log in</a><a class="cta" href="#">Scan free</a></span>
+        </header>
+        <div class="desk" id="desk"><div class="pg" id="pg"></div></div>
+        <div class="edge" id="edge"></div>
+        <div class="pill glass" id="pill"><div class="pane" id="pane"></div></div>
+      </div>
+    </div>
+  </div></div></div>
+
+  <section class="notes">
+    <h2>Fikir <small>fişi sen yazdırırsın</small></h2>
+    <ol>
+      <li><b>Bugün:</b> klasik üç fiyat kartı, bir kaydırıcı ve yan tarafta bir fiş önizlemesi; iyi ama "üç kutu, ortadaki önerilen" kalıbı.</li>
+      <li><b>Yeni: sayfa tek bir fiş.</b> Hapta tek bir soru: "Kaç işe başvuracaksın?" (− 8 +). Sayı değiştikçe fiş yeniden basılır: ücretsizler $0 yeşil (tarama, eşleştirme, mektuplar), kaç kredi gerektiği, en ucuz yol sarı kalemle, daha pahalı yollar kırmızı kalemle üstü çizili. Fiyat tablosu okumak yerine kendi cevabını görürsün.</li>
+      <li><b>Hesap koddaki fiyatlarla birebir:</b> 1 kredi $2, 10 kredi $7, Pro $12/ay (150 çalıştırma). Pro, ayda 13 başvurudan itibaren en ucuz (hafızadaki doğrulanmış bilgiyle aynı). Paket artarsa "2 credits left over, they never expire".</li>
+      <li><b>Kenarda kocaman sayı:</b> toplam. Altında üç kısa cevap: süresi dolar mı, iade, iptal. Hepsi politikamızla aynı.</li>
+      <li><b>Hap = eylem:</b> sayaç ve düğmede fiyat ("Get 10 credits · $7"). Ödeme doğrudan Stripe (onaylı para yolu).</li>
+    </ol>
+  </section>
+</div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var app=$('app'), desk=$('desk');
+  var N=8;
+  var money=function(v){ return '$'+v.toFixed(2).replace(/\.00$/,''); };
+  function plan(n){
+    var singles=n*2, packs=Math.floor(n/10), rem=n%10, mixed=packs*7+Math.min(rem*2,7), mixedPacks=packs+(rem*2>7?1:0), mixedSingles=rem*2>7?0:rem;
+    var opts=[{k:'single',label:n+' × 1 credit',cost:singles},{k:'mix',label:(mixedPacks?mixedPacks+' × 10 credits':'')+(mixedPacks&&mixedSingles?' + ':'')+(mixedSingles?mixedSingles+' × 1 credit':''),cost:mixed,left:mixedPacks*10+mixedSingles-n},{k:'pro',label:'Pro, one month',cost:12}];
+    if(n>150) opts[2].cost=Infinity;
+    var seen={}; opts=opts.filter(function(o){ if(seen[o.label]) return false; seen[o.label]=1; return true; });
+    var best=opts.reduce(function(a,b){ return b.cost<a.cost?b:a; });
+    return {opts:opts,best:best};
+  }
+  function receipt(n,print){
+    var p=plan(n), b=p.best;
+    var h='<div class="rc'+(print?' print':'')+'"><div class="hd"><b>Rejectly<i></i></b><span>'+n+' '+(n===1?'JOB':'JOBS')+' · YOUR RECEIPT</span></div>';
+    h+='<div class="lab">FREE</div><div class="r z"><span>ATS scan, 19 checks</span><em></em><b>$0</b></div><div class="r z"><span>Match '+n+' '+(n===1?'job':'jobs')+'</span><em></em><b>$0</b></div><div class="r z"><span>'+n+' cover '+(n===1?'letter':'letters')+'</span><em></em><b>$0</b></div>';
+    h+='<hr><div class="lab">TAILOR A RESUME FOR EACH</div><div class="r"><span>Tailored '+(n===1?'resume':'resumes')+'</span><em></em><b>× '+n+'</b></div>';
+    h+='<hr><div class="lab">CHEAPEST WAY</div>';
+    p.opts.forEach(function(o){ if(o.cost===Infinity) return; h+='<div class="r '+(o===b?'pick':'alt')+'"><span>'+o.label+'</span><em></em><b>'+money(o.cost)+(o.k==='pro'?'/mo':'')+'</b></div>'; });
+    if(b.left>0) h+='<div class="pnote" style="color:var(--ink-3)">'+b.left+' '+(b.left===1?'credit':'credits')+' left over. They never expire.</div>';
+    if(b.k==='pro') h+='<div class="pnote" style="color:var(--ink-3)">150 runs this month. Cancel any time.</div>';
+    h+='<hr><div class="tot"><span>TOTAL</span><b>'+money(b.cost)+(b.k==='pro'?'<small>/mo</small>':'')+'</b></div>';
+    h+='<div class="fine">Credits never expire.<br>Unused packs refunded within 14 days.<br>Pro cancels at the end of the month.</div></div>';
+    return h;
+  }
+  function render(print){
+    var p=plan(N), b=p.best;
+    $('pg').innerHTML='<div class="mg"><h1>Pay for the jobs you <em>apply</em> to.</h1><p class="s">Looking is free: the scan, matching and letters. <b>You pay when you tailor a resume to send.</b> Tell us how many, and the receipt finds the cheapest way.</p>'+
+      '<div class="big"><b>'+money(b.cost)+'</b><span>'+(b.k==='pro'?'a month,<br>for '+N+' jobs':'once,<br>for '+N+' '+(N===1?'job':'jobs'))+'</span></div>'+
+      '<div class="qa"><div><b>Do credits expire?</b>No. Use them next month or next year.</div><div><b>Can I get a refund?</b>Unused packs, within 14 days. Write to us.</div><div><b>Do I need an account to start?</b>Not for the scan.</div></div></div>'+
+      '<div>'+receipt(N,print)+'</div>';
+    $('pane').innerHTML='<span class="tx"><b>How many jobs?</b><small>Each one is a tailored resume.</small></span><div class="stp"><button type="button" data-d="-1" aria-label="Fewer">−</button><b>'+N+'<small>'+(N===1?'job':'jobs')+'</small></b><button type="button" data-d="1" aria-label="More">+</button></div><button class="btn" type="button">'+(b.k==='pro'?'Go Pro · $12/mo':b.k==='single'?'Buy '+N+' · '+money(b.cost):'Get credits · '+money(b.cost))+'</button>';
+    $('pane').querySelectorAll('[data-d]').forEach(function(x){ x.onclick=function(){ N=Math.max(1,Math.min(60,N+(+x.dataset.d))); render(true); }; });
+  }
+  desk.addEventListener('scroll',function(){ $('edge').classList.toggle('on',desk.scrollTop>8); });
+  var STEPS=[null,
+    {a:'1 · Bir iş',h:'1 iş: fiş $2 der. Paket ve Pro kırmızı kalemle üstü çizili.',p:'Ücretsizler en üstte yeşil $0: tarama, eşleştirme, mektup. Kenarda kocaman $2.',t:'Hapta + ile sayıyı artır.',n:1},
+    {a:'2 · Sekiz iş',h:'8 iş: 10\'luk paket $7 sarı; 8 × $2 = $16 çizili.',p:'"2 credits left over. They never expire." Düğme: "Get credits · $7".',t:'İleri.',n:8},
+    {a:'3 · Yirmi iş',h:'20 iş: Pro $12/ay en ucuz; iki paket ($14) çizili.',p:'Pro, ayda 13 başvurudan itibaren öne geçer; fiş bunu kendi söyler. "150 runs this month. Cancel any time."',t:'Bitti. "‹ Rapor".',n:20}
+  ];
+  var STEP=1, dev='desktop';
+  function setStep(n){
+    STEP=n; var st=STEPS[n]; N=st.n; render(true); desk.scrollTop=0;
+    $('cn').textContent=n; $('ca').textContent=st.a; $('ch').textContent=st.h; $('cp').innerHTML=st.p; $('ct').textContent=st.t;
+    $('prev').disabled=n===1; $('next').disabled=n===STEPS.length-1;
+    [].forEach.call($('dots').children,function(d,i){d.classList.toggle('on',i===n-1);});
+  }
+  for(var i=1;i<STEPS.length;i++){ var d=document.createElement('i'); d.dataset.n=i; d.onclick=function(){ setStep(+this.dataset.n); }; $('dots').appendChild(d); }
+  $('prev').onclick=function(){ if(STEP>1) setStep(STEP-1); };
+  $('next').onclick=function(){ if(STEP<STEPS.length-1) setStep(STEP+1); };
+  var DEV={desktop:{w:1440,h:900,cls:'mac',bezel:0,chrome:40},ipad:{w:744,h:1133,cls:'tab',bezel:18,chrome:0},iphone:{w:402,h:874,cls:'phone',bezel:14,chrome:0}};
+  var q=new URLSearchParams(location.search); var dv=q.get('dev'); if(DEV[dv]) dev=dv;
+  var stage=$('stage'),inner=$('stageInner'),device=$('device'),screen=$('screen');
+  function press(a,v){document.querySelectorAll('.studio button[data-'+a+']').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset[a]==v));});}
+  function fit(){ var dd=DEV[dev],tw=dd.w+dd.bezel*2,th=dd.h+dd.bezel*2+dd.chrome;
+    var sc=Math.min(1,stage.clientWidth/tw,Math.max(420,window.innerHeight*.82)/th);
+    device.className='device '+dd.cls; app.dataset.dev=dev; screen.style.width=dd.w+'px'; screen.style.height=dd.h+'px';
+    device.style.transform='scale('+sc+')'; inner.style.width=(tw*sc)+'px'; inner.style.height=(th*sc)+'px'; press('dev',dev); }
+  document.querySelectorAll('.studio button[data-dev]').forEach(function(b){b.onclick=function(){dev=b.dataset.dev;fit();setStep(STEP);};});
+  if(window.ResizeObserver){ new ResizeObserver(fit).observe(stage); }
+  fit(); setStep(Math.min(STEPS.length-1,Math.max(1,parseInt(q.get('step'),10)||1)));
+})();
+</script></body></html>

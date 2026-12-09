@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rejectly · Gece raporu</title>
+<meta name="claude:search" content="Overnight report in Turkish for a resume-checking app: links to seven interactive design simulations (match moment, letters, resumes, account and receipt, write-on-the-page resume builder, small surfaces), a redirect plan for retired report pages, and a list of problems found in the code and in the scoring and job-matching logic.">
+<style>
+:root { --ink:#0D0E10; --ink2:#4A4D55; --ink3:#6E727B; --line:rgba(13,14,16,.1); --pen:#E0352B; --hl:#FFE14D; --pass:#138A52; --desk:#F3F4F1; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 400 16px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 860px; margin: 0 auto; padding: 64px 28px 120px; }
+.mark { font: 700 17px -apple-system, system-ui, sans-serif; letter-spacing: -.02em; }
+.mark i { display: inline-block; width: 7px; height: 7px; margin-left: 2px; border-radius: 50%; background: var(--hl); }
+h1 { margin: 26px 0 10px; font-size: clamp(34px, 6vw, 52px); line-height: 1.05; letter-spacing: -.035em; }
+h1 mark { background: linear-gradient(transparent 55%, var(--hl) 55%, var(--hl) 92%, transparent 92%); color: inherit; }
+.lede { font-size: 18.5px; color: var(--ink2); max-width: 640px; margin: 0; }
+h2 { margin: 64px 0 6px; font-size: 26px; letter-spacing: -.02em; }
+h2 + p.s { margin: 0 0 22px; color: var(--ink3); }
+.sims { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.sim { display: block; background: #fff; padding: 20px 20px 18px; text-decoration: none; color: inherit; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 12px 30px -16px rgba(0,0,0,.18); transition: transform .2s; }
+.sim:hover { transform: translateY(-3px) rotate(-.4deg); }
+.sim small { font: 600 11.5px var(--mono); color: var(--ink3); letter-spacing: .04em; }
+.sim b { display: block; margin: 6px 0 6px; font-size: 18px; letter-spacing: -.015em; }
+.sim span { font-size: 14.5px; line-height: 1.5; color: var(--ink2); display: block; }
+.sim em { display: block; margin-top: 12px; font: 500 13px -apple-system, system-ui; font-style: normal; color: var(--ink); }
+ol.f, ul.f { padding: 0; margin: 0; list-style: none; }
+.f li { position: relative; padding: 14px 0 14px 34px; border-top: 1px solid var(--line); }
+.f li::before { content: ""; position: absolute; left: 6px; top: 23px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink3); }
+.f li.red::before { border-color: var(--pen); background: var(--pen); }
+.f li.amb::before { border-color: #C78A00; }
+.f li b { font-weight: 600; }
+.f li p { margin: 4px 0 0; color: var(--ink2); font-size: 15px; }
+td code { white-space: nowrap; font-size: 12.5px; }
+code { font: 500 13.5px var(--mono); background: rgba(13,14,16,.06); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+td, th { text-align: left; padding: 10px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12.5px; font-weight: 600; color: var(--ink3); letter-spacing: .04em; text-transform: uppercase; border-top: 0; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--ink3); margin: -8px 0 14px; }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; border: 2px solid var(--ink3); vertical-align: 0; }
+.legend .r i { background: var(--pen); border-color: var(--pen); } .legend .a i { border-color: #C78A00; }
+.note { background: #fff; padding: 18px 22px; border-left: 3px solid var(--hl); font-size: 15px; color: var(--ink2); }
+.how { font-size: 14.5px; color: var(--ink3); }
+@media (max-width: 560px) { main { padding: 40px 18px 90px; } td, th { padding: 8px 4px; font-size: 14px; } }
+</style></head>
+<body><main>
+<span class="mark">Rejectly<i></i></span>
+<h1>Gece raporu: <mark>10 simülasyon</mark>, bir yönlendirme planı, bir beyin denetimi.</h1><p class="lede" style="margin-bottom:14px"><b>Gece 2 eklendi:</b> ana sayfa, Nasıl çalışır, Hakkımızda, Fiyatlar; dünün üç tasarımı yeniden yapıldı. <a href="#gece2">Gece 2’ye atla ›</a></p>
+<p class="lede">Sen uyurken sırayla her tasarım işini düşündüm, simüle ettim, MacBook, iPad mini ve iPhone'da kendim denetledim, düzelttim, yeniden denetledim. Kod yazılmadı, commit yok. Her simülasyon tıklanabilir; üstteki "İleri" ile adım adım gez, sağ üstten cihaz değiştir.</p>
+
+<h2 id="gece2">Gece 2 · Herkese açık sayfalar</h2>
+<p class="s">Ana sayfa, Nasıl çalışır, Hakkımızda, Fiyatlar. Her biri: tasarla, üç cihazda çek, mottoya göre denetle, beğenmediğini yeniden yap, tekrar çek.</p>
+<div class="note"><b>Önce bir itiraf.</b> Dün geceki denetimlerin bir kısmı (hesap, CV oluşturucu, küçük sayfalar) teknik denetimdi: taşan metin, çakışan düğme. "Steve Jobs bunu beğenir miydi?" sorusunu o üçüne gerçekten sormamıştım. Bu gece sordum ve üçünü de yeniden yaptım (aşağıda "v2"). Eski halleri <code>*.v1.html</code> olarak duruyor.</div>
+<div class="sims" style="margin-top:18px">
+  <a class="sim" href="home.html"><small>A · / (ana sayfa)</small><b>Sayfanın kendisi tanıtım</b><span>Kaydırdıkça tek bir CV sayfası hikâyeyi anlatır: önce "ATS ne okur" röntgeni (düz metin, takıldığı yerler kırmızı), sonra kırmızı kalem, iş ilanı ve sarı iplikler, düzeltilmiş 93, mektup, en sonda fiyat fişi. Ardından "No reviews. Rules instead."</span><em>8 adım ›</em></a>
+  <a class="sim" href="how.html"><small>B · /how-it-works</small><b>19 kontrol, tek sayfa</b><span>Her kontrol CV'nin kenarında numaralı kurşun kalem halkası, puanıyla. Listede birinin üstüne gelince sayfadaki yeri sarı yanar. Eşleştirme: "Everything we show you is a quote." Kim ne yapar tablosu: kod, yapay zekâ, sen.</span><em>5 adım ›</em></a>
+  <a class="sim" href="about.html"><small>C · /about</small><b>Kibar retler ve bir mektup</b><span>Masaya dört genel ret notu düşer; kırmızı kalem üstlerini çizer, kenara "why?" yazar. "Every no was polite. None of them said why." Ardından sizden okuyucuya, antetli bir mektup.</span><em>3 adım ›</em></a>
+  <a class="sim" href="pricing.html"><small>D · /pricing</small><b>Fişi sen yazdırırsın</b><span>Tek soru: "Kaç işe başvuracaksın?" Sayı değiştikçe fiş yeniden basılır: ücretsizler $0, en ucuz yol sarı, pahalı yollar kırmızıyla çizili. 1 iş $2, 8 iş $7, 20 iş Pro $12.</span><em>3 adım ›</em></a>
+</div>
+<h2 style="font-size:20px;margin-top:40px">Dün gecenin yeniden yapılanları (v2)</h2>
+<ul class="f">
+<li><b>Hesap: fişin kendisi hesap.</b><p>v1'de fiş sayfanın bir parçasıydı. Şimdi bütün hesap tek fiş: üstte ad, e-posta, şifre (yerinde "change"); ortada BOUGHT / USED / LEFT ve kocaman kalan sayısı; altta verilerin; en altta makasla koparılan koçan: "Delete my account. Tear here."</p></li>
+<li><b>CV oluşturucu: boş alanlar kurşun kalemle.</b><p>Boş alanlar artık form kutusu değil, kâğıda çizilmiş titrek kurşun kalem çizgisi. Görünüm seçimi radyo düğmeleri değil, üç küçük sayfa; seçili olan kalkık.</p></li>
+<li><b>Giriş ve 404.</b><p>Giriş: kocaman "Welcome back." ve ekranın altından kâğıtların ucu görünür; girince yükselirler. 404: "No page here. We read the address the way we read resumes." Adresin bozuk kısmı kırmızıyla daire içinde, altında sarı "Did you mean".</p></li>
+<li><b>Mektuplar: ipucu kurşun kalem notu oldu.</b><p>Cam kutu yerine kâğıda yazılmış not ve çizilmiş ok; düğme "Got it".</p></li>
+</ul>
+<h2 style="font-size:20px;margin-top:40px">Gece 2 bulguları ve sizden beklenen kararlar</h2>
+<ul class="f">
+<li class="red"><b>Canlı ana sayfanın başlığı "Get past the bot".</b><p>Kendi kuralımıza ("ATS'yi geçmek / botları yenmek" dili yok) çok yakın. Yeni ana sayfa "See your resume the way an ATS reads it." diyor. Yeni tasarım gelmeden de bu tek satır bugün değiştirilebilir.</p></li>
+<li class="amb"><b>Hakkımızda: isim ve imza sizin onayınızı bekliyor.</b><p>Mektubun metni sitedeki mevcut Hakkımızda metninden alındı; biyografi uydurmadım. İmza "Ege &amp; Alptekin". İsimlerinizin görünmesini istemezseniz "The Rejectly team" olur. Birer cümlelik kişisel ayrıntı eklemek sayfayı çok güçlendirir.</p></li>
+<li class="amb"><b>Ret notları gerçek değil.</b><p>Hakkımızda sayfasındaki dört not herkesin tanıdığı genel cümleler; şirket adı ve kişi yok. Sahte belge sayılmaz ama "bize gelenler" diye sunulmuyor; mektup "we applied for jobs" diyor, notları alıntı diye göstermiyor.</p></li>
+<li class="amb"><b>Nasıl çalışır, beyin düzeltmelerinden sonra yayına girmeli.</b><p>Sayfa 19 kontrolü puanlarıyla açıkça gösteriyor. Başlık her yerde aranıyor, iki sütunlu tablo geçiyor gibi denetim bulguları düzelmeden bu sayfa yanlış bir şey vaat eder. Liste ve puanlar koddaki <code>lib/ats</code> ile birebir.</p></li>
+<li><b>Fiyatlar koddan doğrulandı.</b><p>$2, $7 (10 kredi), Pro $12/ay, 150 çalıştırma, dönem sonunda iptal, krediler süresiz, 14 gün iade: hepsi repoda var. Pro 13 başvurudan itibaren en ucuz; fiş bunu kendisi söyler.</p></li>
+<li><b>Reklam açılış sayfası (/ats-check) ayrı tasarlanmadı.</b><p>Önerim: ana sayfanın ilk bölümü (röntgen hero) ve hemen altında bırakma alanı, menü yok. Google testi için en kısa yol bu.</p></li>
+<li><b>Yapılmayanlar:</b><p>Rehberler (blog), SSS, İletişim. Rehberler TODO'da zaten son iş (içerik yeniden yazımı); SSS ve İletişim için Hakkımızda'daki mektup dili ve fişteki "kısa cevap" dili yeterli kalıp.</p></li>
+</ul>
+
+<h2>Simülasyonlar (gece 1)</h2>
+<p class="s">Hepsi onaylanan dilde: kâğıt arayüzdür, kırmızı kalem ATS'nin takıldığı yer, sarı kalem CV'nde olan, kurşun kalem bizim notumuz, tek cam hap bütün eylemleri taşır.</p>
+<div class="sims">
+  <a class="sim" href="wait.html"><small>1 · /jobs/wait kalkar</small><b>Eşleşme anı</b><span>İlanı hapa yapıştırınca doğrudan iş sayfasına inersin. İlan kenarda damıtılır: istekler büyür, gerisi söner; ortak kelimeler iki tarafta sarı yanar, iplikler bağlanır, skor daire içine alınır. Bekleme sayfası yok, sayfa zıplamaz.</span><em>9 adım ›</em></a>
+  <a class="sim" href="letters.html"><small>2 · /cover-letters</small><b>Mektuplar: klasör sekmeleri</b><span>Diğer mektuplar, açık sayfanın üstünden görünen siyah iş bantları. Kırmızı nokta = CV'nin desteklemediği satır. Kesikli sekme = henüz mektup yok. "Sayfa açılır" aynen.</span><em>9 adım ›</em></a>
+  <a class="sim" href="resumes.html"><small>3 · /cv</small><b>CV'n ve hikâyesi</b><span>Düzeltilmiş CV, yanında kurşun kalemle "ne değişti, neden". Basılı tut: yüklediğin orijinal, kırmızı kalem ve 54. İş versiyonları siyah sekmeler, notlarıyla.</span><em>8 adım ›</em></a>
+  <a class="sim" href="account.html"><small>5 · /settings + /billing</small><b>Hesap: kredi bir fiş</b><span>Ayarlar ve faturalar tek sayfa. Krediler yırtık kenarlı daktilo fişi: aldıkların, harcadıkların, kalan. Satın alma, iade, hesap silme hapın içinde.</span><em>8 adım ›</em></a>
+  <a class="sim" href="builder.html"><small>6 · /cv/builder</small><b>Sayfaya yaz</b><span>Form yok, adım yok. Boş CV sayfasına doğrudan yazarsın; ATS takılacağı yerde kenara kırmızı kalemle not düşer, düzeltince üstü çizilir. Sayfa gerçekten yazılabilir, dene.</span><em>6 adım ›</em></a>
+  <a class="sim" href="smalls.html"><small>7 · küçükler</small><b>Giriş, 404, hata, PDF, e-posta</b><span>Giriş formu hapın kendisi; içeri girince hap ekranın altına iner. 404 boş kâğıt, hata yırtık kâğıt. CV ve mektup tek antet. E-postalar beyaz kâğıt, fiş aynı fiş.</span><em>9 adım ›</em></a>
+</div>
+<p class="how">4. iş (eski rapor sayfaları) bir tasarım değil, bir yönlendirme planı; aşağıda.</p>
+
+<h2>4 · Eski rapor sayfaları: yönlendirme planı</h2>
+<p class="s">Yeni iş sayfası eski raporun yerini aldı. Eski sayfalar silinebilir; linkler kırılmasın diye yönlendirme.</p>
+<table>
+  <tr><th>Eski</th><th>Yeni</th><th>Not</th></tr>
+  <tr><td><code>/reports/[id]</code></td><td><code>/jobs/[id]</code></td><td>Aynı rapor kimliği; kalıcı (308) yönlendirme yeter.</td></tr>
+  <tr><td><code>/reports</code></td><td><code>/jobs</code></td><td>Liste.</td></tr>
+  <tr><td><code>/analyze</code></td><td><code>/jobs?paste=1</code></td><td>Yapıştırma hapı açık gelir.</td></tr>
+</table>
+<p>Ardından eski linkler düzeltilmeli: <code>lib/email.ts</code> (<code>/analyze</code> 3 kez, <code>/reports/[id]</code> 2 kez), <code>OnboardingWizard</code> (<code>/reports/[id]</code>'e gönderiyor), <code>cv/page.tsx</code> (<code>/reports</code>), <code>ROUTES.REPORTS / ANALYZE</code>. <code>OnboardingProgress</code> kullanılmıyor. Sonuç: yaklaşık 15 bin satır eski kod silinebilir.</p>
+<div class="note"><b>Karar senin:</b> eski raporda olup yenisinde olmayan iki şey var: mülakat hazırlığı (<code>/api/interview-prep/generate</code>) ve rol önerileri (<code>role_fit</code>). Fikir: cüzdan yoluna dördüncü durak "Interview": ilandaki isteklerden çıkan sorular, cevapları CV satırlarından.</div>
+
+<h2>Bulgular</h2>
+<div class="legend"><span class="r"><i></i>reklamdan önce düzelmeli</span><span class="a"><i></i>yakında</span><span><i></i>temizlik</span></div>
+<ul class="f" id="findings">
+  <li class="red"><b>Uydurma kullanıcı yorumları uygulamanın içinde.</b><p><code>reports/[id]/page.tsx:3077</code>: "Alex K.", "Maria S.", "James L.", "David R.", "Sophie T.": "Hired within 3 weeks!", "Life-changing!". Giriş yapmış kullanıcılara gösteriliyor. İddia politikamıza ve FTC kurallarına aykırı. Yönlendirme sayfayı zaten kaldırır; reklamdan önce gitmeli.</p></li>
+  <li class="red"><b>CV oluşturucunun örnek kişisi Half-Life karakteri.</b><p>Dışarıdaki <code>/cv-builder</code>: "Gordon Freeman, Ph.D.", Black Mesa, City 17, <code>/gordon-freeman.png</code>. Valve'ın marka ve telif riski. Kaynak: <code>components/cv-builder/store.ts</code>, <code>BasicsForm.tsx:173</code>. Özgün örnekle (Maya Chen) değiştir, fotoğrafı sil.</p></li>
+  <li class="red"><b>CV'ler sayfasında oluşturulmuş CV indirilemiyor, ama "başarılı" diyor.</b><p><code>cv/page.tsx:1969</code> <code>generatePDF</code>'i CV verisi olmadan çağırıyor; fonksiyon veri yoksa sessizce dönüyor. Ekranda "CV print dialog opened!" çıkıyor, dosya inmiyor.</p></li>
+  <li class="amb"><b>Hoş geldin e-postası "robot filter" vaat ediyor.</b><p>Konu: "let's get past the robot filter 🤖". "Botları geç" türü iddia politikamıza aykırı. E-postalar hâlâ koyu temada ve eski turkuaz markada (bkz. simülasyon 7).</p></li>
+  <li class="amb"><b>404 ve hata sayfaları eski markada.</b><p>Koyu arka plan, turkuaz "Go Home". Giriş/kayıtta logo hâlâ sarı onay kutusu + ".pro"; uygulamada "Rejectly●".</p></li>
+  <li class="amb"><b>ATS optimize PDF'i fotoğraf gömebiliyor.</b><p><code>api/ats/optimize/route.ts</code> <code>photoBase64</code>. ABD'de CV'de fotoğraf önerilmiyor; varsayılan kapalı olmalı.</p></li>
+  <li><b>Kullanılmayan e-posta şablonları.</b><p><code>sendReportReadyEmail</code>, <code>sendFreeReportFOMOEmail</code> hiçbir yerden çağrılmıyor; FOMO şablonu artık olmayan özellikleri ("Outreach Message", "Deep Analysis", "Upgrade to Pro Report") vaat ediyor. Silinmeli.</p></li>
+  <li><b>PDF dosya adı ve başlığı.</b><p>CV dosya adında şirket var (<code>Maya_Chen_Resume_Brightline.pdf</code>); yanlış şirkete gitme riski. Şirket yalnızca mektup adında kalsın. PDF başlık/yazar alanı boş; "Maya Chen · Resume" yazılmalı.</p></li>
+  <li><b>Hesap sayfasının önerdiği iki yeni şey.</b><p>"Download everything" (veri dışa aktarma) ve iade isteği bugün yok. Satın alma geçmişi tablosu da yok: fiş için webhook'un bir satır yazması gerekir.</p></li>
+</ul>
+
+<h2 id="brain">ATS ve eşleştirme beyni</h2>
+<p class="s">Varsayımsal 7 CV (yazılımcı, hemşire, öğretmen, operasyon, iki sütunlu Canva CV'si, başlıksız paragraf, CV yerine ön yazı) ve 3 ilanla (veri analisti, yeni mezun yazılımcı, paragraf halinde hemşire ilanı) test ettim. Eşleştirmede her çifti 3 ila 8 kez çalıştırdım. Veritabanına hiçbir şey yazılmadı, test kullanıcısı açılmadı, ödeme akışına dokunulmadı. Ayrıca canlıdaki 24 gerçek CV'yi ücretsiz tarayıcıdan yalnızca yerelde geçirdim ve sadece toplu sayıları okudum (kimseyi ve hiçbir metni yazdırmadan).</p>
+
+<h3 style="margin:28px 0 8px;font-size:19px">Ücretsiz ATS taraması</h3>
+<table>
+  <tr><th>CV</th><th>Not</th><th>Olması gereken</th></tr>
+  <tr><td>Temiz yazılımcı CV'si</td><td>96</td><td>yüksek ✓</td></tr>
+  <tr><td>Temiz hemşire / öğretmen / operasyon CV'leri</td><td>83</td><td>90 civarı (sayıları görülmüyor, aşağıda)</td></tr>
+  <tr><td><b>CV değil, ön yazı</b></td><td><b>76</b></td><td>"Bu bir CV'ye benzemiyor"</td></tr>
+  <tr><td>Başlıksız tek paragraf</td><td>69</td><td>düşük</td></tr>
+  <tr><td>İki sütunlu, tablolu, ikonlu Canva CV'si</td><td>54</td><td>en düşük; ön yazıdan düşük olmalı</td></tr>
+</table>
+<ol class="f" style="margin-top:14px">
+  <li class="red"><b>Bölümler başlık olarak değil, kelime olarak aranıyor.</b><p>"experience", "education", "skills" metnin herhangi bir yerinde geçince bölüm "bulundu" sayılıyor. Bu yüzden bir ön yazı Experience, Education ve Skills kontrollerinin hepsini geçiyor (76). Gerçek 24 CV'nin 4'ünde Skills başlığı yokken "Skills section found" denmiş. Çözüm: başlık = satırın başında duran, 40 karakterden kısa bir satır. Ayrıca e-posta + deneyim + eğitim yoksa "bu bir CV'ye benzemiyor" uyarısı.</p></li>
+  <li class="red"><b>İki sütunlu CV tek sütun sayılıyor.</b><p>Canva türü tablolu CV, "Single-column" (10) ve "No column indicators" (8) kontrollerini geçiyor. Kontrol yalnızca ilk 6 satırdan sonra 3+ satırda "|" arıyor ve tek bir boşluk deseni kullanıyor. Çözüm: aynı satırda 3+ boşluklu iki ayrı boşluk olan satırları say; ●●●○○ türü beceri çubuklarını ve ikonları işaretle. Bu, ürünün ana vaadi; en önemli kontrol bu.</p></li>
+  <li class="amb"><b>Sayı kontrolü düz sayıları görmüyor.</b><p>Yalnızca %, $, 1,000, "+" ve "x" sayılıyor. "Taught a class of 24 students", "4 to 5 patients", "300 inbound shipments" sayılmıyor: −10 puan ve "No quantified achievements" mesajı. Kendi önerimizdeki örnek ("Built in a team of 4") bile kontrolü geçemiyor. Varsayımsal 4 temiz CV'nin 3'ünde. Gerçek 24 CV'de kontrol %42 kalmış; onlarda bu türden sayı bulamadım, yani gerçek veride etkisi daha küçük. Ama öğretmen, hemşire ve operasyon CV'lerinde kesin.</p></li>
+  <li class="amb"><b>Beceri sayımı kelimenin içine bakıyor.</b><p>"good", "ago", "category" Go; "lessons", "unless" LESS; "interest" REST; "excellent" Excel; "clean" Lean; "scenarios", "ratios" iOS; "interpret" ERP; "evaluate" Lua; "digital" Git; "semester" SEM sayılıyor. Gerçek 24 CV'nin 7'sinde Go yanlışlıkla sayılmış. "5+ skills" kontrolü bu yüzden neredeyse herkese geçiyor. Çözüm: kelime sınırıyla eşleştir.</p></li>
+  <li><b>Kısaltma uyarıları kötü tavsiye veriyor.</b><p>"it" zamiri "IT" sayılıyor (büyük-küçük harf ayrımı yok). SQL, AWS, REST için "açılımını yaz" deniyor: "Structured Query Language (SQL)" yazan bir öğrenci CV'si tuhaf durur; işe alımcı "SQL" diye arar. Yalnızca yaygın olmayan kısaltmalar işaretlensin, büyük-küçük harf duyarlı.</p></li>
+  <li><b>Uzunluk:</b><p>150 kelimenin altı "too short or too long" (−4). Öneri metni 150–800 diyor, kontrol 1000'e kadar kabul ediyor. Gerçek CV'lerin alt %10'u 154 kelime.</p></li>
+  <li><b>Uydurma yüzdelik:</b><p><code>lib/ats/scoring.ts</code> "Top 5%", "Better than 95% of resumes" üretiyor. Hiçbir veriye dayanmıyor. Şu an ekranda gösterilmiyor ama hesaplanıyor; biri geri getirmeden silinmeli.</p></li>
+  <li><b>Not tavanı:</b><p>Gerçek 24 CV'de medyan 87, üst %10 99. Yukarıdaki dört düzeltme dağılımı açar; şu an neredeyse herkes "iyi" görüyor, bu da düzeltme satışını zayıflatır.</p></li>
+</ol>
+
+<h3 style="margin:36px 0 8px;font-size:19px">İş eşleştirme</h3>
+<table>
+  <tr><th>Çift</th><th>Aynı girdi, farklı notlar</th><th>Görülen istekler</th></tr>
+  <tr><td>Yazılımcı × yazılımcı ilanı</td><td>88, 84, 84</td><td>9 isteğin 7'si ✓</td></tr>
+  <tr><td>Yazılımcı × veri analisti</td><td><b>46, 30, 49, 46, 38, 49, 58, 38</b></td><td>9'da 4</td></tr>
+  <tr><td>Operasyon × veri analisti</td><td>71, 60, 71, 59, 62, 60, 59, 75</td><td>9'da 3</td></tr>
+  <tr><td>Hemşire × paragraf ilan</td><td>77, 77, 79, 77, 77, 66, 82, 77</td><td><b>1 istek, 0 cevap</b></td></tr>
+  <tr><td>Öğretmen × veri analisti</td><td>43, 37, 43</td><td>9'da 1</td></tr>
+</table>
+<ol class="f" style="margin-top:14px">
+  <li class="red"><b>Aynı CV ve aynı ilan, 28 puan farkla not alıyor.</b><p>Kullanıcı yeniden eşleştirince 30 da görebilir 58 de. Notu 718 satırlık bir talimatla gpt-4o-mini'ye hesaplatıyoruz. Model kendi toplamını da yanlış yapıyor: kodun "rawScore 97 → 77" diye düzelttiği çalıştırmalar var.</p></li>
+  <li class="red"><b>Not, sayfada görülen isteklerle çelişiyor.</b><p>Operasyon CV'si 9 isteğin 3'ünü karşılıyor ama 59–75 alıyor. Hemşire 0/1 görüyor ama 77. Daire içindeki not bir şey, iplikler başka şey söylüyor.</p></li>
+  <li class="red"><b>Paragraf halindeki ilanlar tek isteğe çöküyor (hata).</b><p>Model hemşire ilanından 9 istek ve 6 cevap çıkarıyor; uygulama 1'ini tutuyor ve o da cevapsız. Sebep: <code>asks.ts</code> düz yazı yolunda istekleri ilanın satırına göre tekilleştiriyor; tek paragraflık ilanın tek satırı olduğu için ilk istekten sonrası atılıyor. İlan cümle cümle bölünse bile aynı cümledeki istekler birleşiyor ve "We offer a 12-month residency…" gibi yan haklar istek sayılıyor. Çözüm: istek = modelin alıntısı (ilanın içinde bulunduğu doğrulanarak), tekilleştirme alıntıya göre, düz yazıda da yan hak/hakkımızda cümleleri atla.</p></li>
+  <li class="amb"><b>İstekler ise kararlı: notu onlardan hesaplayalım.</b><p>Her çiftte iki çalıştırma birebir aynı istek listesini ve cevapları verdi. Öneri: not kodda, isteklerden hesaplansın (gerekli istekler tam, "nice to have" yarım ağırlık; yalnızca beceri listesiyle cevaplanan yarım). Daire = sayfada gördüğün; oynama biter; bir model çağrısı ve maliyeti kalkar. Eski not yalnızca eski raporlar için kalır.</p></li>
+  <li class="amb"><b>Beceri listesi, görev kanıtı sayılıyor.</b><p>"Write SQL queries to pull and clean sales data" ← "Python, TypeScript, JavaScript, React, SQL…". Aynı istek, SQL'i yine yalnızca becerilerinde olan başka bir CV'de "yok" çıkıyor. Öneri: üçüncü durum, kurşun kalemle "listed, not shown": "Becerilerde var; bir satırda göster."</p></li>
+  <li class="amb"><b>Yanlış pozitifler.</b><p>"Bachelor's in economics, statistics, business or a related field" ← "B.A. Elementary Education". Ön yazıda "Clear written and spoken communication" ← "I am writing to express my interest…". Not tarafında da bilgisayar ve tedarik zinciri dereceleri ekonomi ilanı için "exact" (6/6) alıyor.</p></li>
+  <li><b>Giriş seviyesi "anomali" kontrolü hata fırlatıyor.</b><p>Model, ilgili bölümden mezun ve becerilerin %60'ını karşılayan birine 55'ten düşük verirse istek başarısız oluyor, kullanıcı "Failed to generate analysis" görüyor. 15 çalıştırmada tetiklenmedi ama sınırda (58 ve 0.55 görüldü). Fırlatmak yerine yeniden denesin, ya da not isteklerden hesaplanınca kalksın.</p></li>
+  <li><b>Kayıtlı raporlarda henüz yeni istek yapısı yok.</b><p>Canlıdaki 53 raporun hiçbirinde yok: yeni iş sayfası henüz yayında değil. Yayından sonra aynı not–istek karşılaştırmasını gerçek veride çalıştırmak için betik hazır.</p></li>
+</ol>
+
+<h2>Uygulama sırası önerim</h2>
+<ol class="f">
+  <li class="red"><b>Reklamdan önce:</b><p>uydurma yorumlar (yönlendirme ile), Gordon Freeman, oluşturucu indirme hatası, e-posta iddiası ve linkleri.</p></li>
+  <li class="red"><b>Beyin, reklamdan önce:</b><p>paragraf ilan hatası (küçük bir düzeltme), notu isteklerden hesaplama, taramada başlık ve sütun tespiti. Bunlar ürünün dürüstlüğü: ön yazıya 76 veren bir ATS denetleyicisi ilk dikkatli kullanıcıda yakalanır.</p></li>
+  <li><b>Sonra simülasyonlar, bu sırayla:</b><p>eşleşme anı (en çok görülen an), hesap + fiş (satın almadan hemen sonra güven), CV'ler, mektuplar, sayfaya yaz, küçükler.</p></li>
+</ol>
+</main></body></html>

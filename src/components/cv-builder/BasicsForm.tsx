@@ -170,7 +170,7 @@ export function BasicsForm() {
             value={cv.contact.name}
             onChange={(e) => updateContact({ name: e.target.value })}
             onFocus={(e) => {
-              if (e.target.value === "Gordon Freeman, Ph.D.") updateContact({ name: "" });
+              
             }}
           />
         </InputGroup>

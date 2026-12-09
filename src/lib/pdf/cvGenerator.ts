@@ -27,6 +27,7 @@ export async function generateCVPDF(
   highlightSection?: string,
   options?: CVPDFOptions
 ): Promise<jsPDF> {
+  if (cv.density === "compact") return (await renderCVPDF(cv, highlightSection, options, 0.78)).doc;
   const normal = await renderCVPDF(cv, highlightSection, options, 1);
   // A few lines spilling onto page 2 looks broken; tighten the spacing and
   // keep the compact version if everything then fits on one page.

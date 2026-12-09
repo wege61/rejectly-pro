@@ -8,7 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { track } from "@/lib/analytics";
 import { ROUTES } from "@/lib/constants";
 import { INK, cvBlocks } from "@/lib/pdf/cvLayout";
-import { FIXED_SUFFIX } from "@/lib/match/resumeText";
+import { FIXED_SUFFIX, resumeText } from "@/lib/match/resumeText";
 import type { Asks } from "@/lib/match/asks";
 import type { GeneratedCV } from "@/types/cv";
 import { Shell } from "./Shell";
@@ -36,6 +36,8 @@ interface Own {
   at: string;
   /** The fix made from this upload, if there is one. */
   fixed: { id: string; cv: GeneratedCV; score: number | null; before: number | null; at: string } | null;
+  /** Written on the page in the builder: its structure. */
+  built: { cv: GeneratedCV; score: number | null } | null;
 }
 interface Version {
   reportId: string;
@@ -59,8 +61,8 @@ function useResumes() {
     const supabase = createClient();
     let live = true;
     (async () => {
-      const [docs, fixes, reports] = await Promise.all([
-        supabase.from("documents").select("id, title, text, created_at").eq("user_id", user.id).eq("type", "cv").not("title", "like", `%${FIXED_SUFFIX}`).order("created_at", { ascending: false }),
+      const [docs, fixes, reports, builds] = await Promise.all([
+        supabase.from("documents").select("id, title, text, created_at, file_url").eq("user_id", user.id).eq("type", "cv").not("title", "like", `%${FIXED_SUFFIX}`).order("created_at", { ascending: false }),
         supabase.from("optimized_cvs").select("id, text, after_score, before_score, created_at").eq("user_id", user.id).eq("source", "ats-optimizer").order("created_at", { ascending: false }),
         supabase
           .from("reports")
@@ -69,7 +71,16 @@ function useResumes() {
           .not("generated_cv", "is", null)
           .order("created_at", { ascending: false })
           .limit(30),
+        supabase.from("optimized_cvs").select("original_cv_id, text, after_score").eq("user_id", user.id).eq("source", "builder"),
       ]);
+      const parse = (t?: string | null) => {
+        try {
+          const v = t ? JSON.parse(t) : null;
+          return v && v.contact ? (v as GeneratedCV) : null;
+        } catch {
+          return null;
+        }
+      };
       const uploads = docs.data || [];
       // A fix belongs to the newest upload made before it.
       const own: Own[] = uploads.map((d, i) => {
@@ -81,7 +92,16 @@ function useResumes() {
         } catch {
           cv = null;
         }
-        return { id: d.id, title: d.title || "Your resume", text: d.text || "", at: d.created_at, fixed: fx && cv ? { id: fx.id, cv, score: fx.after_score, before: fx.before_score, at: fx.created_at } : null };
+        const b = d.file_url === BUILT ? (builds.data || []).find((x) => x.original_cv_id === d.id) : null;
+        const bcv = d.file_url === BUILT ? parse(b?.text) || parse(d.text) : null;
+        return {
+          id: d.id,
+          title: d.title || "Your resume",
+          text: bcv ? resumeText(bcv) : d.text || "",
+          at: d.created_at,
+          fixed: fx && cv ? { id: fx.id, cv, score: fx.after_score, before: fx.before_score, at: fx.created_at } : null,
+          built: bcv ? { cv: bcv, score: b?.after_score ?? null } : null,
+        };
       });
       const rows = reports.data || [];
       const jobIds = [...new Set(rows.map((r) => (r.job_ids as string[])?.[0]).filter(Boolean))];
@@ -109,6 +129,7 @@ function useResumes() {
   return { data, reload };
 }
 
+const BUILT = "builder://local";
 const plainTitle = (t: string) => t.replace(FIXED_SUFFIX, "").replace(/\.(pdf|docx?)$/i, "");
 
 export function Resumes() {
@@ -131,6 +152,12 @@ export function Resumes() {
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const depth = useRef(0);
 
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("add")) {
+      setPick({ add: true });
+      window.history.replaceState({}, "", "/cv");
+    }
+  }, []);
   const own = data?.own || [];
   const versions = data?.versions || [];
   const adding = !!data && (!own.length || (pick && "add" in pick));
@@ -146,6 +173,7 @@ export function Resumes() {
     }
     if (!mine) return null;
     const up = uploadStory(mine.text);
+    if (mine.built && !mine.fixed) return { kind: "built" as const, blocks: cvBlocks(mine.built.cv), changed: new Set<string>(), notes: [] as StoryNote[], score: mine.built.score ?? up.score };
     if (mine.fixed && !hold) {
       const blocks = cvBlocks(mine.fixed.cv);
       const story = fixStory(mine.fixed.cv, blocks, mine.text);
@@ -348,6 +376,7 @@ export function Resumes() {
     const supabase = createClient();
     const { error: e } = await supabase.from("documents").delete().eq("id", mine.id);
     if (!e && mine.fixed) await supabase.from("optimized_cvs").delete().eq("id", mine.fixed.id);
+    if (!e && mine.built) await supabase.from("optimized_cvs").delete().eq("source", "builder").eq("original_cv_id", mine.id);
     setBusy("");
     setDel(false);
     if (e) return setError("We couldn't delete it. Try again.");
@@ -386,6 +415,14 @@ export function Resumes() {
         </>
       );
       sub = narrow ? `Fixed from your upload on ${shortDate(mine.fixed!.at)}. Hold the page to see your upload.` : `Fixed from your upload on ${shortDate(mine.fixed!.at)}. Here's what changed, and why.`;
+    } else if (view.kind === "built") {
+      const pass = (view.score ?? 0) >= PASS;
+      h2 = (
+        <>
+          <span className={pass ? "dk-ok" : "dk-err"}>{view.score ?? "…"}.</span> {pass ? "Ready to send." : "Not there yet."}
+        </>
+      );
+      sub = "Written on the page. Change anything there; what you see is the PDF.";
     } else if (hold) {
       h2 = <span className="dk-err">{view.score} when you uploaded it.</span>;
       sub = `${count(n)} ${n === 1 ? "thing" : "things"} an ATS tripped on. Let go to see ${n === 1 ? "it" : "them"} fixed.`;
@@ -418,7 +455,7 @@ export function Resumes() {
       current={current || ""}
       onOpen={(id) => choose(own.some((o) => o.id === id) ? { own: id } : { job: id })}
       tabs={[
-        ...own.map((o, i) => ({ id: o.id, label: i === 0 ? "Your resume" : plainTitle(o.title), kind: "mine" as const, score: o.fixed?.score ?? uploadStory(o.text).score, pass: (o.fixed?.score ?? 0) >= PASS, sub: "Yours" })),
+        ...own.map((o, i) => ({ id: o.id, label: i === 0 ? "Your resume" : plainTitle(o.title), kind: "mine" as const, score: o.fixed?.score ?? o.built?.score ?? uploadStory(o.text).score, pass: (o.fixed?.score ?? o.built?.score ?? 0) >= PASS, sub: "Yours" })),
         ...versions.map((v) => ({ id: v.reportId, label: v.company || v.role || "Job posting", sub: v.company && v.role ? v.role : undefined, score: v.score, pass: (v.score ?? 0) >= PASS })),
       ]}
       after={
@@ -521,7 +558,7 @@ export function Resumes() {
           </span>
         </div>
       );
-    if (view.kind === "fixed")
+    if (view.kind === "fixed" || view.kind === "built")
       return (
         <div className="dk-pane">
           <span className="dk-tx">
@@ -529,7 +566,7 @@ export function Resumes() {
             <small className="dk-hideP">Your base for every job you paste.</small>
           </span>
           {dots}
-          <button type="button" className="dk-btn" onClick={() => pdf(mine.fixed!.cv, "")}>
+          <button type="button" className="dk-btn" onClick={() => pdf((mine.fixed ?? mine.built)!.cv, "")}>
             Download
           </button>
         </div>
@@ -582,7 +619,7 @@ export function Resumes() {
   ) : mine ? (
     <div className="dk-band dk-clip dk-ptab">
       <b>Your resume</b>
-      <i>{mine.fixed && !hold ? `fixed ${shortDate(mine.fixed.at)}` : "as uploaded"}</i>
+      <i>{mine.fixed && !hold ? `fixed ${shortDate(mine.fixed.at)}` : mine.built ? "built on the page" : "as uploaded"}</i>
     </div>
   ) : null;
 
@@ -622,7 +659,7 @@ export function Resumes() {
       {view.kind === "upload" ? (
         <PlainDoc text={mine!.text} ids={ids} before={before} />
       ) : (
-        <CvDoc cv={version ? version.cv : mine!.fixed!.cv} blocks={view.blocks!} changed={view.changed!} ids={ids} before={before} />
+        <CvDoc cv={version ? version.cv : (mine!.fixed ?? mine!.built)!.cv} blocks={view.blocks!} changed={view.changed!} ids={ids} before={before} />
       )}
     </article>
   ) : null;
@@ -631,6 +668,11 @@ export function Resumes() {
     <Shell current="resumes" narrow={narrow} className="dk-jobdesk dk-onejob dk-inletters dk-resumes" pill={pill ? <div className="dk-pill">{pill}</div> : null}>
       {menu && (
         <div className="dk-rmenu" role="menu">
+          {mine && (mine.fixed || mine.built) && !version && (
+            <Link role="menuitem" href={mine.fixed ? `/cv/builder?fix=${mine.fixed.id}` : `/cv/builder?id=${mine.id}`} onClick={() => setMenu(false)}>
+              Edit on the page
+            </Link>
+          )}
           <button
             type="button"
             role="menuitem"

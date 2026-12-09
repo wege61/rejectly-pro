@@ -293,7 +293,14 @@ export function useDeskFit() {
     };
     fit();
     window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
+    // A scrollbar arriving with the content narrows the desk: fit again.
+    const desk = document.getElementById("dk-desk");
+    const ro = desk ? new ResizeObserver(fit) : null;
+    if (desk) ro!.observe(desk);
+    return () => {
+      window.removeEventListener("resize", fit);
+      ro?.disconnect();
+    };
   }, []);
   return { narrow, pz };
 }

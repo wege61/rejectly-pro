@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import styled from "styled-components";
 import { ROUTES } from "@/lib/constants";
-import { initialCVState, useCVStore } from "@/components/cv-builder/store";
 import { MISTAKE_TAG } from "@/lib/roleExamples/copy";
 import { plainCV } from "@/lib/roleExamples/plain";
 import type { RoleScores } from "@/lib/roleExamples/score";
@@ -260,10 +259,15 @@ export function RolePage({ example, scores, others }: { example: RoleExample; sc
   // Open the example in the builder; the visitor edits from there.
   const edit = () => {
     // Don't silently replace a resume the visitor has been writing.
-    const current = useCVStore.getState().cv;
-    const theirs = current.contact.name.trim() && current.contact.name !== initialCVState.contact.name && current.contact.name !== example.after.contact.name;
-    if (theirs && !window.confirm(`This replaces the resume in your builder (${current.contact.name}) with ${name}’s example. Continue?`)) return;
-    useCVStore.getState().loadCV(plainCV(example.after));
+    let current: { contact?: { name?: string } } | null = null;
+    try {
+      current = JSON.parse(localStorage.getItem("rj-builder-public") || "null");
+    } catch {
+      current = null;
+    }
+    const theirs = current?.contact?.name?.trim() && current.contact.name !== "Maya Chen" && current.contact.name !== example.after.contact.name;
+    if (theirs && !window.confirm(`This replaces the resume in your builder (${current!.contact!.name}) with ${name}’s example. Continue?`)) return;
+    localStorage.setItem("rj-builder-public", JSON.stringify(plainCV(example.after)));
     router.push(ROUTES.PUBLIC.CV_BUILDER);
   };
 

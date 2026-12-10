@@ -1,32 +1,75 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rejectly · Rehberler</title>
-<meta name="claude:search" content="Simulation of a resume guides section: the headline is a sentence you finish, 'I'm stuck on ...', with a blinking caret and a faint suggestion; picking a topic shows a one-sentence answer before the list of guides. An article sits on a single sheet with pencil margin notes, a short-answer box and a 'show it on mine' option. Laptop, tablet and phone views.">
+<meta name="claude:search" content="Simulation of a resume guides blog where every guide has a cover drawn as one object on a desk showing the lesson (a light splitting a resume into what an ATS reads and what you made, a thread from a job post keyword to a resume line). The index pairs answer-first rows with one large cover; articles open on their cover; the cover is also the link preview. Laptop, tablet and phone views.">
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="public.css">
 <style>
 
-/* round 2: the headline is a sentence you finish; the answer comes before the reading. */
-.ask1 { font: 700 84px/1.02 var(--font-ui); letter-spacing: -.045em; margin: 0; }
-.ask1 .typed { color: var(--ink); }
-.ask1 .ghost { color: rgba(13,14,16,.22); }
-.sugs { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 4px 26px; font: 500 21px/1.5 var(--font-ui); letter-spacing: -.01em; }
+.cv { container-type: inline-size; position: relative; aspect-ratio: 1200 / 630; overflow: hidden; border-radius: 14px; isolation: isolate;
+  background: radial-gradient(120% 130% at 26% 14%, #EEEBE4 0%, #E1DDD3 58%, #D5D0C4 100%); }
+.cv * { box-sizing: border-box; }
+.cv .co { position: absolute; background: #fff; box-shadow: 0 .15cqw .3cqw rgba(0,0,0,.06), 0 2.2cqw 3.6cqw -1.8cqw rgba(30,25,15,.42); font-family: var(--font-doc); color: #1d1f22; overflow: hidden; }
+.cv .cl { height: .7cqw; border-radius: .35cqw; background: #E2E2DD; margin-top: 1.3cqw; }
+.cv .cl.s { width: 60%; } .cv .cl.m { width: 78%; } .cv .cl.d { background: #CFCFCA; }
+.cv .chd { font: 700 1.5cqw/1 var(--font-ui); letter-spacing: .02em; color: #2a2c30; margin-top: 2.4cqw; }
+.cv .cnm { font: 700 2.8cqw/1 var(--font-ui); letter-spacing: -.02em; }
+.cv .cct { font: 400 1.7cqw/1.6 var(--font-ui); color: #2c2f34; }
+.cv .chl { background: linear-gradient(transparent 55%, rgba(255,225,77,.95) 55%, rgba(255,225,77,.95) 95%, transparent 95%); }
+.cv .pen { color: var(--pen); }
+.cv svg.cvth { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; overflow: visible; }
+.cv .ring { position: absolute; z-index: 6; border-radius: 50%; display: grid; place-items: center; font: 700 3.4cqw/1 var(--font-ui); letter-spacing: -.03em; background: rgba(255,255,255,.9); }
+.cv .ring.rr { color: var(--pen); box-shadow: inset 0 0 0 .32cqw var(--pen); } .cv .ring.rg { color: var(--pass); box-shadow: inset 0 0 0 .32cqw var(--pass); }
+.cv .note { position: absolute; z-index: 6; font: 600 2.15cqw/1.22 var(--font-ui); letter-spacing: -.01em; color: #4A4D55; }
+.cv .note.cred { color: var(--pen); }
+/* xray: the beam */
+.cv .beam { position: absolute; left: 0; right: 0; height: .5cqw; background: #FFE14D; z-index: 4; box-shadow: 0 0 1.2cqw .6cqw rgba(255,225,77,.55), 0 0 5cqw 2cqw rgba(255,225,77,.25); }
+.cv .side { position: absolute; left: 0; top: 0; bottom: 0; width: 32%; background: #3b2c5a; }
+.cv .pie { position: absolute; border-radius: 50%; background: conic-gradient(#F5B335 0 38%, #E8664A 0 64%, #8FC6E8 0 82%, #C8B5E6 0); }
+/* envelope */
+.cv .env3 { position: absolute; background: #F3EEE4; box-shadow: 0 .15cqw .3cqw rgba(0,0,0,.06), 0 2cqw 3.4cqw -1.8cqw rgba(30,25,15,.4); }
+.cv .env3::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom right, transparent 49.6%, rgba(0,0,0,.07) 50%, transparent 50.4%), linear-gradient(to bottom left, transparent 49.6%, rgba(0,0,0,.07) 50%, transparent 50.4%); background-size: 100% 62%; background-repeat: no-repeat; }
+.cv .pm3 { position: absolute; border-radius: 50%; box-shadow: inset 0 0 0 .22cqw rgba(224,53,43,.75); color: rgba(224,53,43,.8); font: 700 .95cqw/1.25 var(--font-ui); display: grid; place-items: center; text-align: center; }
+/* photo print */
+.cv .print { position: absolute; background: #fff; padding: 1.1cqw 1.1cqw 3.4cqw; box-shadow: 0 .15cqw .3cqw rgba(0,0,0,.06), 0 2.2cqw 3.6cqw -1.8cqw rgba(30,25,15,.42); }
+.cv .print i { display: block; width: 100%; height: 100%; background: radial-gradient(circle at 62% 47%, #FFE7B0 0 4.5%, rgba(255,231,176,.0) 9%), linear-gradient(#F2B27B 0%, #E98F6E 44%, #C9706A 46%, #3F6F8F 46.4%, #2A4E66 100%); }
+.cv .card3 { position: absolute; background: #fff; box-shadow: 0 .15cqw .3cqw rgba(0,0,0,.06), 0 2cqw 3.4cqw -1.8cqw rgba(30,25,15,.4); background-image: linear-gradient(transparent 21%, rgba(224,53,43,.55) 21%, rgba(224,53,43,.55) 21.6%, transparent 21.6%), repeating-linear-gradient(transparent 0 2.45cqw, rgba(110,150,200,.28) 2.45cqw 2.55cqw); background-position: 0 0, 0 1.2cqw; }
+
+/* round 3: every guide has a cover, and the cover is the lesson: one object on the desk, one mark. No stock photos. */
+.gi { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.08fr); gap: 56px; align-items: center; min-height: 470px; }
+.ask1 { font: 700 76px/1.02 var(--font-ui); letter-spacing: -.045em; margin: 0; }
+.ask1 .ghost { color: rgba(13,14,16,.24); }
+.sugs { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 2px 24px; font: 500 20px/1.55 var(--font-ui); letter-spacing: -.01em; }
 .sugs a { color: var(--ink-3); text-decoration: none; cursor: pointer; }
 .sugs a:hover, .sugs a.on { color: var(--ink); text-decoration: underline; text-decoration-color: var(--hl); text-decoration-thickness: 4px; text-underline-offset: 6px; }
-.short1 { margin-top: 44px; max-width: 760px; padding: 26px 30px; background: #fff; box-shadow: var(--sheet-sh); position: relative; animation: rise .5s var(--ease) both; }
-.short1 small { display: block; font-size: 14px; color: var(--ink-3); margin-bottom: 6px; }
-.short1 p { margin: 0; font: 600 26px/1.3 var(--font-ui); letter-spacing: -.02em; }
-.short1 p span { background: linear-gradient(transparent 60%, rgba(255,225,77,.9) 60%, rgba(255,225,77,.9) 94%, transparent 94%); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.short3 { margin-top: 30px; max-width: 520px; font: 600 25px/1.32 var(--font-ui); letter-spacing: -.02em; animation: rise .5s var(--ease) both; }
+.short3 small { display: block; margin-bottom: 8px; font: 500 15px var(--font-ui); letter-spacing: 0; color: var(--ink-3); }
+.short3 span { background: linear-gradient(transparent 62%, rgba(255,225,77,.9) 62%, rgba(255,225,77,.9) 94%, transparent 94%); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.hero3 { position: relative; animation: rise .55s var(--ease) both; }
+.hero3 .cv { border-radius: 18px; box-shadow: 0 30px 60px -40px rgba(0,0,0,.35); }
+.cap3 { margin-top: 14px; display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
+.cap3 b { font: 600 17px/1.35 var(--font-ui); letter-spacing: -.01em; }
+.cap3 span { font-size: 14px; color: var(--ink-3); white-space: nowrap; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
-.list2 { margin-top: 56px; max-width: 860px; }
-.list2 h3 { margin: 0 0 6px; font: 600 15px var(--font-ui); color: var(--ink-3); }
-.ar { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 24px; padding: 20px 0; border-top: 1px solid rgba(13,14,16,.1); text-decoration: none; color: inherit; cursor: pointer; animation: rise .45s var(--ease) both; }
-.ar b { font: 600 21px/1.32 var(--font-ui); letter-spacing: -.015em; color: var(--ink); text-wrap: pretty; }
-.ar span { grid-column: 1; font-size: 15px; color: var(--ink-3); }
-.ar i { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; font-size: 22px; color: var(--ink-3); transition: transform .2s var(--ease); }
-.ar:hover i { transform: translateX(4px); color: var(--ink); }
-/* article: one sheet, notes in pencil beside it */
-.art2 { display: grid; grid-template-columns: minmax(0,700px) 230px; gap: 40px; justify-content: center; align-items: start; }
-.paper { position: relative; background: #fff; box-shadow: var(--sheet-sh); padding: 70px 76px 76px; }
+/* the list: answers on the left, the cover of the one you're on, large, on the right */
+.gl { margin-top: 72px; display: grid; grid-template-columns: minmax(0,1fr) 470px; gap: 64px; align-items: start; }
+.gl h3 { margin: 0 0 4px; font: 600 15px var(--font-ui); color: var(--ink-3); }
+.ar3 { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 20px; padding: 22px 0; border-top: 1px solid rgba(13,14,16,.1); cursor: pointer; animation: rise .45s var(--ease) both; }
+.ar3 b { font: 600 21px/1.32 var(--font-ui); letter-spacing: -.015em; color: var(--ink-2); transition: color .2s; text-wrap: pretty; }
+.ar3 span { grid-column: 1; font-size: 15px; color: var(--ink-3); }
+.ar3 .th { display: none; }
+.ar3 i { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; font-size: 22px; color: transparent; transition: transform .2s var(--ease), color .2s; }
+.ar3.on b { color: var(--ink); } .ar3.on i { color: var(--ink); transform: translateX(4px); }
+.peek { position: sticky; top: 110px; }
+.peek .cv { border-radius: 18px; animation: swap .35s var(--ease) both; }
+@keyframes swap { from { opacity: .3; transform: scale(.985); } }
+.peek .cap3 b { font-size: 16px; }
+/* article: the cover is the opening picture; the sheet slides over it */
+.art3 { max-width: 1040px; margin: 0 auto; }
+.art3 > .cv { border-radius: 22px; }
+.art3 .row3 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,700px) minmax(0,1fr); gap: 36px; margin-left: -120px; margin-right: -120px; align-items: start; margin-top: -150px; position: relative; z-index: 2; }
+.row3 > .paper { grid-column: 2; }
+.row3 > .mg2 { grid-column: 3; }
+.paper { position: relative; background: #fff; box-shadow: var(--sheet-sh); padding: 64px 76px 76px; }
 .paper .meta { font-size: 14px; color: var(--ink-3); }
 .paper h1 { margin: 12px 0 0; font: 700 46px/1.06 var(--font-ui); letter-spacing: -.04em; text-wrap: balance; }
 .paper .dek { margin: 16px 0 0; font: 400 20px/1.5 var(--font-ui); color: var(--ink-2); }
@@ -37,37 +80,59 @@
 .paper .ans p { margin: 0; font: 500 18px/1.55 var(--font-ui); color: var(--ink); }
 .ex2 { margin: 26px -30px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .ex2 > div { padding: 18px 20px 20px; border: 1px solid #ECECE8; background: #FBFBF9; }
-.ex2 > div > small { display: block; margin-bottom: 8px; font: 600 13px var(--font-ui); }
-.ex2 .no small { color: var(--ink-2); } .ex2 .yes small { color: var(--ink-2); }
+.ex2 > div > small { display: block; margin-bottom: 8px; font: 600 13px var(--font-ui); color: var(--ink-2); }
 .ex2 .made { font: 400 13px/1.6 var(--font-doc); color: #222; display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
 .ex2 .made div:first-child { background: #3b2c5a; color: #eee; padding: 8px 10px; font-size: 12px; }
 .ex2 .read { font: 400 12.5px/1.7 var(--font-mono); color: #222; }
 .ex2 .read u { text-decoration: underline wavy var(--pen); text-underline-offset: 3px; text-decoration-skip-ink: none; }
 .whose { margin: 14px -30px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; color: var(--ink-3); }
-.mg2 { position: relative; }
+.mg2 { position: relative; padding-top: 150px; }
 .mg2 .pn { position: absolute; left: 0; width: 220px; }
-.next2 { margin-top: 48px; padding-top: 22px; border-top: 1px solid rgba(13,14,16,.14); }
-.next2 small { font-size: 14px; color: var(--ink-3); } .next2 b { display: block; margin-top: 4px; font: 600 20px/1.3 var(--font-ui); }
-.pane .left { font-variant-numeric: tabular-nums; }
+.next3 { margin-top: 52px; padding-top: 24px; border-top: 1px solid rgba(13,14,16,.14); display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 22px; align-items: center; cursor: pointer; }
+.next3 .cv { border-radius: 10px; }
+.next3 small { font-size: 14px; color: var(--ink-3); } .next3 b { display: block; margin-top: 4px; font: 600 21px/1.3 var(--font-ui); letter-spacing: -.01em; }
 .pbar { position: absolute; left: 26px; right: 26px; top: 0; height: 2.5px; border-radius: 2px; background: rgba(13,14,16,.07); overflow: hidden; }
 .pbar i { display: block; height: 100%; background: var(--ink); width: var(--r); }
+/* shared: the cover is the link preview */
+.share { display: grid; place-items: center; min-height: 600px; }
+.chat { width: 380px; display: grid; gap: 8px; }
+.bub { justify-self: end; max-width: 300px; padding: 10px 14px; border-radius: 20px 20px 6px 20px; background: #0D0E10; color: #fff; font-size: 16px; line-height: 1.4; }
+.lp { justify-self: end; width: 300px; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(13,14,16,.06), 0 18px 40px -26px rgba(0,0,0,.4); }
+.lp .cv { border-radius: 0; }
+.lp div.t { padding: 10px 14px 12px; } .lp div.t b { display: block; font: 600 15px/1.3 var(--font-ui); } .lp div.t span { font-size: 13px; color: var(--ink-3); }
+.bub.in { justify-self: start; background: #E7E7E3; color: var(--ink); border-radius: 20px 20px 20px 6px; }
+.shnote { margin-top: 26px; text-align: center; max-width: 420px; font-size: 16px; line-height: 1.5; color: var(--ink-3); }
 /* narrow */
+.app:not([data-dev="desktop"]) .gi { grid-template-columns: minmax(0,1fr); gap: 28px; min-height: 0; }
 .app:not([data-dev="desktop"]) .ask1 { font-size: 56px; }
 .app[data-dev="iphone"] .ask1 { font-size: 42px; }
 .app[data-dev="iphone"] .sugs { font-size: 18px; gap: 2px 18px; }
-.app[data-dev="iphone"] .short1 { padding: 20px; } .app[data-dev="iphone"] .short1 p { font-size: 21px; }
-.app[data-dev="iphone"] .ar b { font-size: 18px; }
-.app:not([data-dev="desktop"]) .art2 { grid-template-columns: minmax(0,1fr); }
+.app[data-dev="iphone"] .short3 { font-size: 21px; }
+.app:not([data-dev="desktop"]) .gl { grid-template-columns: minmax(0,1fr); margin-top: 48px; }
+.app:not([data-dev="desktop"]) .peek { display: none; }
+.app:not([data-dev="desktop"]) .ar3 { grid-template-columns: minmax(0,1fr) 150px; align-items: center; }
+.app:not([data-dev="desktop"]) .ar3 b { color: var(--ink); }
+.app:not([data-dev="desktop"]) .ar3 i { display: none; }
+.app:not([data-dev="desktop"]) .ar3 .th { display: block; grid-row: 1 / span 2; grid-column: 2; }
+.app:not([data-dev="desktop"]) .ar3 .th .cv { border-radius: 8px; }
+.app[data-dev="iphone"] .ar3 { grid-template-columns: minmax(0,1fr) 104px; gap: 4px 14px; padding: 18px 0; }
+.app[data-dev="iphone"] .ar3 b { font-size: 17px; }
+.app:not([data-dev="desktop"]) .art3 .row3 { grid-template-columns: minmax(0,1fr); margin: -60px 0 0; }
+.app:not([data-dev="desktop"]) .row3 > .paper { grid-column: 1; }
 .app:not([data-dev="desktop"]) .mg2, .app:not([data-dev="desktop"]) .threads { display: none; }
-.app:not([data-dev="desktop"]) .paper { padding: 48px 40px; }
-.app[data-dev="iphone"] .paper { padding: 32px 20px 40px; margin: 0 -6px; }
-.app[data-dev="iphone"] .paper h1 { font-size: 32px; } .app[data-dev="iphone"] .paper p { font-size: 16.5px; } .app[data-dev="iphone"] .paper .dek { font-size: 18px; }
+.app:not([data-dev="desktop"]) .paper { padding: 44px 40px; margin: 0 24px; }
+.app[data-dev="iphone"] .art3 > .cv { border-radius: 14px; margin: 0 -6px; }
+.app[data-dev="iphone"] .art3 .row3 { margin-top: -28px; }
+.app[data-dev="iphone"] .paper { padding: 28px 20px 36px; margin: 0 6px; }
+.app[data-dev="iphone"] .paper h1 { font-size: 31px; } .app[data-dev="iphone"] .paper p { font-size: 16.5px; } .app[data-dev="iphone"] .paper .dek { font-size: 18px; }
 .app[data-dev="iphone"] .ex2 { grid-template-columns: 1fr; margin: 22px 0 0; } .app[data-dev="iphone"] .whose { margin: 12px 0 0; flex-wrap: wrap; }
+.app[data-dev="iphone"] .next3 { grid-template-columns: 110px minmax(0,1fr); gap: 14px; } .app[data-dev="iphone"] .next3 b { font-size: 17px; }
+.app[data-dev="iphone"] .chat { width: 100%; }
 
 </style></head>
 <body><div class="wrap">
   <header class="studio">
-    <h1>Rejectly · Rehberler <span>tur 2 · cümleyi bitir, önce cevabı al</span></h1>
+    <h1>Rejectly · Rehberler <span>tur 3 · her rehberin bir kapağı var, kapak dersin kendisi</span></h1>
     <div class="controls">
       <a class="nav prev" href="index.html#gece3" style="text-decoration:none">‹ Rapor</a>
       <button class="nav prev" id="prev" type="button">‹ Geri</button><span class="dots" id="dots"></span><button class="nav" id="next" type="button">İleri ›</button>
@@ -93,13 +158,13 @@
   </div></div></div>
   <section class="notes">
 
-    <h2>Tur 2 <small>cümleyi bitir, önce cevabı al</small></h2>
+    <h2>Tur 3 <small>her rehberin bir kapağı var, kapak dersin kendisi</small></h2>
     <ol>
-      <li><b>Tur 1'in sorunu:</b> fikir iyiydi ("I'm stuck on my ____.") ama sayfa hâlâ bir blog dizini gibi çalışıyordu: çip satırı, eğik bir "Start here" kartı, 01/02 numaralı liste ve monospace dakika etiketleri.</li>
-      <li><b>Tur 2:</b> başlık gerçekten yazılabilir. İmleç ve soluk öneri ("my format.") iOS'taki tahmini metin gibi. Öneriler çip değil, düz kelimeler.</li>
-      <li><b>Önce cevap:</b> bir dert seçilince önce o derdin tek cümlelik cevabı gelir, sarıyla (sarı = cevap). Liste satırlarında da cevap öne çıkar, rehberin adı altta. Okur tıklamadan öğrenir.</li>
-      <li><b>Makale:</b> tek kâğıt. İçindekiler kutusu ve kenar çubuğu yok. Kalan süre hapın içinde ("4 min left"), ilerleme çubuğu hapın altında ince bir çizgi.</li>
-      <li><b>Kimsede olmayan şey:</b> "Show it on mine". Ücretsiz taramayı kaydettiysen makaledeki örnekler senin CV'nden gösterilir. Rehber, okuru kendi CV'sinin röntgenine götürür.</li>
+      <li><b>İstek:</b> rehberler aynı zamanda blog; yazıların görseli olmalı.</li>
+      <li><b>Bugünkü görseller:</b> 31 yazının hepsinde Unsplash stok fotoğrafı (dizüstü, el sıkışma, masa). Aynı fotoğraf beş yazıda tekrar ediyor. Hiçbiri yazının ne anlattığını göstermiyor.</li>
+      <li><b>Tur 3:</b> her kapak masada tek bir nesneye yakından bakış, Apple'ın ürün fotoğrafları gibi: tek nesne, tek iz. Kırmızı kalem sorun, sarı eşleşme, kurşun kalem not, yeşil geçti. Kapak dersi anlatır: "How an ATS reads" kapağında sarı ışık CV'yi ikiye böler; "Keywords" kapağında ilandaki kelimeden CV'ye bir iplik uzanır.</li>
+      <li><b>Kart ızgarası yok:</b> listede solda cevaplar, sağda tek bir büyük kapak (üstünde durduğun rehberinki). Telefonda kapak satırın yanında küçük resim.</li>
+      <li><b>Bir sistem:</b> kapaklar kodla çizilir (HTML/CSS), yazı başına bir "kapak türü" seçilir; aynı kapak açılış resmi, liste resmi ve 1200×630 paylaşım görseli olur. Fotoğraf gereken yazılar (maaş, uzaktan çalışma) masada bir fotoğraf baskısı olarak aynı aileye girer.</li>
     </ol>
 
   </section>
@@ -107,54 +172,109 @@
 <script src="simkit.js"></script>
 <script>
 
+function L(n,cls){ var h=''; for(var i=0;i<n;i++) h+='<div class="cl'+(cls?' '+cls[i%cls.length]:'')+'"></div>'; return h; }
+function O(st,inner){ return '<div class="co" style="'+st+'">'+inner+'</div>'; }
+var WV='text-decoration:underline wavy var(--pen);text-underline-offset:.35cqw;text-decoration-thickness:.16cqw';
+var COVER={
+ xray:function(){ return O('left:20%;top:7%;width:56%;height:132%',
+   '<div style="position:absolute;inset:0;clip-path:inset(0 0 63% 0);padding:4.6cqw 4.4cqw;background:#fff"><div class="cct" style="font-size:1.95cqw;line-height:1.62;color:#3a3d42">Maya Chen ◆ Student<br><span class="pen" style="'+WV+'">Contact Me Profile (555) 014-2290</span><br><span class="pen" style="'+WV+'">Economics student maya.chen@mail.com</span><br>who loves working with data. Lakeside, CA</div></div>'+
+   '<div style="position:absolute;inset:0;clip-path:inset(37% 0 0 0)"><div class="side"></div><div class="pie" style="left:6%;top:44%;width:20%;aspect-ratio:1"></div><div style="position:absolute;left:38%;top:39%;right:8%"><div class="cnm" style="color:#3b2c5a;font-size:3cqw">Maya Chen</div><div class="chd" style="color:#3b2c5a">EXPERIENCE</div>'+L(3,['m','','s'])+'<div class="chd" style="color:#3b2c5a">PROJECTS</div>'+L(2,['','s'])+'</div></div>')+
+   '<div class="beam" style="top:55%"></div><div class="note" style="left:79%;top:32%;width:18%">What an ATS reads</div><div class="note" style="left:79%;top:64%;width:18%;color:#6E727B">What you made</div>'; },
+ format:function(){ return O('left:5%;top:12%;width:41%;height:110%;transform:rotate(-4deg)','<div class="side"></div><div class="pie" style="left:6%;top:30%;width:20%;aspect-ratio:1"></div><div style="position:absolute;left:38%;top:9%;right:8%"><div class="cnm" style="color:#3b2c5a">Maya Chen</div>'+L(9,['m','','s'])+'</div>')+
+   O('left:52%;top:8%;width:41%;height:112%;transform:rotate(2.5deg);padding:4cqw 3.8cqw','<div class="cnm">Maya Chen</div><div class="cl s d" style="margin-top:1cqw"></div><div class="chd">EXPERIENCE</div>'+L(4,['m','','s',''])+'<div class="chd">PROJECTS</div>'+L(2,['','s'])+'<div class="chd">SKILLS</div>'+L(1,['m']))+
+   '<div class="ring rr" style="left:35%;top:5%;width:11cqw;height:11cqw">63</div><div class="ring rg" style="left:83%;top:3%;width:11cqw;height:11cqw">92</div>'; },
+ keywords:function(){ return O('left:4%;top:7%;width:48%;height:66%;transform:rotate(-3deg);padding:3.6cqw;background:#FCFBF7','<div class="cct" style="font-weight:700;font-size:2.2cqw;letter-spacing:-.01em">Data Analyst, Brightline Health</div><div class="chd">REQUIREMENTS</div><div class="cct" style="margin-top:.8cqw;font-size:1.9cqw">• Experience with <span class="chl wa">SQL</span> and Tableau<br>• Dashboards people actually read<br>• Clean, reliable CRM data</div>')+
+   O('left:50%;top:28%;width:46%;height:100%;transform:rotate(2deg);padding:3.8cqw','<div class="cnm">Maya Chen</div><div class="chd">SKILLS</div><div class="cct" style="margin-top:.8cqw;font-size:1.9cqw"><span class="chl wb">SQL</span>, Python, pandas, Excel, Tableau</div><div class="chd">EXPERIENCE</div>'+L(4,['m','','s','']))+'<svg class="cvth"></svg>'; },
+ post:function(){ var U=function(w){ return '<u style="text-decoration:underline .26cqw #6E727B;text-underline-offset:.45cqw">'+w+'</u>'; };
+   return O('left:8%;top:10%;width:62%;height:86%;transform:rotate(-2deg);padding:4.4cqw 4.8cqw;background:#FCFBF7','<div class="cct" style="font-weight:700;font-size:2.8cqw;letter-spacing:-.02em">Junior Data Analyst</div><div class="cct" style="color:#888;font-size:1.8cqw">Northwind · Remote</div><div class="cct" style="margin-top:2cqw;font-size:2.35cqw;line-height:1.8;color:#222">You will build '+U('dashboards')+' in '+U('Tableau')+', write '+U('SQL')+' against our warehouse and present findings to '+U('stakeholders')+' every week.</div>')+
+   '<div class="note" style="left:74%;top:36%;width:22%">The nouns are what a search looks for.</div>'; },
+ stuff:function(){ return O('left:12%;top:10%;width:54%;height:110%;transform:rotate(1.5deg);padding:4.4cqw','<div class="cnm">Maya Chen</div><div class="chd">SKILLS</div><div class="cct" style="margin-top:.8cqw;font-size:1.9cqw">SQL, Python, Tableau</div><div class="cct" style="margin-top:1.4cqw;color:#D3D3CD;font-size:1.6cqw;line-height:1.5;position:relative">python sql excel leadership synergy tableau python sql data driven team player python sql excel<svg viewBox="0 0 100 30" preserveAspectRatio="none" style="position:absolute;left:-3%;top:-6%;width:106%;height:120%;overflow:visible"><path d="M2 18 C 20 4, 30 28, 48 12 S 80 26, 98 8" fill="none" stroke="#E0352B" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke-width:3px"/></svg></div><div class="chd">EXPERIENCE</div>'+L(4,['m','','s','']))+
+   '<div class="note cred" style="left:71%;top:36%;width:24%">Hidden keywords in white text. A person sees them.</div>'; },
+ tailor:function(){ var p=function(r,x,y,k){ var ls=['m','','s','','m','']; var h='<div class="cnm" style="font-size:2.3cqw">Maya Chen</div><div class="chd">EXPERIENCE</div>'; for(var i=0;i<6;i++) h+=i===k?'<div class="cl '+ls[i]+'" style="background:rgba(255,225,77,.95);height:.95cqw"></div>':'<div class="cl '+ls[i]+'"></div>'; h+='<div class="chd">SKILLS</div>'+L(2,['m','s']); return O('left:'+x+'%;top:'+y+'%;width:34%;height:104%;transform:rotate('+r+'deg);padding:3.4cqw',h); };
+   return p(-9,10,16,1)+p(-1,33,9,3)+p(8,56,14,0); },
+ noexp:function(){ return O('left:16%;top:7%;width:56%;height:122%;transform:rotate(-1.5deg);padding:4.4cqw','<div class="cnm">Maya Chen</div><div class="cl s d" style="margin-top:1cqw"></div><div class="chd">EXPERIENCE</div><div class="wb" style="margin-top:1.2cqw;height:8.5cqw;border:.22cqw dashed #C9C9C3;border-radius:.6cqw"></div><div class="chd">PROJECTS</div><div class="cct" style="margin-top:.6cqw;font-size:1.9cqw"><span class="wa">Customer churn prediction · Python</span></div>'+L(3,['m','','s']))+
+   '<svg class="cvth" data-mode="loop"></svg><div class="note" style="left:77%;top:40%;width:20%">This counts. Move it up.</div>'; },
+ replies:function(){ return '<div class="env3" style="left:6%;top:42%;width:42%;height:58%;transform:rotate(-6deg)"></div><div class="env3" style="left:12%;top:33%;width:42%;height:58%;transform:rotate(3deg)"><div class="pm3" style="right:6%;top:9%;width:8cqw;height:8cqw">SENT<br>NOV 2<br>2026</div></div>'+
+   O('left:56%;top:10%;width:38%;height:110%;transform:rotate(4deg);padding:3cqw','<div class="side" style="width:30%"></div><div class="pie" style="left:5%;top:32%;width:20%;aspect-ratio:1"></div><div style="position:absolute;left:36%;top:9%;right:8%"><div class="cnm" style="color:#3b2c5a;font-size:2.3cqw">Maya Chen</div>'+L(8,['m','','s'])+'</div>')+
+   '<div class="ring rr" style="left:83%;top:4%;width:10.5cqw;height:10.5cqw">54</div><div class="note" style="left:6%;top:9%;width:36%">Twelve sent, no replies. The reason is on the page.</div>'; },
+ interview:function(){ return O('left:50%;top:14%;width:44%;height:100%;transform:rotate(3deg);padding:3.8cqw','<div class="cnm" style="font-size:2.4cqw">Maya Chen</div><div class="chd">PROJECTS</div><div class="cct" style="margin-top:.8cqw;font-size:1.9cqw"><span class="chl wb">Built a model in Python to flag customers likely to cancel</span></div>'+L(5,['m','','s']))+
+   '<div class="card3" style="left:5%;top:20%;width:44%;height:56%;transform:rotate(-5deg);padding:3.6cqw 3.4cqw"><div class="cct wa" style="font-size:2.5cqw;line-height:1.32;font-weight:600;margin-top:3.2cqw;color:#222;display:inline-block">“Tell me about a project you’re proud of.”</div></div><svg class="cvth"></svg>'; },
+ letter:function(){ return O('left:6%;top:7%;width:48%;height:112%;transform:rotate(-2.5deg);padding:4.2cqw;background:#FFFEFB','<div class="cct" style="font-family:var(--font-doc);font-size:2cqw">Dear Brightline Health hiring team,</div><div class="cct" style="font-family:var(--font-doc);font-size:1.85cqw;margin-top:1.2cqw">Your posting asks for dashboards people read. At Halden Analytics I <span class="chl wa">helped build weekly sales reports in Tableau for a team of 8</span>.</div>'+L(4,['m','','s']))+
+   O('left:60%;top:20%;width:36%;height:96%;transform:rotate(3deg);padding:3.2cqw','<div class="cnm" style="font-size:2.2cqw">Maya Chen</div><div class="chd">EXPERIENCE</div><div class="cl m wb" style="background:rgba(255,225,77,.95);height:.95cqw"></div>'+L(5,['','s','m']))+'<svg class="cvth"></svg>'; },
+ photo:function(){ return '<div class="print" style="left:22%;top:8%;width:46%;height:94%;transform:rotate(-3deg)"><i></i></div>'+O('left:60%;top:42%;width:28%;height:48%;transform:rotate(6deg);padding:2.8cqw','<div class="cct" style="font-weight:700;font-size:2.1cqw">Offer</div><div class="cct" style="font-size:1.9cqw">Range: $62–68k</div>'+L(3,['m','','s'])); }
+};
+function cover(k,id){ return '<div class="cv"'+(id?' id="'+id+'"':'')+' data-k="'+k+'">'+COVER[k]()+'</div>'; }
+// draw each cover's thread from its real word positions
+function wire(root){ (root||document).querySelectorAll('.cv svg.cvth').forEach(function(sv){ var cv=sv.parentNode, a=cv.querySelector('.wa'), b=cv.querySelector('.wb'); if(!a||!b) return;
+  var R=cv.getBoundingClientRect(); if(!R.width) return; var ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect(), k=1;
+  sv.setAttribute('viewBox','0 0 '+R.width+' '+R.height); var w=Math.max(1.2,R.width/520), d;
+  if(sv.dataset.mode==='loop'){ var x1=ra.right-R.left+8, y1=ra.top+ra.height/2-R.top, x2=rb.right-R.left+8, y2=rb.top+rb.height/2-R.top, bx=Math.max(x1,x2)+R.width*.07;
+    d='M '+x1+' '+y1+' C '+bx+' '+y1+', '+bx+' '+y2+', '+(x2+4)+' '+y2; sv.innerHTML='<path d="'+d+'" fill="none" stroke="#6E727B" stroke-width="'+w+'"/><path d="M '+(x2+4+R.width*.012)+' '+(y2-R.width*.01)+' L '+(x2+4)+' '+y2+' L '+(x2+4+R.width*.012)+' '+(y2+R.width*.01)+'" fill="none" stroke="#6E727B" stroke-width="'+w+'"/>'; return; }
+  var x1=ra.right-R.left, y1=ra.top+ra.height/2-R.top, x2=rb.left-R.left, y2=rb.top+rb.height/2-R.top;
+  if(x2<x1+10){ x1=ra.left+ra.width/2-R.left; y1=ra.bottom-R.top; }
+  var mx=(x1+x2)/2; d='M '+x1+' '+y1+' C '+(mx)+' '+(y1+R.height*.18)+', '+(mx)+' '+(y2-R.height*.12)+', '+x2+' '+y2;
+  sv.innerHTML='<path d="'+d+'" fill="none" stroke="#6E727B" stroke-width="'+w+'"/><circle cx="'+x1+'" cy="'+y1+'" r="'+(w*2)+'" fill="#6E727B"/><circle cx="'+x2+'" cy="'+y2+'" r="'+(w*2)+'" fill="#6E727B"/>'; }); }
+
 var SUG=[['my format','format'],['having no experience','no'],['keywords','kw'],['getting no replies','rep'],['interviews','int']];
+var ALL=[['xray','An ATS turns your file into text first. Columns, tables and icons are where it goes wrong.','How an ATS reads your resume, line by line','8 min'],
+ ['format','One column, standard headings, a common font. Then make it yours.','The resume format that reads cleanly','6 min'],
+ ['noexp','Projects, coursework and part-time jobs count. Here is how to write them.','How to get a job without experience','9 min'],
+ ['replies','Usually it’s one of four things, and three of them are on the page.','Why you’re not getting interviews','6 min'],
+ ['interview','Seven questions you’ll almost certainly get, answered from your resume.','Your first interview','10 min'],
+ ['letter','Every sentence should point at a line on your resume.','A cover letter in five sentences','7 min'],
+ ['photo','Write down the range before the call. Ask once, politely.','Negotiating your first offer','7 min']];
 var KW={ans:'Use the words the post uses, but only where you really did the thing.',rows:[
- ['Underline the nouns in the post. Those are the words a search looks for.','Read a job post like a checklist','7 min'],
- ['Say what you did in the post’s words. A hidden list of keywords hurts you with people.','Keyword stuffing vs. matching the post','5 min'],
- ['Hard skills, tools and job titles count most. Soft skills, much less.','Resume keywords, a field guide','8 min'],
- ['Keep one base resume. Change the skills and the first bullets for each job.','Should you change your resume for every job?','5 min']]};
-var ALL=[['An ATS turns your file into text first. Columns, tables and icons are where it goes wrong.','How an ATS reads your resume, line by line','8 min'],
- ['One column, standard headings, a common font. Then make it yours.','The resume format that reads cleanly','6 min'],
- ['Projects, coursework and part-time jobs count. Here is how to write them.','How to get a job without experience','9 min'],
- ['Usually it’s one of four things, and three of them are on the page.','Why you’re not getting replies','6 min'],
- ['Seven questions you’ll almost certainly get, answered from your resume.','Your first interview','10 min']];
-function rows(L){ return L.map(function(r,i){ return '<a class="ar" style="animation-delay:'+(i*.05)+'s"><b>'+r[0]+'</b><span>'+r[1]+' · '+r[2]+'</span><i>→</i></a>'; }).join(''); }
-function idx(k){
-  var done=k==='kw';
-  return '<h1 class="ask1"><span class="typed">I’m stuck on '+(done?'keywords.':'')+'</span>'+(done?'':'<i class="car"></i><span class="ghost">my format.</span>')+'</h1>'+
+ ['keywords','Underline the nouns in the post. Those are the words a search looks for.','Read a job post like a checklist','7 min'],
+ ['stuff','Say what you did in the post’s words. A hidden list of keywords hurts you with people.','Keyword stuffing vs. matching the post','5 min'],
+ ['post','Hard skills, tools and job titles count most. Soft skills, much less.','Resume keywords, a field guide','8 min'],
+ ['tailor','Keep one base resume. Change the skills and the first bullets for each job.','Should you change your resume for every job?','5 min']]};
+function rows(L,on){ return L.map(function(r,i){ return '<a class="ar3'+(i===on?' on':'')+'" data-i="'+i+'" style="animation-delay:'+(i*.04)+'s"><b>'+r[1]+'</b><span>'+r[2]+' · '+r[3]+'</span><i>→</i><div class="th">'+cover(r[0])+'</div></a>'; }).join(''); }
+function peek(r){ return cover(r[0])+'<div class="cap3"><b>'+r[2]+'</b><span>'+r[3]+'</span></div>'; }
+function idx(k,on){
+  var kw=k==='kw', L=kw?KW.rows.slice(1):ALL.slice(1), top=kw?KW.rows[0]:ALL[0];
+  return '<div class="gi"><div><h1 class="ask1">I’m stuck on '+(kw?'keywords.':'<i class="car"></i><span class="ghost">my format.</span>')+'</h1>'+
     '<div class="sugs">'+SUG.map(function(s){ return '<a class="'+(s[1]===k?'on':'')+'">'+s[0]+'</a>'; }).join('')+'</div>'+
-    (done?'<div class="short1"><small>The short answer</small><p><span>'+KW.ans+'</span></p></div><div class="list2"><h3>Four guides on keywords</h3>'+rows(KW.rows)+'</div>'
-         :'<div class="list2"><h3>Or start with these</h3>'+rows(ALL)+'</div>')+'<footer class="foot"><b>Rejectly</b><a>ATS scan</a><a>Job match</a><a>Resume builder</a><a>Pricing</a><a>Guides</a><a>Questions</a><a>About</a><a>Privacy</a><a>Terms</a><span>© 2026 Bulbul Labs LLC</span></footer>';
+    (kw?'<div class="short3"><small>The short answer</small><span>'+KW.ans+'</span></div>':'')+'</div>'+
+    '<div class="hero3">'+cover(top[0])+'<div class="cap3"><b>'+(kw?'Start here: ':'')+top[2]+'</b><span>'+top[3]+'</span></div></div></div>'+
+    '<div class="gl"><div><h3>'+(kw?'Three more on keywords':'Or start with these')+'</h3>'+rows(L,on)+'</div><aside class="peek" id="peek">'+peek(L[on<0?0:on])+'</aside></div>'+'<footer class="foot"><b>Rejectly</b><a>ATS scan</a><a>Job match</a><a>Resume builder</a><a>Pricing</a><a>Guides</a><a>Questions</a><a>About</a><a>Privacy</a><a>Terms</a><span>© 2026 Bulbul Labs LLC</span></footer>';
 }
 function art(part){
   var top='<span class="meta">My format · 8 min read</span><h1>How an ATS reads your resume, line by line</h1><p class="dek">Before a person reads your resume, software turns it into plain text. Most problems start there.</p>'+
    '<div class="ans"><small>The short answer</small><p>It reads left to right, top to bottom, as text. Anything that isn’t text, or isn’t in that order, gets lost or scrambled.</p></div>'+
    '<h2>It turns your file into text</h2><p>An applicant tracking system doesn’t look at your resume the way you do. It pulls the text out of your PDF or Word file <span id="m1">in the order it finds it, line by line across the page.</span> A two-column layout is read across both columns at once.</p>';
-  var mid='<div class="ex2" id="m2"><div class="no"><small>What Maya made</small><div class="made"><div>Contact Me<br>(555) 014-2290<br>maya.chen@mail.com</div><div><b>Profile</b><br>Economics student who loves data.</div></div></div><div class="yes"><small>What an ATS reads</small><div class="read"><u>Contact Me Profile (555) 014-2290 Economics student maya.chen@mail.com who loves data.</u></div></div></div>'+
+  var mid='<div class="ex2" id="m2"><div><small>What Maya made</small><div class="made"><div>Contact Me<br>(555) 014-2290<br>maya.chen@mail.com</div><div><b>Profile</b><br>Economics student who loves data.</div></div></div><div><small>What an ATS reads</small><div class="read"><u>Contact Me Profile (555) 014-2290 Economics student maya.chen@mail.com who loves data.</u></div></div></div>'+
    '<div class="whose"><span>Showing Maya’s resume.</span><button class="btn two" type="button">Show it on mine</button></div>'+
    '<p>Pictures carry no text. <span id="m3">A skills chart, an icon for your phone, a logo for your school:</span> none of them reach the ATS. Write them out.</p>'+
    '<h2>It looks for headings it knows</h2><p>Next it looks for Experience, Education and Skills. A creative heading like “Where I’ve been” may not be recognised, so the jobs under it may not be read as jobs.</p>';
-  var end='<h2>What to do</h2><p>Use one column and standard headings, and write everything as text. Then check what an ATS actually pulls out of your file. It takes a few seconds.</p><div class="next2"><small>Next in My format</small><b>The resume format that reads cleanly →</b></div>';
-  var body=part===1?top+mid:part===2?top+mid:top+mid+end;
-  return '<div class="art2"><article class="paper" id="pp">'+body+'</article><aside class="mg2" id="mg"><div class="pn" data-to="m1"><b>Like reading a newspaper straight across.</b>Both columns, one line at a time.</div><div class="pn" data-to="m3"><b>The free scan shows you this text</b>for your own file.</div></aside></div><svg class="threads" id="th"></svg>';
+  var end='<h2>What to do</h2><p>Use one column and standard headings, and write everything as text. Then check what an ATS actually pulls out of your file. It takes a few seconds.</p><div class="next3">'+cover('format')+'<div><small>Next in My format</small><b>The resume format that reads cleanly →</b></div></div>';
+  return '<div class="art3">'+cover('xray')+'<div class="row3"><article class="paper" id="pp">'+top+mid+(part===3?end:'')+'</article><aside class="mg2" id="mg"><div class="pn" data-to="m1"><b>Like reading a newspaper straight across.</b>Both columns, one line at a time.</div><div class="pn" data-to="m3"><b>The free scan shows you this text</b>for your own file.</div></aside></div></div><svg class="threads" id="th"></svg>';
 }
+function share(){ return '<div class="share"><div><div class="chat"><div class="bub">this is why nobody calls me back 😭</div><div class="lp">'+cover('xray')+'<div class="t"><b>How an ATS reads your resume, line by line</b><span>rejectly.pro</span></div></div><div class="bub in">wait the chart just disappears??</div></div><p class="shnote">Shared, a guide arrives as its cover. The same picture is the link preview everywhere.</p></div></div>'; }
 SIM({
   steps:[
-    {a:'1 · Cümleyi bitir',url:'rejectly.pro/blog',v:'idx',k:'',h:'Başlık yazılabilir bir cümle: "I\'m stuck on |", imleç yanıp söner, soluk bir öneri gösterir: "my format."',p:'Kategori yok, kart yok. Altındaki öneriler düz kelimeler; dokununca cümleyi tamamlar. Yazmak da serbest: arama, cümlenin kendisi. Liste kart değil, cevap: her satır önce tek cümlelik cevabı, altında rehberin adını ve süresini verir.',t:'İleri: "keywords" seç.'},
-    {a:'2 · Önce cevap',url:'rejectly.pro/blog?stuck=keywords',v:'idx',k:'kw',h:'"I\'m stuck on keywords." Önce kâğıt üstünde tek cümlelik kısa cevap, sarıyla; sonra o konudaki dört rehber.',p:'Sarı burada "cevap" demek. Okurun çoğu buradan çıkıp gider ve bu iyi bir şey: aradığını bulmuştur. Kalanlar rehbere girer.',t:'İleri: bir rehber.'},
-    {a:'3 · Rehber',url:'rejectly.pro/blog/how-ats-parses-your-resume',v:'art',part:1,r:'12%',left:'7 min left',h:'Rehber tek bir kâğıt. Kenar çubuğu, içindekiler kutusu, paylaş düğmeleri yok; kurşun kalem notlar kâğıdın yanında.',p:'Kısa cevap en üstte sarı kutuda. Hap ne kadar kaldığını söyler ("7 min left") ve tek bir şey önerir: kendi CV\'ni tara.',t:'İleri: senin CV\'n.'},
-    {a:'4 · Kendi CV\'nde gör',url:'rejectly.pro/blog/how-ats-parses-your-resume',v:'art',part:2,r:'45%',left:'4 min left',h:'Örnekler gerçek CV şeritleri: "What Maya made / What an ATS reads". Altında: "Show it on mine".',p:'Ücretsiz taramayı kaydettiysen (tarayıcında duruyor) örnekler senin CV\'nden gösterilir. Okur bir makaleden kendi CV\'sinin röntgenine geçer. Hiçbir blogda yok.',t:'İleri: sonu.'},
-    {a:'5 · Sonu',url:'rejectly.pro/blog/how-ats-parses-your-resume',v:'art',part:3,r:'96%',left:'Done',h:'Sonda tek bir sonraki rehber, "ilgili yazılar" ızgarası yok.',p:'Hap aynı yerde: "Scan yours". Okuma çubuğu hapın içinde, ince bir çizgi.',t:'Bitti.'}
+    {a:'1 · Kapak, ders',url:'rejectly.pro/blog',v:'idx',k:'',on:-1,h:'Cümle aynı: "I\'m stuck on |my format." Yanında artık kocaman bir kapak var: Maya\'nın CV\'si, ortasından geçen sarı bir ışık. Üstte ATS\'nin okuduğu metin, altta Maya\'nın tasarladığı.',p:'Stok fotoğraf yok. Her rehberin kapağı, anlattığı dersin kendisi: masada tek bir nesne ve tek bir iz. Kırmızı kalem sorun, sarı eşleşme, kurşun kalem not demek. Kapaklara bakarak bile bir şey öğrenirsin.',t:'İleri: listeyi gez.'},
+    {a:'2 · Üstüne gelince',url:'rejectly.pro/blog',v:'idx',k:'',on:1,scroll:true,h:'Liste solda, önce cevap. Sağda tek bir büyük kapak, o an üstünde durduğun rehberinki. "Projects count" satırındasın: boş Experience kutusu ve "This counts. Move it up."',p:'Kart ızgarası yok. Kapak tek ve büyük, liste sade kalır. Telefonda kapaklar satırın yanında küçük resim olur.',t:'İleri: bir dert seç.'},
+    {a:'3 · Önce cevap',url:'rejectly.pro/blog?stuck=keywords',v:'idx',k:'kw',on:-1,h:'"I\'m stuck on keywords." Önce sarıyla kısa cevap, yanında konunun kapağı: ilandaki "SQL" ile CV\'deki "SQL" arasında bir iplik.',p:'Kapak cevabı gösterir: ilandaki kelime, senin satırın. Rejectly\'nin eşleştirmesi tam olarak budur.',t:'İleri: bir rehber.'},
+    {a:'4 · Rehber',url:'rejectly.pro/blog/how-ats-parses-your-resume',v:'art',part:1,r:'12%',left:'7 min left',h:'Rehber kapakla açılır; kâğıt, kapağın alt kenarına kayar.',p:'Kapak açılış resmi, kâğıt okuma alanı. Kısa cevap en üstte sarı kutuda, hap kalan süreyi söyler.',t:'İleri: kendi CV\'n.'},
+    {a:'5 · Kendi CV\'nde gör',url:'rejectly.pro/blog/how-ats-parses-your-resume',v:'art',part:2,r:'45%',left:'4 min left',h:'Örnekler gerçek CV şeritleri. "Show it on mine" ile senin CV\'nden gösterilir.',p:'Ücretsiz taramayı kaydettiysen örnekler senin CV\'nden gösterilir. Kenardaki kurşun kalem notlar kâğıda iple bağlı.',t:'İleri: sonu.'},
+    {a:'6 · Sonu',url:'rejectly.pro/blog/how-ats-parses-your-resume',v:'art',part:3,r:'96%',left:'Done',h:'Sonda tek bir sonraki rehber, kendi kapağıyla: 63 ve 92 halkalarıyla iki CV.',p:'"İlgili yazılar" ızgarası yok. Bir sonraki adım tek ve görsel.',t:'İleri: paylaşınca.'},
+    {a:'7 · Paylaşınca',url:'rejectly.pro/blog/how-ats-parses-your-resume',v:'share',h:'Rehber paylaşılınca bağlantı önizlemesi aynı kapak olur.',p:'Kapaklar 1200×630 paylaşım görseli olarak da üretilir. Bir arkadaş linki görünce dersi daha tıklamadan görür: grafik kayboluyor.',t:'Bitti.'}
   ],
-  render:function(st){ return st.v==='idx'?idx(st.k):art(st.part); },
+  render:function(st){ return st.v==='idx'?idx(st.k,st.on):st.v==='art'?art(st.part):share(); },
   pill:function(st){
-    if(st.v==='idx') return '<span class="tx"><b>36 guides.</b><small>Or skip the reading: see what an ATS reads in yours.</small></span><button class="btn" type="button">Scan free</button>';
-    return '<span class="tx"><b class="left">'+st.left+'</b><small>See it on your own resume, free.</small></span><button class="btn" type="button">Scan yours</button><span class="pbar" style="--r:'+st.r+'"><i></i></span>';
+    if(st.v==='art') return '<span class="tx"><b class="left">'+st.left+'</b><small>See it on your own resume, free.</small></span><button class="btn" type="button">Scan yours</button><span class="pbar" style="--r:'+st.r+'"><i></i></span>';
+    return '<span class="tx"><b>31 guides.</b><small>Or skip the reading: see what an ATS reads in yours.</small></span><button class="btn" type="button">Scan free</button>';
   },
   after:function(st,c){
-    if(st.v!=='art') return;
-    if(st.part===2) c.desk.scrollTop=520; if(st.part===3) c.desk.scrollTop=9999;
-    var mg=c.$('mg'); if(!mg||c.narrow()) return; var last=0;
+    if(st.v==='idx'){
+      if(st.scroll) c.desk.scrollTop=430;
+      var L=st.k==='kw'?KW.rows.slice(1):ALL.slice(1), pk=c.$('peek'); wire(c.desk);
+      c.desk.querySelectorAll('.ar3').forEach(function(a){ a.addEventListener('mouseenter',function(){ c.desk.querySelectorAll('.ar3').forEach(function(x){ x.classList.remove('on'); }); a.classList.add('on'); if(pk){ pk.innerHTML=peek(L[+a.dataset.i]); wire(pk); } }); });
+      return;
+    }
+    wire(c.desk); if(st.v!=='art') return;
+    if(st.part===2) c.desk.scrollTop=720; if(st.part===3) c.desk.scrollTop=9999;
+    var mg=c.$('mg'); if(!mg||c.narrow()) return; var last=150;
     mg.querySelectorAll('.pn').forEach(function(n){ var r=c.rel(c.$(n.dataset.to),mg); var y=Math.max(r.y,last); n.style.top=y+'px'; last=y+n.offsetHeight+30; });
     c.threads('th','.pn[data-to]');
   }

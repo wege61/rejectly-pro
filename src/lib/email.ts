@@ -8,6 +8,9 @@ export const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY) 
   : null;
 
+/** The one inbox people can reach us at. Replies to any email we send land here. */
+export const CONTACT_EMAIL = 'hello@rejectly.pro';
+
 // ─── Base Email Layout ─────────────────────────────────────────
 function emailLayout(content: string) {
   return `
@@ -134,12 +137,12 @@ export const sendWelcomeEmail = async (email: string, name: string) => {
       You're in, ${firstName}. Let's get you hired. 🎯
     </h1>
     <p style="margin: 0 0 32px 0; font-size: 15px; color: rgba(255,255,255,0.5); line-height: 1.6; text-align: center;">
-      Most resumes get auto-rejected before a human ever sees them. We're going to change that — starting with yours.
+      Before a recruiter sees your resume, an applicant tracking system reads it. We'll show you what it sees, starting with yours.
     </p>
 
     <!-- Features -->
     ${featureRow('📊', 'Job Match Score', 'Paste any job posting and see exactly how well your student resume matches — before you apply.')}
-    ${featureRow('⚡', 'ATS Bypass', 'Translate your university projects and internships into the exact keywords ATS bots are scanning for.')}
+    ${featureRow('⚡', 'ATS Optimizer', 'See what an applicant tracking system reads in your resume, then rebuild it as one clean column it can parse.')}
     ${featureRow('📄', 'CV Builder', 'No resume yet? Build one from scratch — we guide every section, no blank page panic.')}
     ${featureRow('✉️', 'Cover Letters', 'Generate a tailored cover letter in seconds — even with zero formal work experience.')}
 
@@ -154,6 +157,7 @@ export const sendWelcomeEmail = async (email: string, name: string) => {
   try {
     await resend.emails.send({
       from: 'Rejectly Pro <onboarding@rejectly.pro>',
+      replyTo: CONTACT_EMAIL,
       to: email,
       subject: `You're in, ${firstName} — let's get past the robot filter 🤖`,
       html: emailLayout(content),
@@ -198,6 +202,7 @@ export const sendReportReadyEmail = async (email: string, name: string, reportId
   try {
     await resend.emails.send({
       from: 'Rejectly Pro <reports@rejectly.pro>',
+      replyTo: CONTACT_EMAIL,
       to: email,
       subject: `Your resume scored ${matchScore}% — see the full breakdown`,
       html: emailLayout(content),
@@ -241,6 +246,7 @@ export const sendCreditsPurchasedEmail = async (email: string, name: string, cre
   try {
     await resend.emails.send({
       from: 'Rejectly Pro <billing@rejectly.pro>',
+      replyTo: CONTACT_EMAIL,
       to: email,
       subject: `🎉 ${credits} credits added to your account — ${plan} plan`,
       html: emailLayout(content),
@@ -280,7 +286,7 @@ export const sendSubscriptionPurchasedEmail = async (email: string, name: string
       <tr>
         <td style="background: rgba(53,162,159,0.06); border: 1px solid rgba(53,162,159,0.15); border-radius: 12px; padding: 20px;">
           <p style="margin: 0 0 12px 0; font-size: 13px; font-weight: 600; color: #35A29F; text-transform: uppercase; letter-spacing: 1px;">Everything Unlocked</p>
-          ${featureRow('🎯', 'Unlimited Job Match Scores', 'Analyze as many job postings as you want — no credit limits.')}
+          ${featureRow('🎯', '150 runs a month', 'Job Matches and ATS Optimizer runs, without using credits.')}
           ${featureRow('⚡', 'ATS-Optimized Rewrites', 'Get a fully rewritten resume tailored to every role you apply for.')}
           ${featureRow('✉️', 'Cover Letters & Outreach', 'Auto-generated cover letter and LinkedIn DM for each application.')}
           ${featureRow('📊', 'Deep Section Analysis', 'Bullet-by-bullet breakdown with exact keyword and impact improvements.')}
@@ -298,6 +304,7 @@ export const sendSubscriptionPurchasedEmail = async (email: string, name: string
   try {
     await resend.emails.send({
       from: 'Rejectly Pro <billing@rejectly.pro>',
+      replyTo: CONTACT_EMAIL,
       to: email,
       subject: `🚀 You're now Pro, ${firstName} — every tool is unlocked`,
       html: emailLayout(content),
@@ -405,6 +412,7 @@ export const sendFreeReportFOMOEmail = async (
   try {
     await resend.emails.send({
       from: 'Rejectly Pro <reports@rejectly.pro>',
+      replyTo: CONTACT_EMAIL,
       to: email,
       subject: headline,
       html: emailLayout(content),
@@ -412,4 +420,22 @@ export const sendFreeReportFOMOEmail = async (
   } catch (error) {
     console.error('Failed to send FOMO upsell email:', error);
   }
+};
+
+// ─── Contact form ──────────────────────────────────────────────
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
+
+/** Delivers a /contact message to our inbox; hitting Reply answers the sender. Throws if it can't be sent. */
+export const sendContactMessage = async (from: string, topic: string, message: string) => {
+  if (!resend) throw new Error('Email is not configured');
+  const { error } = await resend.emails.send({
+    from: 'Rejectly contact form <hello@rejectly.pro>',
+    to: CONTACT_EMAIL,
+    replyTo: from,
+    subject: `[${topic}] Message from ${from}`,
+    text: `From: ${from}\nAbout: ${topic}\n\n${message}`,
+    html: `<p style="font:14px/1.5 sans-serif;color:#555">From: ${escapeHtml(from)}<br>About: ${escapeHtml(topic)}</p><p style="font:16px/1.6 sans-serif;white-space:pre-wrap">${escapeHtml(message)}</p>`,
+  });
+  if (error) throw new Error(error.message);
 };

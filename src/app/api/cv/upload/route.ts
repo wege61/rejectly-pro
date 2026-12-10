@@ -196,6 +196,8 @@ export async function POST(request: NextRequest) {
         textLength: cleanedText.length,
         createdAt: document.created_at,
       },
+      // the job page inks the resume in while the match runs
+      text: cleanedText.slice(0, 20000),
     });
   } catch (error) {
     console.error("CV upload error:", error);

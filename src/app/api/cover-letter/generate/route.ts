@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { openai, AI_MODEL } from "@/lib/ai/client";
 import { generateCoverLetterPrompt } from "@/lib/ai/prompts";
+import { resumeLines, writeLetter, type Length, type Tone } from "@/lib/letters/sourced";
+import { jobLabel, stillMissing, type MissingSkill } from "@/components/desk/jobData";
+import type { Asks } from "@/lib/match/asks";
+import type { GeneratedCV } from "@/types/cv";
 
 export async function POST(request: NextRequest) {
   try {
@@ -91,7 +95,33 @@ export async function POST(request: NextRequest) {
       companyName = companyMatch[1].trim();
     }
 
-    // Generate cover letter using AI
+    // English letters are written from the resume's own lines, each claim with its source.
+    if (language === "en") {
+      const breakdown = (report.score_breakdown || {}) as { asks?: Asks; components?: { hardSkills?: { missingSkills?: MissingSkill[] } } };
+      const cv = (report.generated_cv as GeneratedCV | null) || null;
+      const label = jobLabel(breakdown.asks, primaryJob.title || "");
+      const gaps = cv ? stillMissing(breakdown.components?.hardSkills?.missingSkills, cv, breakdown.asks).slice(0, 3) : [];
+      const { content, letter } = await writeLetter(resumeLines(cv, report.cv?.text || ""), primaryJob.text, {
+        name: cv?.contact?.name || candidateName,
+        company: label.company,
+        role: label.role,
+        tone: (["professional", "friendly", "formal"].includes(tone) ? tone : "professional") as Tone,
+        length: (["short", "medium", "long"].includes(length) ? length : "medium") as Length,
+        gaps,
+      });
+      const wordCount = letter.paragraphs.reduce((n, p) => n + p.text.split(/\s+/).length, 0);
+      const row = { content, tone, length, language, template, structured_content: { sourced: letter, wordCount }, customization_fields: customizationFields || null };
+      const saved = existingLetterId
+        ? await supabase.from("cover_letters").update({ ...row, updated_at: new Date().toISOString() }).eq("id", existingLetterId).eq("user_id", user.id).select().single()
+        : await supabase.from("cover_letters").insert({ ...row, user_id: user.id, report_id: reportId, job_id: primaryJob.id }).select().single();
+      if (saved.error) console.error("Error saving cover letter:", saved.error);
+      return NextResponse.json({
+        success: true,
+        coverLetter: { id: saved.data?.id, content, wordCount, keyHighlights: [], paragraphs: null, sourced: letter, tone, length, language, template },
+      });
+    }
+
+    // Other languages: the earlier writer.
     const prompt = generateCoverLetterPrompt(
       report.cv.text,
       primaryJob.text,

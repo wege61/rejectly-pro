@@ -5,6 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
 import { sendCreditsPurchasedEmail, sendSubscriptionPurchasedEmail } from '@/lib/email';
 import { syncSubscription } from '@/lib/subscriptions';
+import { sendServerEvent } from '@/lib/analytics-server';
 
 export const dynamic = 'force-dynamic'; // Prevent Next.js from caching the raw body
 
@@ -169,6 +170,19 @@ export async function POST(req: Request) {
            console.error('Error inserting into payments table:', JSON.stringify(paymentError, null, 2));
            // NOTE: We don't return 500 here to avoid making Stripe retry if the main logic (credits/sub) succeeded.
         }
+
+        // GA4 conversion. Only the first checkout counts; renewals are not new purchases.
+        await sendServerEvent(
+          session.metadata?.gaClientId,
+          'purchase',
+          {
+            transaction_id: session.id,
+            value: amountTotal / 100,
+            currency: currency.toUpperCase(),
+            items: [{ item_id: planType || 'unknown', item_name: planName || 'Credit Pack', quantity: 1 }],
+          },
+          session.metadata?.gaSessionId
+        );
 
       } catch (err: any) {
         console.error('Unexpected error processing webhook:', err.message || err);

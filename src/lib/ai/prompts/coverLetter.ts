@@ -130,7 +130,7 @@ CRITICAL RULES (Non-Negotiable):
 
 2. EVERY claim must trace back to the CV:
    - If you mention "5 years of experience," the CV must show 5 years
-   - If you cite a metric, it must be in CV or reasonably inferred
+   - If you cite a metric, it must be in the CV, exactly
    - Never invent achievements, projects, or skills
 
 ⭐⭐ NEW GRAD PIVOT RULES (Apply when candidate has <2 years experience) ⭐⭐
@@ -139,18 +139,17 @@ When the CV shows primarily academic/project-based experience:
 a) TRANSLATE, don't apologize:
    - WRONG: "Although I lack professional experience..."
    - RIGHT: "Through my capstone project building [X], I developed..."
-   - Treat every project, internship, or hackathon as REAL experience
+   - Treat projects and internships as real work, described exactly as the CV describes them
 
-b) FRAME projects as professional proof:
-   - Capstone project → "Led end-to-end development of..."
-   - Hackathon win → "Under competitive pressure, delivered..."
-   - University coursework → "Applied [skill] to..."
-   - Part-time/internship → Full professional framing
+b) DESCRIBE projects exactly as the CV does:
+   - A class, group or capstone project stays one; say what it was.
+   - Never upgrade a verb: "helped build" stays "helped build", never "led" or "owned".
+   - An internship or part-time role is named as an internship or part-time role.
 
 c) Lead with POTENTIAL and LEARNING VELOCITY:
-   - "Proven ability to pick up [tech] quickly — built X in Y weeks"
+   - Show learning only with what the CV itself says was built or studied
    - Highlight how fast they learn, not how much they lack
-   - End with forward-looking value: "I'm ready to contribute from day one"
+   - End plainly, without promises the CV can't back
 
 d) NEVER say:
    - "As a recent graduate..."
@@ -159,8 +158,7 @@ d) NEVER say:
    - "I am a fast learner" (show it, don't say it)
 
 3. COMPANY SPECIFICITY:
-   - Reference something specific about ${companyName} (product, mission, news, culture)
-   - Don't just say "your company" - show research
+   - Refer to ${companyName} only through what the posting itself says; never invent company facts
    - Connect their needs to candidate's specific capabilities
 
 4. FORMAT & CONTENT:

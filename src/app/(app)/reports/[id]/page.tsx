@@ -1,6 +1,7 @@
 "use client";
 
 import styled, { keyframes, css } from "styled-components";
+import { track } from '@/lib/analytics';
 import { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Card } from "@/components/ui/Card";
@@ -6702,6 +6703,7 @@ export default function ReportDetailPage() {
     try {
       const returnUrl = `${window.location.origin}/reports/${reportId}`;
 
+      track('begin_checkout', { price_id: priceId, mode });
       const response = await fetch('/api/stripe/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

@@ -489,6 +489,46 @@ const HARD_SKILLS = [
   // Other Technical
   "linux", "unix", "windows server", "bash", "shell scripting", "powershell",
   "networking", "tcp/ip", "dns", "load balancing", "nginx", "apache",
+
+  // Beyond tech: the skills a first resume in other fields lists. The match is a
+  // plain substring, so terms must be distinctive on their own: no short
+  // acronyms that hide inside other words ("hris" is in "Chris", "uat" in
+  // "graduate").
+  // Data & business analysis
+  "data analysis", "data visualization", "statistics", "pivot tables", "vlookup",
+  "requirements gathering", "business requirements", "process mapping", "bpmn", "user stories",
+  "user acceptance testing", "gap analysis", "data modeling", "visio", "lucidchart",
+  // Project management
+  "project management", "microsoft project", "ms project", "smartsheet", "monday.com", "gantt",
+  "risk management", "stakeholder management", "project scheduling", "budget tracking",
+  "change management", "raid log", "prince2",
+  // Sales
+  "cold calling", "prospecting", "lead generation", "lead qualification", "pipeline management",
+  "sales navigator", "account management",
+  // Marketing & content
+  "social media marketing", "content creation", "copywriting", "canva", "meta business suite", "market research",
+  // Design
+  "wireframing", "prototyping", "usability testing", "user research", "design systems",
+  "information architecture", "accessibility",
+  // Healthcare
+  "patient care", "patient assessment", "vital signs", "medication administration",
+  "electronic health records", "basic life support", "advanced cardiac life support",
+  "infection control", "wound care", "iv therapy", "phlebotomy", "triage", "care planning",
+  "patient education", "telemetry", "hipaa", "cerner",
+  // Education
+  "lesson planning", "curriculum development", "classroom management", "differentiated instruction",
+  "formative assessment", "google classroom", "canvas lms", "individualized education",
+  "special education", "english as a second language", "tutoring",
+  // Human resources
+  "recruiting", "talent acquisition", "onboarding", "employee relations", "workday", "bamboohr",
+  "payroll", "benefits administration", "applicant tracking", "interview scheduling",
+  "employment law", "performance management", "compliance training",
+  // Accounting & finance
+  "gaap", "accounts payable", "accounts receivable", "general ledger", "reconciliation",
+  "financial statements", "financial modeling", "financial analysis", "budgeting", "forecasting",
+  "tax preparation", "netsuite", "bookkeeping", "variance analysis", "journal entries", "month-end close",
+  // Office tools
+  "microsoft office", "google workspace",
 ];
 
 const SOFT_SKILLS = [
@@ -697,22 +737,20 @@ function checkIfExpanded(text: string, abbr: string, expansion: string): boolean
 }
 
 function checkDateFormat(text: string): boolean {
-  // Look for date patterns
-  const monthYearPattern = /(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}/gi;
-  const mmyyyyPattern = /\d{1,2}\/\d{4}/g;
-  const yyyymmPattern = /\d{4}[-\/]\d{1,2}/g;
-  const abbrevMonthPattern = /(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\.?\s+\d{4}/gi;
+  // Consistent means one format throughout: "June 2025", "Jun 2025", "06/2025" or
+  // "2025-06". Any of them is fine as long as at least 70% of dates share it.
+  // "May 2025" is both the full and the short name, so it counts toward either.
+  const count = (re: RegExp) => (text.match(re) || []).length;
+  const full = count(/\b(January|February|March|April|June|July|August|September|October|November|December)\s+\d{4}/gi);
+  const short = count(/\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+\d{4}/gi);
+  const may = count(/\bMay\s+\d{4}/gi);
+  const mmyyyy = count(/\b\d{1,2}\/\d{4}\b/g);
+  const yyyymm = count(/\b\d{4}[-\/]\d{1,2}\b/g);
 
-  const monthYearMatches = text.match(monthYearPattern) || [];
-  const mmyyyyMatches = text.match(mmyyyyPattern) || [];
-  const yyyymmMatches = text.match(yyyymmPattern) || [];
-  const abbrevMatches = text.match(abbrevMonthPattern) || [];
-
-  const totalDates = monthYearMatches.length + mmyyyyMatches.length + yyyymmMatches.length + abbrevMatches.length;
-
-  // If mostly Month YYYY format, it's consistent
-  if (totalDates === 0) return true;
-  return monthYearMatches.length >= totalDates * 0.7;
+  const total = full + short + may + mmyyyy + yyyymm;
+  if (total === 0) return true;
+  const dominant = Math.max(full + may, short + may, mmyyyy, yyyymm);
+  return dominant >= total * 0.7;
 }
 
 function countLongBullets(lines: string[]): number {
@@ -769,6 +807,18 @@ export interface DeterministicATSResult {
   summary: string;
 }
 
+/** One of the 19 checks, with its result, so a UI can list every check honestly. */
+export interface CheckResult {
+  id: string;
+  name: string;
+  points: number;
+  passed: boolean;
+  /** passMessage or failMessage */
+  message: string;
+  /** What to do when it fails. */
+  suggestion: string;
+}
+
 interface CategoryResult {
   name: string;
   maxPoints: number;
@@ -776,6 +826,7 @@ interface CategoryResult {
   percentage: number;
   issues: ATSIssue[];
   passes: string[];
+  checks: CheckResult[];
 }
 
 export function calculateDeterministicScore(cvText: string): DeterministicATSResult {
@@ -852,9 +903,18 @@ function calculateCategoryScore(
   let earnedPoints = 0;
   const issues: ATSIssue[] = [];
   const passes: string[] = [];
+  const checks: CheckResult[] = [];
 
   for (const criterion of criteria) {
     const passed = criterion.check(cv);
+    checks.push({
+      id: criterion.id,
+      name: criterion.name,
+      points: criterion.points,
+      passed,
+      message: passed ? criterion.passMessage : criterion.failMessage,
+      suggestion: criterion.suggestion,
+    });
 
     if (passed) {
       earnedPoints += criterion.points;
@@ -881,6 +941,7 @@ function calculateCategoryScore(
     percentage: Math.round((earnedPoints / maxPoints) * 100),
     issues,
     passes,
+    checks,
   };
 }
 

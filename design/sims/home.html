@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rejectly · Ana sayfa</title>
+<meta name="claude:search" content="Simulation of a resume checker's homepage told on one sheet of paper: the resume stays on screen while you scroll and goes through the product, from how an ATS reads two columns, to red-pen notes, a job posting tied to resume lines, the fixed page, the cover letter, and pricing printed as a receipt. Laptop, tablet and phone views.">
+<link rel="stylesheet" href="base.css">
+<style>
+/* HOME: the page is the pitch. One sheet stays on the desk; scrolling puts it through the product. */
+.desk { padding: 0 !important; }
+.app[data-dev="desktop"] .edge { display: none; }
+.mbar .index a { color: var(--ink-2); }
+.mbar .rt { justify-self: end; display: flex; gap: 8px; align-items: center; }
+.mbar .rt a { font: 500 14px var(--font-ui); color: var(--ink); text-decoration: none; padding: 9px 14px; border-radius: 999px; }
+.mbar .rt a.cta { background: var(--ink); color: #fff; font-weight: 600; }
+.story { position: relative; }
+.stg { position: sticky; top: 0; height: 900px; display: grid; grid-template-columns: 380px 560px; justify-content: center; gap: 110px; align-items: start; padding-top: 104px; overflow: hidden; }
+.mg { position: relative; padding-top: 34px; }
+.mg .k { font: 600 12px var(--font-mono); letter-spacing: .06em; color: var(--ink-3); margin-bottom: 14px; display: block; }
+.mg h1 { margin: 0; font: 700 60px/1.02 var(--font-ui); letter-spacing: -.045em; text-wrap: balance; }
+.mg h2 { margin: 0; font: 700 40px/1.06 var(--font-ui); letter-spacing: -.035em; text-wrap: balance; }
+.mg h1 em, .mg h2 em { font-style: normal; background: linear-gradient(transparent 58%, var(--hl) 58%, var(--hl) 92%, transparent 92%) 0 0 / 0% 100% no-repeat; animation: hlsweep .8s .3s cubic-bezier(.6,0,.2,1) forwards; }
+.mg h2 em.red { background: none; color: var(--pen); animation: none; }
+@keyframes hlsweep { to { background-size: 100% 100%; } }
+.mg p.s { margin: 18px 0 0; font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 370px; }
+.mg p.s b { color: var(--ink); font-weight: 600; }
+.mg .fine { margin-top: 16px; font-size: 13.5px; color: var(--ink-3); }
+.mg .fine i { font-style: normal; color: var(--ink); }
+.swap { animation: swapin .5s var(--ease) both; }
+@keyframes swapin { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.notes4 { position: relative; margin-top: 30px; }
+.n4 { position: absolute; left: 0; right: 0; font: 400 14.5px/1.42 var(--font-ui); color: var(--pen); animation: ink .45s var(--ease) both; }
+.n4 b { display: block; font-weight: 600; } .n4 small { display: block; font-size: 13px; color: var(--ink-3); }
+.n4.y { color: var(--ink); } .n4.y b { font-weight: 600; } .n4.y b::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--hl); margin-right: 7px; vertical-align: 1px; }
+.n4.miss { color: var(--pen); }
+.n4.done { color: var(--ink-3); } .n4.done b { text-decoration: line-through; text-decoration-color: var(--pen); text-decoration-thickness: 2px; }
+.threads.pen path { stroke: var(--pen); opacity: .5; } .threads.pen circle { fill: var(--pen); }
+.threads .yy path { stroke: #B89B00; opacity: .55; } .threads .yy circle { fill: #B89B00; }
+.sheetwrap { position: relative; }
+.sheetwrap .sheet { min-height: 690px; }
+.sheet { transition: opacity .3s; }
+/* the two-column original */
+.was .two { display: grid; grid-template-columns: 150px 1fr; gap: 22px; margin-top: 18px; }
+.was .side { background: #F1F2EF; padding: 12px; font-size: 12px; line-height: 1.5; }
+.was h3 { letter-spacing: .06em; }
+.was table { border-collapse: collapse; font-size: 12.5px; } .was td { border: 1px solid #ccc; padding: 3px 8px; }
+.sheet.red .pn { text-decoration: underline wavy var(--pen); text-decoration-thickness: 1.3px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+/* x-ray: what a parser reads */
+.xray { font: 400 15px/1.95 var(--font-mono); color: #333; }
+.xray .k2 { color: var(--pencil); font-size: 11px; letter-spacing: .06em; display: block; margin-bottom: 10px; }
+.xray s { color: var(--pen); text-decoration: none; background: rgba(224,53,43,.08); box-shadow: 0 2px 0 var(--pen); }
+.sheet.xr { background: #FBFBF8; }
+.flip { position: absolute; z-index: 4; top: -50px; left: 50%; transform: translateX(-50%); display: flex; padding: 4px; border-radius: 999px; }
+.flip button { border: 0; background: none; padding: 7px 16px; border-radius: 999px; font: 500 13.5px var(--font-ui); color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.flip button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(13,14,16,.14); }
+/* the job band on the sheet */
+.band4 { position: absolute; z-index: 4; top: -22px; left: 20px; display: inline-flex; align-items: baseline; gap: 10px; padding: 11px 18px; border-radius: 10px; background: #0D0E10; color: #fff; font: 600 15px var(--font-ui); box-shadow: 0 8px 20px -8px rgba(0,0,0,.5); animation: bandin .6s var(--ease) both; }
+.band4 span { font-weight: 400; font-size: 13px; color: rgba(255,255,255,.6); }
+@keyframes bandin { from { transform: translateY(-30px); opacity: 0; } }
+.pgr .gr.ok { color: var(--pass); }
+.pgr .gr.ok svg path { stroke: var(--pass); }
+/* the letter */
+.sheet.letter4 { font: 400 14px/1.62 var(--font-doc); padding: 70px 60px; }
+.sheet.letter4 p { margin: 0 0 14px; }
+.sheet.letter4 .split { margin: 6px -60px 18px; padding: 14px 60px; background: #F4F4F0; box-shadow: inset 0 8px 10px -8px rgba(0,0,0,.25), inset 0 -8px 10px -8px rgba(0,0,0,.25); font-size: 12.5px; color: #999; }
+.sheet.letter4 .split b { display: block; font: 600 11px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+.sheet.letter4 .split mark { color: #222; }
+/* pricing receipt */
+.rc { position: relative; background: #fff; margin: 0 auto; width: 440px; padding: 34px 34px 46px; font: 400 14px/1.75 var(--font-mono); color: #222; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 18px 30px -20px rgba(0,0,0,.4), 0 0 0 1px rgba(0,0,0,.04); transform: rotate(-.8deg); transform-origin: 50% 0; animation: printin 1.2s steps(16) both;
+  -webkit-mask: linear-gradient(#000,#000) top/100% calc(100% - 10px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Cpath d='M0 0h20v2l-5 8-5-8-5 8-5-8z'/%3E%3C/svg%3E") bottom/20px 10px repeat-x;
+  mask: linear-gradient(#000,#000) top/100% calc(100% - 10px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Cpath d='M0 0h20v2l-5 8-5-8-5 8-5-8z'/%3E%3C/svg%3E") bottom/20px 10px repeat-x; }
+@keyframes printin { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.rc .hd { text-align: center; margin-bottom: 16px; } .rc .hd b { display: block; font: 700 17px var(--font-ui); letter-spacing: -.02em; color: #111; } .rc .hd b i { display: inline-block; width: 6px; height: 6px; margin-left: 2px; border-radius: 50%; background: var(--hl); } .rc .hd span { color: #888; font-size: 12px; }
+.rc .r { display: flex; gap: 8px; align-items: baseline; } .rc .r em { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; color: #bbb; font-style: normal; } .rc .r em::before { content: "................................................................"; }
+.rc .r b { font-weight: 600; color: #111; } .rc .r.z b { color: var(--pass); }
+.rc hr { border: 0; border-top: 1.5px dashed #ccc; margin: 12px 0; }
+.rc .lab { color: #888; font-size: 11.5px; letter-spacing: .08em; }
+.rc .fine { margin-top: 12px; font-size: 12.5px; color: #555; line-height: 1.55; }
+.rc .best { background: linear-gradient(transparent 52%, var(--hl) 52%, var(--hl) 94%, transparent 94%); }
+/* after the story: the rules sheet */
+.after { padding: 80px 40px 210px; }
+.rules { max-width: 1050px; margin: 0 auto; display: grid; grid-template-columns: 380px 1fr; gap: 110px; align-items: start; }
+.rules h2 { margin: 0; font: 700 40px/1.06 var(--font-ui); letter-spacing: -.035em; }
+.rules p.s { margin: 16px 0 0; font-size: 17px; line-height: 1.55; color: var(--ink-2); }
+.rules .sheet { padding: 48px 54px; font-size: 14.5px; }
+.rule { padding: 16px 0; border-bottom: 1px solid #eee; } .rule:last-child { border: 0; }
+.rule .t { font: 600 12px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.rule del { color: #888; text-decoration: none; background: linear-gradient(var(--pen),var(--pen)) 0 55% / 100% 2px no-repeat; }
+.rule ins { text-decoration: none; display: block; margin-top: 2px; color: #111; }
+.rule ins::before { content: "→ "; color: var(--pencil); }
+.end { text-align: center; margin: 130px auto 0; max-width: 760px; }
+.end h2 { margin: 0; font: 700 72px/1 var(--font-ui); letter-spacing: -.05em; }
+.end h2 em { font-style: normal; background: linear-gradient(transparent 58%, var(--hl) 58%, var(--hl) 92%, transparent 92%); }
+.end p { margin: 18px 0 0; font-size: 17px; color: var(--ink-3); }
+.foot { max-width: 1050px; margin: 120px auto 0; padding-top: 22px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 26px; font-size: 13.5px; color: var(--ink-3); }
+.foot b { color: var(--ink); font-weight: 700; letter-spacing: -.02em; margin-right: auto; } .foot b i { display: inline-block; width: 6px; height: 6px; margin-left: 2px; border-radius: 50%; background: var(--hl); }
+.foot a { color: var(--ink-2); text-decoration: none; }
+/* chapters as scroll length */
+.chapters > section { height: 900px; }
+.chap-inline { display: none; }
+/* NARROW: no sticky stage; each chapter flows with its own small sheet */
+.app:not([data-dev="desktop"]) .stg, .app:not([data-dev="desktop"]) .chapters { display: none; }
+.app:not([data-dev="desktop"]) .chap-inline { display: block; padding: 96px 22px 0; }
+.chap-inline .ci { margin-bottom: 70px; }
+.chap-inline .mg { padding: 0; } .chap-inline .mg h1 { font-size: 44px; } .chap-inline .mg h2 { font-size: 32px; } .chap-inline .mg p.s { max-width: none; font-size: 16px; }
+.chap-inline .sheetwrap { margin-top: 30px; }
+.chap-inline .sheet { min-height: 0; }
+.chap-inline .notes4 { display: none; }
+.chap-inline .flip { position: relative; top: 0; left: 0; transform: none; display: inline-flex; margin-bottom: 14px; }
+.chap-inline .band4 { position: relative; top: 0; left: 0; margin-bottom: 12px; z-index: 5; }
+.app:not([data-dev="desktop"]) .inote::before { content: none; }
+.app[data-dev="iphone"] .chap-inline .band4 span { display: none; }
+.app:not([data-dev="desktop"]) .chap-inline .band4 { margin: -6px 0 16px; }
+.chap-inline .rc { width: auto; max-width: 440px; }
+.app[data-dev="iphone"] .chap-inline .mg h1 { font-size: 38px; }
+.app[data-dev="iphone"] .chap-inline .mg h2 { font-size: 29px; }
+.app[data-dev="iphone"] .chap-inline .sheet { padding: 34px 22px; font-size: 12.5px; }
+.app[data-dev="iphone"] .chap-inline .sheet h3 { font-size: 22px; }
+.app[data-dev="iphone"] .was .two { grid-template-columns: 1fr; }
+.app[data-dev="iphone"] .rc { padding: 28px 22px 40px; font-size: 13px; }
+.app:not([data-dev="desktop"]) .after { padding: 20px 22px 190px; }
+.app:not([data-dev="desktop"]) .rules { grid-template-columns: minmax(0,1fr); gap: 30px; }
+.app[data-dev="iphone"] .rules .sheet { padding: 30px 22px; }
+.app[data-dev="iphone"] .end h2 { font-size: 50px; }
+.app:not([data-dev="desktop"]) .mbar .index { display: none; }
+.app[data-dev="iphone"] .mbar .rt a:not(.cta) { display: none; }
+.app:not([data-dev="desktop"]) .inote { display: block; margin: 2px 0 8px -14px; padding: 1px 0 1px 12px; border-left: 2px solid var(--pen); font: 500 13px/1.4 var(--font-ui); color: var(--pen); }
+.app:not([data-dev="desktop"]) .inote.y { border-left-color: var(--hl); color: var(--ink); }
+.app:not([data-dev="desktop"]) .inote.done { border-left-color: var(--pencil); color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--pen); }
+</style></head>
+<body><div class="wrap">
+  <header class="studio">
+    <h1>Rejectly · Ana sayfa <span>sayfa, ürünün kendisi: tek bir CV, kaydırdıkça ürünün içinden geçiyor</span></h1>
+    <div class="controls">
+      <a class="nav prev" href="index.html" style="text-decoration:none">‹ Rapor</a>
+      <button class="nav prev" id="prev" type="button">‹ Geri</button><span class="dots" id="dots"></span><button class="nav" id="next" type="button">İleri ›</button>
+      <span style="flex:1"></span>
+      <div class="seg" role="group" aria-label="Cihaz"><button data-dev="desktop">MacBook Air</button><button data-dev="ipad">iPad mini</button><button data-dev="iphone">iPhone 16 Pro</button></div>
+    </div>
+    <div class="cap"><div class="n" id="cn">1</div><div class="act" id="ca"></div><h2 id="ch"></h2><p id="cp"></p><p class="try" id="ct"></p></div>
+  </header>
+  <div class="stage" id="stage"><div class="stage-inner" id="stageInner"><div class="device mac" id="device">
+    <div class="chrome"><i></i><i></i><i></i><span id="url">rejectly.pro</span></div><div class="island"></div>
+    <div class="screen" id="screen">
+      <div class="app" lang="en" id="app">
+        <header class="bar mbar">
+          <span class="mark" style="display:block">Rejectly<i></i></span>
+          <nav class="index glass"><a href="#">How it works</a><a href="#">Pricing</a><a href="#">Guides</a><a href="#">About</a></nav>
+          <span class="rt"><a href="#">Log in</a><a class="cta" href="#">Scan free</a></span>
+        </header>
+        <div class="desk" id="desk">
+          <div class="story" id="story">
+            <div class="stg" id="st"><div class="mg" id="mg"></div><div class="sheetwrap" id="sw"></div><svg class="threads pen" id="threads"></svg></div>
+            <div class="chapters" id="chs" style="margin-top:-900px"></div>
+          </div>
+          <div class="chap-inline" id="inl"></div>
+          <div class="after" id="after">
+            <div class="rules">
+              <div><h2>No reviews. Rules instead.</h2><p class="s">We don't have testimonials to show you, and we won't invent any. Here is what our rewrites are not allowed to do.</p></div>
+              <article class="sheet">
+                <div class="rule"><div class="t">Never inflates your role</div><del>Led the team's weekly reporting</del><ins>Helped build weekly sales reports for a team of 8</ins></div>
+                <div class="rule"><div class="t">Never invents a number</div><del>Cut reporting time by 40%</del><ins>Only the numbers you gave us. If you have none, we ask.</ins></div>
+                <div class="rule"><div class="t">Never adds a skill you don't have</div><del>Looker, dbt, Snowflake</del><ins>Looker is listed as a gap, not claimed.</ins></div>
+                <div class="rule"><div class="t">Never promises you'll get past anything</div><del>Beat the bots. Guaranteed interviews.</del><ins>We show what an ATS reads. A person still decides.</ins></div>
+              </article>
+            </div>
+            <div class="end"><h2>Your <em>turn.</em></h2><p>Drop your resume. 19 checks, free, no account.</p></div>
+            <div class="foot"><b>Rejectly<i></i></b><a href="#">How it works</a><a href="#">Pricing</a><a href="#">Resume builder</a><a href="#">Guides</a><a href="#">About</a><a href="#">Contact</a><a href="#">Privacy</a><a href="#">Terms</a><span>© 2026 Bulbul Labs LLC</span></div>
+          </div>
+        </div>
+        <div class="edge" id="edge"></div>
+        <div class="pill glass" id="pill"><div class="pane" id="pane"></div></div>
+      </div>
+    </div>
+  </div></div></div>
+
+  <section class="notes">
+    <h2>Fikir <small>sayfa, ürünün kendisi</small></h2>
+    <ol>
+      <li><b>Bugün:</b> ana sayfa 10'dan fazla bölüm: kart ızgaraları, "Three reasons", altı araçlık sekme demosu, fiyat kartları, SSS, rehberler. İyi yapılmış ama herhangi bir SaaS sitesi gibi. Başlık "Get past the bot", yani politikamızın kaçındığı "botu yen" çerçevesine yakın.</li>
+      <li><b>Yeni: tek bir sayfa.</b> Maya'nın CV'si ekranın sağında sabit durur. Kaydırdıkça uygulamada ne oluyorsa onun başına gelir: ATS'nin okuduğu hali, kırmızı kalem, ilan bandı ve iplikler, düzeltme, mektup, en sonunda fiş olarak fiyat. Sol kenar uygulamadaki kenarın aynısı: bölüm başlığı ve notlar. Ziyaretçi ürünü kullanmadan önce kullanmış olur.</li>
+      <li><b>Kahraman anı "X-ray":</b> iki sütunlu, göze güzel bir CV, sonra "What an ATS reads" ile aynı sayfa düz metin olarak: telefon numarası iş geçmişinin içine karışmış. Tek bakışta "aa" anı. Dürüst çerçeve: "Some ATS read straight across both columns."</li>
+      <li><b>Hap baştan sona orada ve her bölümde o adımın eylemini söyler:</b> "Drop your resume", "Paste a job", "Fix all five · $2", "Start free". Uygulamaya girince aynı hap seni karşılar.</li>
+      <li><b>Fiyat bir fiş:</b> hesap sayfasındaki fişin aynısı; ücretsizler $0 yeşil, krediler, Pro, "never expire", 14 gün iade.</li>
+      <li><b>Yorum yok, kurallar var:</b> yeniden yazmanın yapamayacağı dört şey, kırmızı kalemle çizilmiş örnekleriyle. Uydurma yorum yerine dürüstlük.</li>
+      <li><b>Telefonda</b> yapışkan sahne yok: her bölüm kendi küçük sayfasıyla alt alta akar; notlar satır içinde.</li>
+    </ol>
+  </section>
+</div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var CIRC='<svg viewBox="0 0 92 74"><path pathLength="1" d="M58 8 C 30 2, 6 14, 6 38 C 6 60, 34 70, 56 66 C 80 62, 90 44, 84 26 C 79 12, 62 4, 44 6"/></svg>';
+  var app=$('app'), desk=$('desk');
+  var narrow=function(){ return app.dataset.dev!=='desktop'; };
+  var scale=function(){ return $('screen').getBoundingClientRect().width/$('screen').offsetWidth; };
+  function gr(g){ return '<span class="pgr" aria-hidden="true"><span class="gr'+(g>=80?' ok':'')+'">'+CIRC+'<b>'+g+'</b></span></span>'; }
+  function was(red){
+    return '<article class="sheet'+(red?' red':'')+'">'+(red?gr(54):'')+'<div class="was"><h3>MAYA CHEN</h3><div style="font-size:13px;color:#555">Student</div><div class="two"><div class="side"><span id="w-side"><b>CONTACT ME</b><br>maya.chen@mail.com<br>(555) 014-2290<br>Lakeside, CA</span><br><br><b>COMPUTER SKILLS</b><br><table id="w-sk"><tr><td>SQL</td><td>Excel</td></tr><tr><td>Python</td><td>Tableau</td></tr></table></div>'+
+      '<div><h4 style="margin-top:0">Profile</h4><p>Economics student who loves working with data.</p><h4>Experience</h4><div class="row"><span class="pn" id="w-exp" style="color:#111;font-size:inherit;font-weight:700">Halden Analytics, Intern</span></div>'+INL('w-exp')+'<ul><li>Helped the team with weekly reports in Tableau</li><li><span class="pn" id="w-resp">Responsible for data entry</span>'+INL('w-resp')+'</li><li>Attended client meetings</li></ul>'+
+      '<h4>Projects</h4><ul><li>Worked on a group project predicting churn</li><li>Used Python and made charts for class</li></ul><h4>Education</h4><p>Lakeside University</p><p><span class="pn" id="w-edu">Economics, in progress</span></p>'+INL('w-edu')+'<h4>Activities</h4><p>Marketing Society, social media</p></div></div></div></article>';
+  }
+  function xray(){
+    return '<article class="sheet xr"><div class="xray"><span class="k2">PLAIN TEXT, READ LEFT TO RIGHT</span>MAYA CHEN Student CONTACT ME Profile maya.chen@mail.com Economics student who loves working with data. <s id="x-ph">(555) 014-2290 Experience Lakeside, CA Halden Analytics, Intern</s> COMPUTER SKILLS • Helped the team with weekly reports in Tableau <s id="x-sk">SQL Excel • Responsible for data entry Python Tableau</s> • Attended client meetings Projects • Worked on a group project predicting churn • Used Python and made charts for class Education Lakeside University Economics, in progress Activities Marketing Society, social media</div></article>';
+  }
+  var MK=function(t,id){ return '<mark'+(id?' id="'+id+'"':'')+'>'+t+'</mark>'; };
+  function now(mode){
+    var job=mode==='job', fixed=mode==='fixed';
+    var h='<article class="sheet">'+(job?'<div class="band4">Brightline Health <span>Data Analyst · Chicago</span></div>':'')+gr(job?78:93)+
+      '<h3>Maya Chen</h3><div class="ct">maya.chen@mail.com • (555) 014-2290 • Lakeside, CA • linkedin.com/in/mayachen</div>'+
+      '<h4>Summary</h4><p><span id="r-sum">Economics graduate who builds weekly sales reports in '+(job?MK('Tableau','j-tab'):'Tableau')+' and cleaned 12,000 CRM records. Works in SQL, Python and Excel.</span></p>'+INL('r-sum')+
+      '<h4>Experience</h4><div class="row" id="r-date">Data Analyst Intern <span>June 2026 – August 2026</span></div>'+INL('r-date')+'<div class="sub">Halden Analytics · Lakeside, CA</div><ul>'+
+      '<li>Helped build '+(job?MK('weekly sales reports in Tableau','j-rep'):'weekly sales reports in Tableau')+' for a team of 8</li>'+
+      '<li><span id="r-crm">Handled data entry for 12,000 '+(job?MK('CRM records and flagged duplicates','j-crm'):'CRM records and flagged duplicates')+'</span>'+INL('r-crm')+'</li></ul>'+
+      '<div class="row">Marketing Society Volunteer <span>Sept 2024 – May 2026</span></div><div class="sub">Lakeside University</div><ul><li>Ran the society\'s social media accounts and posting calendar</li></ul>'+
+      '<h4>Projects</h4><ul><li>Built a predictive model in '+(job?MK('Python','j-py'):'Python')+' to flag customers likely to churn</li></ul>'+
+      '<h4>Education</h4><div class="row" id="r-edu">B.S. '+(job?MK('Economics','j-ed'):'Economics')+' <span>May 2026</span></div>'+INL('r-edu')+'<div class="sub">Lakeside University</div>'+
+      '<h4>Skills</h4><p><span id="r-sk">'+(job?MK('SQL','j-sql')+' • Python • Tableau • Excel':'SQL • Python • Tableau • Excel')+'</span></p>'+INL('r-sk')+'</article>';
+    return h;
+  }
+  function letter(){
+    return '<article class="sheet letter4"><h3 style="font-size:24px">Maya Chen</h3><div class="ct" style="border:0;padding:0">maya.chen@mail.com • (555) 014-2290</div><p style="margin:26px 0 16px;color:#555">December 9, 2026</p>'+
+      '<p>Dear Brightline Health hiring team,</p><p>Your posting asks for weekly dashboards people actually read. At Halden Analytics I <mark id="l-1">helped build weekly sales reports in Tableau for a team of 8</mark>.</p>'+
+      '<div class="split"><b>From your resume · Experience</b><mark>Helped build weekly sales reports in Tableau for a team of 8</mark></div>'+
+      '<p>You also ask for clean CRM data. I <mark>handled data entry for 12,000 CRM records and flagged duplicates</mark>.</p><p>I haven\'t used Looker yet. I\'d like to learn it on your team.</p><p style="margin-top:20px">Maya Chen</p></article>';
+  }
+  function receipt(){
+    return '<div class="rc"><div class="hd"><b>Rejectly<i></i></b><span>WHAT IT COSTS</span></div>'+
+      '<div class="lab">FREE, ALWAYS</div><div class="r z"><span>ATS scan, 19 checks</span><em></em><b>$0</b></div><div class="r z"><span>Match with a job</span><em></em><b>$0</b></div><div class="r z"><span>Cover letters</span><em></em><b>$0</b></div>'+
+      '<hr><div class="lab">WHEN YOU APPLY</div><div class="r"><span>Fix or tailor, 1 credit</span><em></em><b>$2</b></div><div class="r best"><span>10 credits, 70¢ each</span><em></em><b>$7</b></div><div class="r"><span>Pro, 150 runs a month</span><em></em><b>$12/mo</b></div>'+
+      '<hr><div class="fine">Credits never expire.<br>Unused packs refunded within 14 days.<br>No account needed to scan.</div></div>';
+  }
+  var CH=[
+    {k:'hero',url:'rejectly.pro',h:'<h1>See your resume the way an ATS <em>reads</em> it.</h1>',p:'Drop it on the page. We run the 19 checks applicant tracking systems trip on, and show you each one on your own lines.',fine:'<i>Free</i> · no account · same result every time',
+     sheet:function(){ return '<div class="flip glass" role="group"><button type="button" data-f="0" aria-pressed="'+(!XR)+'">What you see</button><button type="button" data-f="1" aria-pressed="'+XR+'">What an ATS reads</button></div>'+(XR?xray():was(false)); },
+     notes:function(){ return XR?[{to:'x-ph',b:'Your phone number, inside your job history',s:'Some ATS read straight across both columns.'},{to:'x-sk',b:'Your skills, mixed into a bullet',s:'The table is read cell by cell.'}]:[]; },
+     pill:'<span class="tx"><b>Drop your resume here.</b><small>PDF or Word. Free, no account.</small></span><button class="btn" type="button">Choose a file</button>'},
+    {k:'red',h:'<span class="k">01 · THE SCAN</span><h2>Red pen where it <em class="red">trips.</em></h2>',p:'Each note sits on the line that caused it. <b>Code, not AI:</b> scan the same file twice, get the same 19 answers.',
+     sheet:function(){ return was(true); },
+     notes:function(){ return [{to:'w-side',b:'Contact details in a side column'},{to:'w-exp',b:'No dates on any job'},{to:'w-resp',b:'"Responsible for data entry"',s:'Says what you were given, not what you did.'},{to:'w-sk',b:'Skills in a table'},{to:'w-edu',b:'"In progress", no date'}]; },
+     pill:'<span class="tx"><b>54. Five things to fix.</b><small>Yours might have none. The scan is free.</small></span><button class="btn" type="button">Scan mine</button>'},
+    {k:'job',h:'<span class="k">02 · THE JOB</span><h2>Paste a job. Every ask finds its <em>line.</em></h2>',p:'The asks are quoted from the posting, the answers from your resume. <b>If nothing on your resume answers one, we say so.</b>',
+     sheet:function(){ return now('job'); },
+     notes:function(){ return [{to:'j-tab',b:'Own weekly dashboards in Tableau',y:1},{to:'j-crm',b:'Keep CRM data accurate',y:1},{to:'j-sql',b:'Write SQL against the claims warehouse',y:1},{to:'j-ed',b:'A degree in Economics or similar',y:1},{to:'',b:'Looker',s:'Nothing on your resume says this. Shown as a gap.',miss:1}]; },
+     pill:'<span class="tx"><b>78 for Brightline.</b><small>Matching is free. Paste as many jobs as you like.</small></span><button class="btn" type="button">Paste a job</button>'},
+    {k:'fix',h:'<span class="k">03 · THE FIX</span><h2>Fixed on the page. <em>Nothing</em> invented.</h2>',p:'One credit rewrites it as one clean column in the job\'s own words. <b>Every number is one you gave us.</b> The red notes are crossed out where they were.',
+     sheet:function(){ return now('fixed'); },
+     notes:function(){ return [{to:'r-sum',b:'Summary written from your bullets',done:1},{to:'r-date',b:'Dates on every job',done:1},{to:'r-crm',b:'"Responsible for" → what you did',done:1},{to:'r-edu',b:'Graduation date added',done:1},{to:'r-sk',b:'Skills on one plain line',done:1}]; },
+     pill:'<span class="tx"><b>93. Ready to send.</b><small>1 credit, $2. Credits never expire.</small></span><button class="btn" type="button">Fix mine</button>'},
+    {k:'letter',h:'<span class="k">04 · THE LETTER</span><h2>Every line from your <em>resume.</em></h2>',p:'Tap a yellow phrase and the page opens on the resume line it came from. What you haven\'t done is named as a gap, not claimed.',
+     sheet:function(){ return letter(); },
+     notes:function(){ return [{to:'l-1',b:'Tap any yellow line',s:'The page opens on its source.',y:1}]; },
+     pill:'<span class="tx"><b>Letters are free.</b><small>Written for each job you match.</small></span><button class="btn" type="button">Start free</button>'},
+    {k:'price',h:'<span class="k">05 · THE PRICE</span><h2>Pay for the jobs you <em>apply</em> to.</h2>',p:'Looking is free. You pay when you fix or tailor a resume to send. <b>No subscription needed.</b>',
+     sheet:function(){ return receipt(); },
+     notes:function(){ return []; },
+     pill:'<span class="tx"><b>Start with the free scan.</b><small>No card, no account.</small></span><button class="btn" type="button">Scan free</button>'}
+  ];
+  var XR=false, cur=-1, H=900;
+  var INLON=false, INLCH=null;
+  function INL(id){ if(!INLON||!INLCH) return ''; return (INLCH.notes()||[]).filter(function(n){return n.to===id;}).map(function(n){return '<span class="inote'+(n.y?' y':'')+(n.done?' done':'')+'">'+n.b+'</span>';}).join(''); }
+  function rel(el){ var j=$('st').getBoundingClientRect(), r=el.getBoundingClientRect(), s=scale(); return {x:(r.left-j.left)/s,y:(r.top-j.top)/s,w:r.width/s,h:r.height/s}; }
+  function show(i,force){
+    if(i===cur&&!force) return; cur=i; var c=CH[i];
+    $('mg').innerHTML='<div class="swap">'+c.h+'<p class="s">'+c.p+'</p>'+(c.fine?'<p class="fine">'+c.fine+'</p>':'')+'</div><div class="notes4" id="n4"></div>';
+    $('sw').innerHTML='<div class="swap">'+c.sheet()+'</div>';
+    $('pane').innerHTML=c.pill;
+    $('sw').querySelectorAll('[data-f]').forEach(function(b){ b.onclick=function(){ XR=b.dataset.f==='1'; show(cur,true); }; });
+    var n4=$('n4'); (c.notes()||[]).forEach(function(n){ var e=document.createElement('div'); e.className='n4'+(n.y?' y':'')+(n.miss?' miss':'')+(n.done?' done':''); e.dataset.to=n.to; e.innerHTML='<b>'+n.b+'</b>'+(n.s?'<small>'+n.s+'</small>':''); n4.appendChild(e); });
+    setTimeout(threads,560);
+  }
+  function threads(){
+    var T=$('threads'); T.innerHTML=''; if(narrow()) return;
+    var n4=$('n4'); if(!n4) return; var m=rel(n4), last=0, out='', s=scale(), j=$('st').getBoundingClientRect();
+    var items=[].map.call(n4.children,function(el){ var t=el.dataset.to&&document.getElementById(el.dataset.to); if(!t) return {el:el,t:null,want:-1e5}; var tr=rel(t); return {el:el,t:tr,want:tr.y-m.y-4}; }).sort(function(a,b){return a.want-b.want;});
+    items.forEach(function(it){ var y=it.t?Math.max(it.want,last):last; it.el.style.top=y+'px'; last=y+it.el.offsetHeight+14; });
+    items=items.filter(function(it){return it.t;});
+    items.forEach(function(it){ var bb=it.el.querySelector('b'), rg=document.createRange(); rg.selectNodeContents(bb); var L=rg.getClientRects(), ll=L[L.length-1]; if(!ll) return;
+      var x1=(ll.right-j.left)/s+12, y1=(ll.top-j.top)/s+ll.height/s/2, x2=it.t.x-8, y2=it.t.y+Math.min(9,it.t.h/2), c=Math.max(30,(x2-x1)*.5);
+      var cls=it.el.classList.contains('y')?'yy':'';
+      out+='<g class="'+cls+'"><path d="M'+x1+' '+y1+' C'+(x1+c)+' '+y1+', '+(x2-c)+' '+y2+', '+x2+' '+y2+'"/><circle cx="'+x2+'" cy="'+y2+'" r="2.2"/></g>'; });
+    T.innerHTML=out;
+  }
+  function onScroll(){ $('edge').classList.toggle('on',desk.scrollTop>8); if(narrow()) return; var i=Math.max(0,Math.min(CH.length-1,Math.floor((desk.scrollTop+H*.35)/H))); var past=desk.scrollTop>(CH.length-1)*H+H*.6; show(i); $('pill').style.opacity=1; if(past) $('pane').innerHTML='<span class="tx"><b>Your turn.</b><small>19 checks, free, no account.</small></span><button class="btn" type="button">Drop your resume</button>'; }
+  desk.addEventListener('scroll',onScroll);
+  function buildChapters(){
+    $('chs').innerHTML=CH.map(function(){return '<section></section>';}).join('');
+    var h=''; INLON=true;
+    CH.forEach(function(c,i){ INLCH=c; var saveXR=XR; if(i===0) XR=false; h+='<div class="ci"><div class="mg">'+c.h+'<p class="s">'+c.p+'</p>'+(c.fine?'<p class="fine">'+c.fine+'</p>':'')+'</div><div class="sheetwrap">'+c.sheet()+'</div></div>'; if(i===0){ XR=true; h+='<div class="ci" style="margin-top:-40px"><div class="sheetwrap">'+c.sheet()+'</div><p class="fine" style="margin-top:12px;font-size:13.5px;color:var(--pen)">Your phone number ends up inside your job history: some ATS read straight across both columns.</p></div>'; } XR=saveXR; });
+    INLON=false; INLCH=null; $('inl').innerHTML=h;
+    $('inl').querySelectorAll('[data-f]').forEach(function(b){ b.disabled=true; });
+  }
+
+  var STEPS=[null,
+    {a:'1 · Açılış',h:'"See your resume the way an ATS reads it." Sağda iki sütunlu, göze güzel bir CV.',p:'Hap: "Drop your resume here. Free, no account." Bir saniye sonra sayfa kendiliğinden "What an ATS reads" tarafına döner.',t:'Sayfanın üstündeki anahtarla iki görünüm arasında geç.',ch:0,xr:false},
+    {a:'2 · X-ray',h:'Aynı CV, bir ATS\'nin okuduğu gibi: düz metin, sütunlar birbirine karışmış.',p:'Kırmızı kalem iki yeri işaretler: telefon numarası iş geçmişinin içinde, beceri tablosu bir maddenin içine dağılmış. "Some ATS read straight across both columns." Sitenin tek "aa" anı bu.',t:'İleri: kaydır.',ch:0,xr:true},
+    {a:'3 · Tarama',h:'"Red pen where it trips." Beş kırmızı not, her biri satırına iple bağlı; skor 54.',p:'"Code, not AI: scan the same file twice, get the same 19 answers." (Doğru: ücretsiz tarama deterministik.) Hap: "Scan mine".',t:'İleri.',ch:1},
+    {a:'4 · İş',h:'Siyah iş bandı sayfaya iner; ilanın istekleri kenarda, sarı kalem CV\'de, iplikler bağlar.',p:'Karşılanmayan istek (Looker) kırmızı: "Nothing on your resume says this." Skor 78. Hap: "Matching is free."',t:'İleri.',ch:2},
+    {a:'5 · Düzeltme',h:'Kırmızı notların üstü çizilir; skor yeşil 93.',p:'"Every number is one you gave us." Hap: "1 credit, $2. Credits never expire."',t:'İleri.',ch:3},
+    {a:'6 · Mektup',h:'Sayfa mektuba döner; bir satır açılıp altındaki CV satırını gösterir.',p:'Onaylı "sayfa açılır" anı, durağan halde. "What you haven\'t done is named as a gap, not claimed."',t:'İleri.',ch:4},
+    {a:'7 · Fiyat',h:'Fiyat bir fiş: ücretsizler $0 yeşil, krediler, Pro.',p:'Hesap sayfasındaki fişin aynısı, yazıcıdan çıkar gibi basılır. "Credits never expire. Unused packs refunded within 14 days."',t:'İleri.',ch:5},
+    {a:'8 · Kurallar ve son',h:'"No reviews. Rules instead." Ardından kocaman "Your turn."',p:'Yeniden yazmanın yapamayacağı dört şey, kırmızı kalemle çizilmiş örnekle. En sonda sade bir alt bilgi.',t:'Bitti. "‹ Rapor".',ch:6}
+  ];
+  var STEP=1, dev='desktop';
+  function setStep(n){
+    STEP=n; var st=STEPS[n];
+    if(narrow()){ var cis=$('inl').querySelectorAll('.ci'); var idx=st.ch===6?-1:(st.ch===0?(st.xr?1:0):st.ch+1); var target=idx<0?$('after'):cis[idx]; desk.scrollTop=target?Math.max(0,target.offsetTop-110):0; $('pane').innerHTML=CH[Math.min(st.ch,5)].pill; }
+    else { if(st.ch===0){ XR=!!st.xr; cur=-1; desk.scrollTop=0; show(0,true); } else if(st.ch===6){ desk.scrollTop=$('after').offsetTop+20; onScroll(); } else { desk.scrollTop=st.ch*H+10; show(st.ch,true); } }
+    $('cn').textContent=n; $('ca').textContent=st.a; $('ch').textContent=st.h; $('cp').innerHTML=st.p; $('ct').textContent=st.t;
+    $('prev').disabled=n===1; $('next').disabled=n===STEPS.length-1;
+    [].forEach.call($('dots').children,function(d,i){d.classList.toggle('on',i===n-1);});
+  }
+  for(var i=1;i<STEPS.length;i++){ var d=document.createElement('i'); d.dataset.n=i; d.onclick=function(){ setStep(+this.dataset.n); }; $('dots').appendChild(d); }
+  $('prev').onclick=function(){ if(STEP>1) setStep(STEP-1); };
+  $('next').onclick=function(){ if(STEP<STEPS.length-1) setStep(STEP+1); };
+  var DEV={desktop:{w:1440,h:900,cls:'mac',bezel:0,chrome:40},ipad:{w:744,h:1133,cls:'tab',bezel:18,chrome:0},iphone:{w:402,h:874,cls:'phone',bezel:14,chrome:0}};
+  var q=new URLSearchParams(location.search); if(DEV[q.get('dev')]) dev=q.get('dev');
+  var stage=$('stage'),inner=$('stageInner'),device=$('device'),screen=$('screen');
+  function press(a,v){document.querySelectorAll('.studio button[data-'+a+']').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset[a]==v));});}
+  function fit(){ var dd=DEV[dev],tw=dd.w+dd.bezel*2,th=dd.h+dd.bezel*2+dd.chrome;
+    var sc=Math.min(1,stage.clientWidth/tw,Math.max(420,window.innerHeight*.82)/th);
+    device.className='device '+dd.cls; app.dataset.dev=dev; screen.style.width=dd.w+'px'; screen.style.height=dd.h+'px';
+    device.style.transform='scale('+sc+')'; inner.style.width=(tw*sc)+'px'; inner.style.height=(th*sc)+'px'; press('dev',dev); }
+  document.querySelectorAll('.studio button[data-dev]').forEach(function(b){b.onclick=function(){dev=b.dataset.dev;fit();buildChapters();setStep(STEP);};});
+  if(window.ResizeObserver){ new ResizeObserver(fit).observe(stage); }
+  fit(); buildChapters(); cur=-1;
+  var s0=Math.min(STEPS.length-1,Math.max(1,parseInt(q.get('step'),10)||1)); setStep(s0);
+  if(s0===1&&!narrow()) setTimeout(function(){ if(STEP===1&&desk.scrollTop<10){ XR=true; show(0,true); } },1600);
+})();
+</script></body></html>

@@ -11,6 +11,7 @@ export function CanonicalTag() {
     pathname.startsWith('/dashboard') ||
     pathname.startsWith('/settings') ||
     pathname.startsWith('/billing') ||
+    pathname.startsWith('/account') ||
     pathname.startsWith('/reports') ||
     pathname.startsWith('/analyze') ||
     pathname.startsWith('/jobs') ||

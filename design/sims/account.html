@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rejectly · Hesap</title>
+<meta name="claude:search" content="Simulation of an account screen that merges settings and billing: your credits are shown as a printed receipt with a torn edge, listing what you bought and where each credit went, with the balance as the total. Profile, password and account deletion sit below as plain rows. Laptop, tablet and phone views.">
+<link rel="stylesheet" href="base.css">
+<style>
+/* ACCOUNT: ONE PAGE, AND THE MONEY IS A RECEIPT
+   1. Settings and Billing become one page. The avatar opens it.
+   2. Credits are a printed receipt: what you bought, where every credit went, and what's left as the total.
+      Money is the one thing people want itemised. A receipt is the object everyone already reads.
+   3. The honest promises are printed on it: credits never expire; unused ones refundable for 14 days.
+   4. You: plain rows on the desk. Editing happens in the row. Deleting asks in the pill. */
+:root { --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
+.acc { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 300px 500px; justify-content: center; gap: 90px; align-items: start; padding-top: 20px; }
+.acc .side { position: sticky; top: 0; padding-top: 28px; }
+.acc .side .big { font: 600 13px var(--font-ui); color: var(--ink-3); margin-bottom: 14px; }
+.acc h1 { margin: 0 0 8px; font: 600 30px/1.15 var(--font-ui); letter-spacing: -.025em; text-wrap: balance; }
+.acc .lede { margin: 0 0 30px; font-size: 15px; color: var(--ink-3); }
+/* the receipt */
+.rcpt { position: relative; background: #fff; padding: 36px 36px 46px; font: 400 14px/1.7 var(--mono); color: #222; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 18px 30px -20px rgba(0,0,0,.4), 0 0 0 1px rgba(0,0,0,.04); transform: rotate(-.6deg); transform-origin: 50% 0;
+  -webkit-mask: linear-gradient(#000, #000) top / 100% calc(100% - 10px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 10px repeat-x;
+  mask: linear-gradient(#000, #000) top / 100% calc(100% - 10px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 10px repeat-x; }
+.rcpt.print { animation: print 1.1s steps(18) both; }
+@keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.rcpt .hd { text-align: center; margin-bottom: 18px; }
+.rcpt .hd b { display: block; font: 700 17px var(--font-ui); letter-spacing: -.02em; color: #111; }
+.rcpt .hd b i { font-style: normal; display: inline-block; width: 6px; height: 6px; margin-left: 2px; border-radius: 50%; background: var(--hl); }
+.rcpt .hd span { color: #777; font-size: 12.5px; }
+.rcpt .r { display: flex; gap: 8px; align-items: baseline; }
+.rcpt .r span:first-child { flex: none; color: #888; width: 52px; }
+.rcpt .r span.d { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+.rcpt .r span.d::after { content: " ................................................................"; color: #bbb; }
+.rcpt .r b { flex: none; font-weight: 600; color: #111; }
+.rcpt .r.free b { color: #888; font-weight: 400; }
+.rcpt hr { border: 0; border-top: 1.5px dashed #ccc; margin: 14px 0; }
+.rcpt .tot { display: flex; justify-content: space-between; align-items: baseline; font: 700 22px var(--mono); color: #111; margin-top: 4px; }
+.rcpt .tot .n { font: 700 64px/1 var(--mono); letter-spacing: -.04em; }
+.rcpt .cust .r span:first-child { width: 86px; }
+.rcpt .cust .r span.v { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #111; }
+.rcpt a.ed, .rcpt button.ed { border: 0; background: none; padding: 0; font: 500 12.5px var(--mono); color: #111; text-decoration: underline; text-decoration-color: #bbb; text-underline-offset: 3px; cursor: pointer; flex: none; }
+.rcpt .blank { display: block; width: 100%; border: 0; border-bottom: 1.5px solid #111; background: transparent; font: 400 14px var(--mono); padding: 6px 0 4px; margin: 2px 0 10px; outline: none; color: #111; }
+.rcpt .blank::placeholder { color: #aaa; }
+.rcpt .blank:focus { background: rgba(255,225,77,.25); }
+.rcpt .pwbox { padding: 6px 0 2px 94px; }
+.rcpt .pwbox .act { display: flex; gap: 14px; justify-content: flex-end; }
+.rcpt .data { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.stub { position: relative; margin: 26px -36px -46px; padding: 20px 36px 34px; border-top: 2px dashed #CFCFCF; text-align: center; transition: transform .5s var(--ease); transform-origin: 0 0; }
+.stub::before { content: "✂"; position: absolute; left: 16px; top: -13px; font-size: 15px; color: #AAA; background: #fff; padding: 0 4px; }
+.stub button { border: 0; background: none; font: 500 13px var(--mono); color: var(--pen); text-decoration: underline; text-decoration-color: rgba(224,53,43,.35); text-underline-offset: 3px; cursor: pointer; }
+.stub small { display: block; margin-top: 4px; font-size: 11.5px; color: #999; }
+.stub.tear { transform: rotate(4deg) translate(6px, 10px); }
+.rcpt .tot small { font: 400 13px var(--mono); color: #666; }
+.rcpt .fine { margin-top: 14px; color: #555; font-size: 12.5px; line-height: 1.55; }
+.rcpt .fine a { color: #111; }
+.rcpt .lab { color: #888; font-size: 12px; letter-spacing: .08em; margin: 2px 0 6px; }
+.rcpt .new { background: linear-gradient(transparent 52%, var(--hl) 52%, var(--hl) 94%, transparent 94%); }
+.rcpt .pro { margin: 4px 0 10px; padding: 10px 12px; border: 1.5px solid #111; text-align: center; }
+.rcpt .pro b { display: block; font: 700 15px var(--mono); }
+.meter { height: 6px; border-radius: 3px; background: #EEE; margin: 8px 0 4px; overflow: hidden; } .meter i { display: block; height: 100%; background: #111; border-radius: 3px; }
+/* you */
+.you h2 { margin: 0 0 6px; font: 600 13px var(--font-ui); color: var(--ink-3); }
+.rows { border-top: .5px solid rgba(13,14,16,.16); margin-bottom: 34px; }
+.row2 { display: grid; grid-template-columns: 130px 1fr auto; gap: 16px; align-items: center; min-height: 56px; padding: 8px 0; border-bottom: .5px solid rgba(13,14,16,.16); font-size: 15px; }
+.row2 > span:first-child { color: var(--ink-3); }
+.row2 .v { color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row2 button.lk { border: 0; background: none; font: 500 15px var(--font-ui); color: var(--ink); cursor: pointer; padding: 8px 0 8px 12px; text-decoration: underline; text-decoration-color: var(--slot); text-underline-offset: 4px; }
+.row2 button.lk.dz { color: var(--pen); text-decoration-color: rgba(224,53,43,.35); }
+.row2.open { grid-template-columns: 130px 1fr; align-items: start; padding: 14px 0 18px; }
+.row2 .fields { display: grid; gap: 10px; }
+.row2 input { width: 100%; height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px rgba(13,14,16,.14); font: 16px var(--font-ui); color: var(--ink); }
+.row2 input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.row2 .fields small { color: var(--ink-3); font-size: 13px; }
+.row2 .fields .act { display: flex; gap: 8px; }
+.row2 .fields .act .btn { min-height: 40px; font-size: 14.5px; padding: 0 16px; }
+.you .muted { font-size: 13.5px; color: var(--ink-3); line-height: 1.5; margin: -20px 0 0; }
+/* the avatar menu */
+.amenu { position: absolute; z-index: 45; top: 62px; right: 22px; width: 240px; padding: 8px; border-radius: 18px; display: grid; gap: 2px; animation: pop .3s var(--ease) both; }
+.amenu .who { padding: 8px 10px 10px; font-size: 13px; color: var(--ink-3); border-bottom: .5px solid rgba(13,14,16,.14); margin-bottom: 4px; }
+.amenu .who b { display: block; color: var(--ink); font-size: 15px; }
+.amenu button { border: 0; background: none; text-align: left; padding: 9px 10px; border-radius: 10px; font: 500 14.5px var(--font-ui); color: var(--ink); cursor: pointer; display: flex; justify-content: space-between; }
+.amenu button:hover { background: rgba(13,14,16,.06); }
+.amenu button span { color: var(--ink-3); font-weight: 400; }
+/* the pay chooser, inside the pill */
+.pill.pay { border-radius: 26px; padding: 10px; width: min(700px, calc(100% - 28px)); }
+.pill.pay .pane { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.plan { border: 0; text-align: left; padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 .5px rgba(13,14,16,.12); cursor: pointer; font-family: var(--font-ui); display: grid; gap: 2px; }
+.plan b { font: 600 15.5px var(--font-ui); color: var(--ink); }
+.plan small { font-size: 13px; color: var(--ink-3); line-height: 1.35; }
+.plan .p { margin-top: 8px; font: 600 15px var(--font-ui); color: var(--ink); }
+.plan.best { background: var(--ink); } .plan.best b, .plan.best .p { color: #fff; } .plan.best small { color: rgba(255,255,255,.6); }
+/* narrow */
+.app:not([data-dev="desktop"]) .acc { grid-template-columns: minmax(0,1fr); gap: 26px; padding-top: 0; }
+.app:not([data-dev="desktop"]) .acc .side { position: static; padding-top: 0; }
+.app[data-dev="iphone"] .stub { margin: 22px -20px -36px; padding: 18px 20px 28px; }
+.app[data-dev="iphone"] .rcpt .cust .r span:first-child { width: 70px; }
+.app[data-dev="iphone"] .rcpt .pwbox { padding-left: 0; }
+.app[data-dev="iphone"] .rcpt .tot .n { font-size: 54px; }
+.acc > * { min-width: 0; }
+.app[data-dev="iphone"] .rcpt { padding: 26px 20px 36px; font-size: 13.5px; }
+.app[data-dev="iphone"] .rcpt .r span:first-child { width: 48px; }
+.app:not([data-dev="desktop"]) .rcpt { max-width: 500px; }
+.app[data-dev="iphone"] .acc h1 { font-size: 25px; }
+.app[data-dev="iphone"] .row2 { grid-template-columns: 96px 1fr auto; font-size: 14.5px; }
+.app[data-dev="iphone"] .row2.open { grid-template-columns: 1fr; }
+.app[data-dev="iphone"] .pill.pay .pane { grid-template-columns: 1fr; }
+.app[data-dev="iphone"] .pill.pay { bottom: 16px; }
+.app[data-dev="iphone"] .plan { grid-template-columns: 1fr auto; align-items: center; padding: 12px 14px; }
+.app[data-dev="iphone"] .plan .p { margin: 0; grid-row: span 2; }
+</style></head>
+<body><div class="wrap">
+  <header class="studio">
+    <h1>Rejectly · Hesap <span>v2: hesabın tamamı tek bir fiş</span></h1>
+    <div class="controls">
+      <a class="nav prev" href="index.html" style="text-decoration:none">‹ Rapor</a>
+      <button class="nav prev" id="prev" type="button">‹ Geri</button><span class="dots" id="dots"></span><button class="nav" id="next" type="button">İleri ›</button>
+      <span style="flex:1"></span>
+      <div class="seg" role="group" aria-label="Cihaz"><button data-dev="desktop">MacBook Air</button><button data-dev="ipad">iPad mini</button><button data-dev="iphone">iPhone 16 Pro</button></div>
+    </div>
+    <div class="cap"><div class="n" id="cn">1</div><div class="act" id="ca"></div><h2 id="ch"></h2><p id="cp"></p><p class="try" id="ct"></p></div>
+  </header>
+  <div class="stage" id="stage"><div class="stage-inner" id="stageInner"><div class="device mac" id="device">
+    <div class="chrome"><i></i><i></i><i></i><span id="url">rejectly.pro/account</span></div><div class="island"></div>
+    <div class="screen" id="screen">
+      <div class="app" lang="en" id="app" data-view="wallet">
+        <header class="bar">
+          <span class="mark">Rejectly<i></i></span>
+          <nav class="index glass"><a href="#">Desk</a><a href="#">Resumes</a><a href="#">Jobs</a><a href="#">Letters</a></nav>
+          <button class="me glass" id="me" type="button" style="border:0;cursor:pointer"><span class="cr"><b id="crn">7</b> credits</span><span class="av">M</span></button>
+        </header>
+        <div class="desk" id="desk"><div class="acc" id="acc"></div></div>
+        <div class="edge" id="edge"></div>
+        <div class="glass amenu" id="amenu" hidden><div class="who"><b>Maya Chen</b>maya.chen@mail.com</div><button type="button" data-go="1">Account and credits <span>7</span></button><button type="button">Sign out</button></div>
+        <div class="pill glass" id="pill"><div class="pane" id="pane"></div></div>
+      </div>
+    </div>
+  </div></div></div>
+
+  <section class="notes">
+    <h2>Fikir <small>parayı bir fiş gibi göster</small></h2>
+    <ol>
+      <li><b>Bugün iki ayrı, koyu, cam kartlı sayfa var:</b> Ayarlar (ad, e-posta, şifre, dil, hesabı sil) ve Fatura (kredi satın al, Pro'yu yönet, başarı/hata pencereleri). Kredilerin nereye gittiği hiçbir yerde yazmıyor.</li>
+      <li><b>Yeni: tek sayfa, "Account".</b> Sağ üstteki avatar ve kredi sayısı açar. Sol menüde ayrı bir giriş yok.</li>
+      <li><b>Krediler bir fiş.</b> Ne aldın, ne zaman, kaç dolar; her kredi nereye gitti (hangi CV, hangi iş); en altta toplam: kalan kredi. Para, insanların kalem kalem görmek istediği tek şey ve fiş herkesin zaten okumayı bildiği nesne. Gerçek veriden çıkarılır: krediler raporlardan (uyarlanan CV, düzeltilen CV) sayılır; ödeme Stripe'tan.</li>
+      <li><b>Sözlerimiz fişin üstüne basılı.</b> "Credits never expire." "Unused credits are refundable until Dec 19." Küçük yazı değil, fişin kendisi. Ücretsiz olanlar da yazılı: eşleştirme ve mektuplar $0.</li>
+      <li><b>Satın almak hapta.</b> Onaylı kural: ödeme seçici hapın içinde açılır, fiyat her zaman düğmede. Ödeme bitince fiş yeniden "basılır": yeni satır sarı.</li>
+      <li><b>v2 (denetimden sonra):</b> v1'de fiş solda küçük, sağ yarı sıradan bir ayarlar tablosuydu: iki fikir yan yana, hiçbiri tam değil. v2'de ayarlar tablosu yok; <b>hesabın tamamı tek fiş</b>. Üstte müşteri bloğu (ad, e-posta, şifre), ortada para, altta kocaman "LEFT 7", sonra verilerin.</li>
+      <li><b>Hesabı silmek bir koçan:</b> fişin altında kesikli çizgi ve makas; "Delete my account. Tear here." Tıklayınca koçan hafifçe kopar, onay hapta. Unutulmaz ama gizli değil: kırmızı ve açık yazılı.</li>
+      <li><b>Şifre fişin üstünde değişir:</b> kâğıt form gibi altı çizili boşluklar. Pencere yok.</li>
+    </ol>
+  </section>
+</div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var D={menu:false,pay:false,pro:false,pw:false,del:false,bought:false,refund:false};
+  var S=JSON.parse(JSON.stringify(D));
+  var app=$('app'), desk=$('desk');
+  var narrow=function(){ return app.dataset.dev!=='desktop'; };
+  function receipt(){
+    var used=[['Dec 5','Fixed your resume'],['Dec 6','Tailored · Corvid'],['Dec 8','Tailored · Brightline']];
+    var left=S.bought?17:7;
+    var h='<div class="rcpt'+(S.bought?' print':'')+'"><div class="hd"><b>Rejectly<i></i></b><span>ACCOUNT · since Dec 5, 2026</span></div>';
+    h+='<div class="cust"><div class="r"><span>NAME</span><span class="v">Maya Chen</span><button class="ed" type="button">edit</button></div>'+
+       '<div class="r"><span>EMAIL</span><span class="v">maya.chen@mail.com</span><button class="ed" type="button">edit</button></div>'+
+       '<div class="r"><span>PASSWORD</span><span class="v">•••••••• Dec 5</span>'+(S.pw?'':'<button class="ed" data-a="pw" type="button">change</button>')+'</div>';
+    if(S.pw) h+='<div class="pwbox"><input class="blank" type="password" placeholder="current password" aria-label="Current password"><input class="blank" type="password" placeholder="new, 8 or more characters" aria-label="New password"><div class="act"><button class="ed" data-a="pwx" type="button" style="color:#888">cancel</button><button class="ed" data-a="pwx" type="button">change it</button></div></div>';
+    h+='</div><hr>';
+    if(S.pro){
+      h+='<div class="pro"><b>PRO · $12 / month</b>Renews Jan 5, 2027</div><div class="lab">THIS MONTH</div><div class="meter"><i style="width:15%"></i></div><div class="r"><span></span><span class="d">Runs used</span><b>23 / 150</b></div>';
+      h+='<hr><div class="lab">LATEST</div>'+used.map(function(u){return '<div class="r"><span>'+u[0]+'</span><span class="d">'+u[1]+'</span><b>run</b></div>';}).join('');
+      h+='<hr><div class="tot"><span>LEFT</span><span><span class="n">127</span> <small>runs</small></span></div><div class="fine">Cancel any time; Pro runs until Jan 5. <a href="#">Invoices and card, in Stripe ›</a></div>';
+    } else {
+      h+='<div class="lab">BOUGHT</div><div class="r"><span>Dec 5</span><span class="d">10 credits</span><b>$7.00</b></div>';
+      if(S.bought) h+='<div class="r new"><span>Dec 9</span><span class="d">10 credits</span><b>$7.00</b></div>';
+      h+='<hr><div class="lab">USED</div>'+used.map(function(u){return '<div class="r"><span>'+u[0]+'</span><span class="d">'+u[1]+'</span><b>−1</b></div>';}).join('');
+      h+='<div class="r free"><span></span><span class="d">4 matches, 3 letters</span><b>$0</b></div>';
+      h+='<hr><div class="tot"><span>LEFT</span><span><span class="n">'+left+'</span> <small>credits</small></span></div>';
+      h+='<div class="fine">Credits never expire.<br>Unused credits are refundable for 14 days. <a href="#" id="rf">Ask for a refund</a></div>';
+    }
+    h+='<hr><div class="data"><span><span style="color:#888">YOUR DATA</span><br>1 resume · 4 jobs · 3 letters</span><button class="ed" type="button">download all</button></div>';
+    h+='<div class="fine" style="margin-top:10px">How we handle your resume: <a href="#">Privacy</a></div>';
+    h+='<div class="stub'+(S.del?' tear':'')+'"><button data-a="del" type="button">Delete my account</button><small>Tear here. Everything above goes with it.</small></div></div>';
+    return h;
+  }
+  function render(){
+    var left=S.pro?'Pro':S.bought?17:7;
+    $('crn').textContent=S.pro?'Pro':left; $('crn').nextSibling.textContent=S.pro?'':' credits';
+    var h='<div class="side"><h1>'+(S.pro?'Pro, 127 runs left this month.':left+' credits left. They never expire.')+'</h1><p class="lede">'+(S.pro?'Renews Jan 5. Cancel any time.':'Each one fixes or tailors a resume. Matching and letters are free.')+'</p><p class="lede" style="margin-top:-14px">Your account is this receipt: you, what you bought, where every credit went.</p></div>'+receipt();
+    $('acc').innerHTML=h;
+    $('amenu').hidden=!S.menu;
+    $('acc').querySelectorAll('[data-a]').forEach(function(b){ b.onclick=function(){ var a=b.dataset.a; if(a==='pw') S.pw=true; if(a==='pwx') S.pw=false; if(a==='del') S.del=true; render(); }; });
+    var rf=$('rf'); if(rf) rf.onclick=function(e){ e.preventDefault(); S.refund=true; renderPill(); };
+    renderPill(); edge();
+  }
+  function renderPill(){
+    var P=$('pane'), pill=$('pill'), h=''; pill.classList.toggle('pay',S.pay);
+    if(S.pay) h='<button class="plan" data-a="buy" type="button"><b>1 credit</b><small>One fix or one tailored resume.</small><span class="p">$2</span></button><button class="plan best" data-a="buy" type="button"><b>10 credits</b><small>A job search. 70¢ each.</small><span class="p">$7</span></button><button class="plan" data-a="buy" type="button"><b>Pro</b><small>150 runs a month. Cancel any time.</small><span class="p">$12 / month</span></button>';
+    else if(S.del) h='<span class="tx"><b class="err">Delete your account?</b><small>Your resume, 4 jobs and 3 letters go too. This can\'t be undone.</small></span><button class="btn two" data-a="x" type="button">Cancel</button><button class="btn" data-a="x" type="button" style="background:var(--pen)">Delete all</button>';
+    else if(S.refund) h='<span class="tx"><b>Refund your unused credits?</b><small>It goes back to your card. Write to us and we\'ll do it.</small></span><button class="btn two" data-a="x" type="button">Cancel</button><button class="btn" data-a="x" type="button">Write to us</button>';
+    else if(S.pro) h='<span class="tx"><b>Pro, renews Jan 5.</b><small>Invoices, card and cancelling are in Stripe.</small></span><button class="btn" type="button">Manage Pro</button>';
+    else if(S.bought) h='<span class="tx"><b>10 credits added.</b><small>17 left. They never expire.</small></span><button class="btn" type="button">Back to your jobs</button>';
+    else h='<span class="tx"><b>'+(S.bought?17:7)+' credits left.</b><small>Need more? From $2. No subscription needed.</small></span><button class="btn" data-a="pay" type="button">Buy credits</button>';
+    P.innerHTML=h;
+    P.querySelectorAll('[data-a]').forEach(function(b){ b.onclick=function(){ var a=b.dataset.a; if(a==='pay') S.pay=true; if(a==='x'){ S.del=false; S.refund=false; render(); return; } if(a==='buy'){ S.pay=false; S.bought=true; render(); if(STEP<5) setStep(5,true); return; } renderPill(); }; });
+  }
+  function edge(){ $('edge').classList.toggle('on',desk.scrollTop>8); }
+  desk.addEventListener('scroll',edge);
+  $('me').onclick=function(){ S.menu=!S.menu; $('amenu').hidden=!S.menu; };
+  $('amenu').querySelector('[data-go]').onclick=function(){ S.menu=false; render(); };
+  app.addEventListener('pointerdown',function(e){ if(S.menu&&!e.target.closest('#amenu,#me')){ S.menu=false; $('amenu').hidden=true; } if(S.pay&&!e.target.closest('#pill')){ S.pay=false; renderPill(); } });
+
+  var STEPS=[null,
+    {a:'1 · Avatar',h:'Ayarlar ve Fatura tek yerde: avatar ve kredi sayısı açar.',p:'Cam menü: adın, e-postan, "Account and credits" (yanında kalan kredi) ve "Sign out". Sol menüde ayrı bir giriş yok.',t:'"Account and credits".',s:{menu:true}},
+    {a:'2 · Hesap = fiş',h:'Ayarlar tablosu yok: hesabın tamamı tek bir fiş.',p:'Üstte müşteri bloğu (ad, e-posta, şifre; her biri "edit"). Ortada ne aldın, her kredi nereye gitti, ücretsizler ($0). Altta kocaman kalan: 7. Sonra verilerin ve "download all". En altta, kesikli çizginin altında koçan: "Delete my account. Tear here."',t:'Haptaki "Buy credits".',s:{}},
+    {a:'3 · Satın al, hapta',h:'Ödeme seçici hapın içinde açılır; fiyat her zaman görünür.',p:'1 kredi $2 · 10 kredi $7 (koyu: en mantıklısı) · Pro $12/ay. Seçince doğrudan Stripe (onaylı para yolu). Sayfa değişmez.',t:'Bir pakete dokun.',s:{pay:true}},
+    {a:'4 · Şifre, fişin üstünde',h:'Değiştirmek fişin üstünde açılır: kâğıt form gibi altı çizili boşluklar.',p:'Pencere yok, ayrı sayfa yok. Ad ve e-posta da aynı.',t:'İleri.',s:{pw:true}},
+    {a:'5 · Ödeme sonrası',h:'Fiş yeniden basılır; yeni satır sarı.',p:'Bugünkü "Payment Successful!" penceresi yerine: yazıcıdan çıkar gibi fiş uzar, yeni satır sarı kalemle işaretli, toplam 17. Hap seni işine geri götürür.',t:'İleri: Pro abonesi.',s:{bought:true}},
+    {a:'6 · Pro abonesi',h:'Pro\'da kredi yok; fişte bu ayki kullanım.',p:'"Pro, 127 runs left this month." 150\'lik adil kullanım çubuğu, yenilenme tarihi, son kullanımlar. Fatura, kart ve iptal Stripe\'ta (bugünkü gibi), tek bağlantı.',t:'İleri.',s:{pro:true}},
+    {a:'7 · İade',h:'"Ask for a refund": hap ne olacağını söyler.',p:'Bugün iadeyi gösteren hiçbir yer yok. Sözümüz (14 gün) fişin üstünde; tıklayınca hap: "Refund your unused credits? Write to us and we\'ll do it." İletişim formu konu seçili açılır.',t:'İleri.',s:{refund:true}},
+    {a:'8 · Hesabı sil',h:'Koçan yırtılmaya başlar; onay hapta.',p:'Koçan hafifçe kopar (eğilir), hap sorar: "Your resume, 4 jobs and 3 letters go too. This can\'t be undone." Vazgeçince yerine oturur. Bir üstte verilerini indirebilirsin.',t:'Bitti. "‹ Rapor".',s:{del:true}}
+  ];
+  var STEP=1, dev='desktop';
+  function setStep(n,keep){
+    STEP=n; var st=STEPS[n];
+    if(!keep){ S=JSON.parse(JSON.stringify(D)); Object.keys(st.s).forEach(function(k){S[k]=st.s[k];}); render(); desk.scrollTo({top:S.del?600:0}); }
+    $('cn').textContent=n; $('ca').textContent=st.a; $('ch').textContent=st.h; $('cp').innerHTML=st.p; $('ct').textContent=st.t;
+    $('prev').disabled=n===1; $('next').disabled=n===STEPS.length-1;
+    [].forEach.call($('dots').children,function(d,i){d.classList.toggle('on',i===n-1);});
+  }
+  for(var i=1;i<STEPS.length;i++){ var d=document.createElement('i'); d.dataset.n=i; d.onclick=function(){ setStep(+this.dataset.n); }; $('dots').appendChild(d); }
+  $('prev').onclick=function(){ if(STEP>1) setStep(STEP-1); };
+  $('next').onclick=function(){ if(STEP<STEPS.length-1) setStep(STEP+1); };
+  var DEV={desktop:{w:1440,h:900,cls:'mac',bezel:0,chrome:40},ipad:{w:744,h:1133,cls:'tab',bezel:18,chrome:0},iphone:{w:402,h:874,cls:'phone',bezel:14,chrome:0}};
+  var q=new URLSearchParams(location.search); if(DEV[q.get('dev')]) dev=q.get('dev');
+  var stage=$('stage'),inner=$('stageInner'),device=$('device'),screen=$('screen');
+  function press(a,v){document.querySelectorAll('.studio button[data-'+a+']').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset[a]==v));});}
+  function fit(){ var dd=DEV[dev],tw=dd.w+dd.bezel*2,th=dd.h+dd.bezel*2+dd.chrome;
+    var sc=Math.min(1,stage.clientWidth/tw,Math.max(420,window.innerHeight*.82)/th);
+    device.className='device '+dd.cls; app.dataset.dev=dev; screen.style.width=dd.w+'px'; screen.style.height=dd.h+'px';
+    device.style.transform='scale('+sc+')'; inner.style.width=(tw*sc)+'px'; inner.style.height=(th*sc)+'px'; press('dev',dev); }
+  document.querySelectorAll('.studio button[data-dev]').forEach(function(b){b.onclick=function(){dev=b.dataset.dev;fit();setStep(STEP);};});
+  var ro; if(window.ResizeObserver){ ro=new ResizeObserver(function(){ fit(); }); ro.observe(stage); }
+  fit(); setStep(Math.min(STEPS.length-1,Math.max(1,parseInt(q.get('step'),10)||1)));
+})();
+</script></body></html>

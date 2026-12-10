@@ -2,7 +2,8 @@ import { jsPDF } from "jspdf";
 import { GeneratedCV } from "@/types/cv";
 import { loadFontsToDocument } from "./fontLoader";
 import { COLOR_TEMPLATES } from "./colorTemplates";
-import { detectLocale, CV_HEADINGS, PRESENT_MAP } from "@/lib/languageUtils";
+import { detectLocale, CV_HEADINGS } from "@/lib/languageUtils";
+import { PDF_COLORS, PDF_FONTS, PDF_MARGIN, PDF_SPACING, cvLocale, formatDateRange, parseDateForSort } from "./cvLayout";
 
 function hexToRgb(hex: string): [number, number, number] {
   const h = hex.replace('#', '');
@@ -15,33 +16,6 @@ export interface CVPDFOptions {
   photoBase64?: string;
 }
 
-const PRESENT_WORDS = ['present', 'devam', 'halen', 'günümüz', ...Object.values(PRESENT_MAP).map(p => p.toLowerCase())];
-
-const parseDateForSort = (dateStr?: string | null) => {
-  if (!dateStr || dateStr.trim() === '') return 0;
-  const lower = dateStr.toLowerCase();
-  if (PRESENT_WORDS.some(word => lower.includes(word))) {
-    return Infinity;
-  }
-  const d = new Date(dateStr);
-  if (!isNaN(d.getTime())) {
-    return d.getTime();
-  }
-  const match = dateStr.match(/\d{4}/);
-  if (match) {
-    return parseInt(match[0]) * 31556952000;
-  }
-  return 0;
-};
-
-/** "Start — End", or whichever side exists. A missing end date is shown as missing, never as "Present". */
-const formatDateRange = (start?: string | null, end?: string | null) => {
-  const s = start?.trim();
-  const e = end?.trim();
-  if (s && e) return s === e ? s : `${s} — ${e}`;
-  return s || e || '';
-};
-
 const getColorTemplateHex = (templateName?: string): string | null => {
   if (!templateName) return null;
   const template = COLOR_TEMPLATES.find(t => t.key === templateName);
@@ -53,6 +27,7 @@ export async function generateCVPDF(
   highlightSection?: string,
   options?: CVPDFOptions
 ): Promise<jsPDF> {
+  if (cv.density === "compact") return (await renderCVPDF(cv, highlightSection, options, 0.78)).doc;
   const normal = await renderCVPDF(cv, highlightSection, options, 1);
   // A few lines spilling onto page 2 looks broken; tighten the spacing and
   // keep the compact version if everything then fits on one page.
@@ -88,47 +63,27 @@ async function renderCVPDF(
 
   await loadFontsToDocument(doc);
 
-  const marginX = 18;
-  const marginY = 16;
+  const marginX: number = PDF_MARGIN.x;
+  const marginY: number = PDF_MARGIN.y;
   const contentWidth = pageWidth - 2 * marginX;
   let yPosition = marginY;
 
-  const FONTS = {
-    name: 22,
-    section: 10.5,
-    title: 10.5,
-    subtitle: 9.5,
-    date: 9,
-    body: 9.5,
-  };
+  const FONTS = PDF_FONTS;
 
   // Line heights shrink less than gaps so text never overlaps.
   const lineDensity = Math.max(density, 0.92);
   const SPACING = {
-    line: 4.4 * lineDensity,    // between wrapped lines of the same paragraph/bullet
-    bullet: 5.2 * lineDensity,  // from one bullet to the next
-    entryGap: 3.5 * density,    // after each job/project/degree
-    row: 4.8 * lineDensity,     // after a title row or subtitle row
-    paragraph: 5 * lineDensity, // summary/skills/languages lines
+    line: PDF_SPACING.line * lineDensity,
+    bullet: PDF_SPACING.bullet * lineDensity,
+    entryGap: PDF_SPACING.entryGap * density,
+    row: PDF_SPACING.row * lineDensity,
+    paragraph: PDF_SPACING.paragraph * lineDensity,
   };
 
-  const COLORS = {
-    theme: themeColor,
-    main: '#1a1a1a',
-    secondary: '#444444',
-    light: '#666666',
-    bullet: '#333333',
-    contact: '#555555'
-  };
+  const COLORS = { theme: themeColor, ...PDF_COLORS };
 
   const experience = cv.experience || [];
-  const allText = [
-    cv.summary,
-    ...experience.map(e => `${e.title} ${(e.bullets || []).join(" ")}`)
-  ].join(" ");
-  // Older CVs don't record their language, so fall back to detecting it.
-  const lang = cv.language && CV_HEADINGS[cv.language] ? cv.language : detectLocale(allText);
-  const L = { ...CV_HEADINGS['en'], ...(CV_HEADINGS[lang] || {}) };
+  const { lang, L } = cvLocale(cv);
 
   const checkPageBreak = (requiredMM: number) => {
     if (yPosition + requiredMM > pageHeight - marginY) {
@@ -629,4 +584,122 @@ async function convertToJPEG(dataUrl: string): Promise<string> {
     });
   }
   return dataUrl;
+}
+
+/**
+ * The text a parser reads from the PDF above, in the same order with the same
+ * headings and dates, shaped the way pdf-parse extracts it: lines wrap at about
+ * the PDF's width, a bullet sits flush against its text ("•Led"), and a row's
+ * date runs straight on from its title. The builder scores this live with the
+ * ATS checks, so it must follow renderCVPDF: change one, change the other.
+ * (Checked against /api/ats/parse on a generated PDF: same score.)
+ */
+export function cvPlainText(cv: GeneratedCV): string {
+  const experience = cv.experience || [];
+  const allText = [cv.summary, ...experience.map((e) => `${e.title} ${(e.bullets || []).join(" ")}`)].join(" ");
+  const lang = cv.language && CV_HEADINGS[cv.language] ? cv.language : detectLocale(allText);
+  const L = { ...CV_HEADINGS["en"], ...(CV_HEADINGS[lang] || {}) };
+  const out: string[] = [];
+  // Greedy word wrap at roughly the PDF's line width, in characters.
+  const wrap = (text: string, width: number) => {
+    const lines: string[] = [];
+    let line = "";
+    for (const word of text.trim().split(/\s+/)) {
+      if (line && line.length + 1 + word.length > width) { lines.push(line); line = word; }
+      else line = line ? `${line} ${word}` : word;
+    }
+    if (line) lines.push(line);
+    return lines;
+  };
+  const para = (t: string) => out.push(...wrap(t, 110));
+  const heading = (t: string) => out.push(t.toLocaleUpperCase(lang));
+  const row = (left: string, right?: string) => out.push(right ? `${left}${right}` : left);
+  const bullets = (b?: string[]) =>
+    (b || []).forEach((x) => {
+      if (!x.trim()) return;
+      const [first, ...rest] = wrap(x, 104);
+      out.push(`•${first}`, ...rest);
+    });
+  const byEnd = <T extends { startDate?: string | null; endDate?: string | null }>(a: T, b: T) =>
+    parseDateForSort(b.endDate || b.startDate) - parseDateForSort(a.endDate || a.startDate);
+
+  if (cv.contact?.name) out.push(cv.contact.name);
+  const contact = [cv.contact?.email, cv.contact?.phone, cv.contact?.location, cv.contact?.linkedin?.replace(/^https?:\/\//, ""), cv.contact?.portfolio?.replace(/^https?:\/\//, "")].filter(Boolean);
+  if (contact.length) para(contact.join("  •  "));
+  if (cv.summary) { heading(L.summary); para(cv.summary); }
+
+  const validExperience = experience.filter((e) => e.title?.trim() || e.company?.trim());
+  const validProjects = (cv.projects || []).filter((p) => p.name?.trim());
+  const projectsUnderExperience = !cv.isEntryLevel && validExperience.length > 0 && validProjects.length > 0;
+
+  const exp = () => {
+    if (!validExperience.length) return;
+    heading(projectsUnderExperience ? L.experience : L.experience_only);
+    [...validExperience].sort(byEnd).forEach((e) => {
+      row(e.title, formatDateRange(e.startDate, e.endDate));
+      const sub = [e.company, e.location].filter(Boolean).join(" • ");
+      if (sub) out.push(sub);
+      bullets(e.bullets);
+    });
+  };
+  const projects = () => {
+    if (!validProjects.length) return;
+    if (!projectsUnderExperience) heading(L.projects);
+    validProjects.forEach((p) => {
+      row(p.name, formatDateRange(p.startDate, p.endDate));
+      const sub = [p.role, p.url].filter(Boolean).join(" • ");
+      if (sub) out.push(sub);
+      bullets(p.bullets);
+    });
+  };
+  const education = () => {
+    const valid = (cv.education || []).filter((e) => e.institution?.trim() || e.degree?.trim());
+    if (!valid.length) return;
+    heading(L.education);
+    [...valid].sort((a, b) => parseDateForSort(b.graduationDate) - parseDateForSort(a.graduationDate)).forEach((e) => {
+      row([e.degree, e.fieldOfStudy].filter(Boolean).join(", "), formatDateRange(e.startDate, e.graduationDate) || undefined);
+      const inst = [e.institution, e.location].filter(Boolean).join(", ");
+      if (inst) out.push(inst);
+      if (e.details) para(e.details);
+    });
+  };
+  const certifications = () => {
+    const valid = (cv.certifications || []).filter((c) => c.name?.trim());
+    if (!valid.length) return;
+    heading(L.certifications);
+    valid.forEach((c) => {
+      row(c.name, c.date || undefined);
+      const issuer = [c.issuer, c.credentialId ? `ID: ${c.credentialId}` : ""].filter(Boolean).join(" • ");
+      if (issuer) out.push(issuer);
+    });
+  };
+  const leadership = () => {
+    const valid = (cv.leadership || []).filter((l) => l.title?.trim() || l.organization?.trim());
+    if (!valid.length) return;
+    heading(L.leadership);
+    [...valid].sort(byEnd).forEach((l) => {
+      row(l.title, formatDateRange(l.startDate, l.endDate));
+      const sub = [l.organization, l.location].filter(Boolean).join(" • ");
+      if (sub) out.push(sub);
+      bullets(l.bullets);
+    });
+  };
+  const skills = () => {
+    const s = cv.skills?.technical || [];
+    if (!s.length) return;
+    heading(L.skills);
+    para(s.join("  •  "));
+  };
+  const languages = () => {
+    const valid = (cv.languages || []).filter((l) => l.language?.trim());
+    if (!valid.length) return;
+    heading(L.languages);
+    para(valid.map((l) => (l.proficiency ? `${l.language} (${l.proficiency})` : l.language)).join("  •  "));
+  };
+
+  const order = cv.isEntryLevel
+    ? [education, projects, exp, leadership, certifications, skills, languages]
+    : [exp, projects, education, certifications, leadership, skills, languages];
+  order.forEach((f) => f());
+  return out.join("\n").trim();
 }

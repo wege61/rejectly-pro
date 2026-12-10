@@ -1,80 +1,39 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { GeneratedCV, CVEducation, CVExperience, CVCertification, CVLeadership } from '@/types/cv';
+import type { GeneratedCV, CVEducation, CVExperience, CVCertification, CVLeadership, CVProject } from '@/types/cv';
 
-// Initial placeholder CV state (Showcase for new users - Gordon Freeman Edition)
-const initialCVState: GeneratedCV = {
-  contact: {
-    name: "Gordon Freeman, Ph.D.",
-    email: "gfreeman@blackmesa.gov",
-    phone: "(Classified)",
-    location: "Black Mesa Research Facility, NM",
-    linkedin: "linkedin.com/in/freeman-phd",
-    portfolio: "blackmesa.gov/personnel/gfreeman"
-  },
-  summary: "Theoretical Physicist with expertise in anomalous materials, quantum teleportation, and interdimensional rift containment. Proven track record of surviving resonance cascades and leading resistance movements. Adept at rapid problem-solving under extreme hostile conditions using highly advanced HEV suit technology and improvised tools.",
-  experience: [
-    {
-      company: "The Resistance",
-      title: "Key Operative & Freedom Fighter",
-      location: "City 17",
-      startDate: "2020-01",
-      endDate: "Present",
-      current: true,
-      description: "",
-      bullets: [
-        "Spearheaded the global uprising against the Universal Union (Combine) through targeted strikes on key infrastructure, including Nova Prospekt.",
-        "Operated the experimental Zero-Point Energy Field Manipulator (Gravity Gun) to solve complex physics-based puzzles and neutralize heavily armored threats.",
-        "Led squad-based urban combat operations resulting in the successful destabilization of the Citadel's dark energy reactor."
-      ]
-    },
-    {
-      company: "Black Mesa Research Facility",
-      title: "Research Associate - Anomalous Materials",
-      location: "Black Mesa, NM",
-      startDate: "1999-05",
-      endDate: "2000-05",
-      current: false,
-      description: "",
-      bullets: [
-        "Handled extremely hazardous extra-dimensional crystalline samples (Sample GG-3883) in the Anti-Mass Spectrometer.",
-        "Successfully navigated complex laboratory environments during total structural failure, hazardous material spills, and aggressive alien deployment.",
-        "Single-handedly suppressed hostile military clean-up crews and Xen fauna to secure the Lambda Complex teleportation labs."
-      ]
-    }
-  ],
-  education: [
-    {
-      institution: "Massachusetts Institute of Technology (MIT)",
-      degree: "Ph.D. in Theoretical Physics",
-      location: "Cambridge, MA",
-      startDate: "1995-09",
-      endDate: "1999-05",
-      description: "Thesis: Observation of Einstein-Podolsky-Rosen Entanglement on Supraquantum Structures by Induction Through Nonlinear Transuranic Crystal."
-    }
-  ],
-  skills: {
-    technical: ["Theoretical Physics", "Quantum Mechanics", "HEV Suit Operations", "Zero-Point Energy Manipulation", "Tactical Combat", "Xen Biology", "Submachine Guns", "Crowbar Proficiency"],
-    soft: []
-  },
-  certifications: [
-    {
-      name: "Level 3 Security Clearance",
-      issuer: "Black Mesa Research Facility",
-      date: "1999-05",
-      url: ""
-    },
-    {
-      name: "Hazardous Environment (HEV) Suit Operations Mark IV",
-      issuer: "Black Mesa Training Facility",
-      date: "1999-04",
-      url: ""
-    }
-  ],
+// Blank state for the old step-by-step forms.
+/** What the old builder opened on: a blank page (the example lives in the new builder). */
+export const initialCVState: GeneratedCV = {
+  contact: { name: "", email: "", phone: "", location: "", linkedin: "", portfolio: "" },
+  summary: "",
+  experience: [],
+  education: [],
+  skills: { technical: [], soft: [] },
+  certifications: [],
   languages: [],
   leadership: [],
-  themeColor: "#E5691F", // Half-Life Orange
-  photoUrl: "/gordon-freeman.png",
+  projects: [],
+  isEntryLevel: true,
+  themeColor: "#1E2024",
+  photoUrl: "",
+};
+
+/** "Start empty": a blank resume (the example above is what new visitors see first). */
+export const emptyCVState: GeneratedCV = {
+  contact: { name: "", email: "", phone: "", location: "", linkedin: "", portfolio: "" },
+  summary: "",
+  experience: [],
+  education: [],
+  skills: { technical: [], soft: [] },
+  certifications: [],
+  languages: [],
+  leadership: [],
+  projects: [],
+  // Most people starting from scratch here are students: lead with education.
+  isEntryLevel: true,
+  themeColor: "#1E2024",
+  photoUrl: "",
 };
 
 interface CVState {
@@ -83,10 +42,15 @@ interface CVState {
   currentStep: number;
   setActiveCVId: (id: string | null) => void;
   resetCV: () => void;
+  startEmpty: () => void;
+  /** Opens an example resume (from /resume/[role]) in the builder. */
+  loadCV: (cv: GeneratedCV) => void;
   updateContact: (contact: Partial<GeneratedCV['contact']>) => void;
   updatePhoto: (photoBase64: string) => void;
   updateSummary: (summary: string) => void;
   updateThemeColor: (color: string) => void;
+  /** Student layout: education first, projects in their own section. */
+  setEntryLevel: (entryLevel: boolean) => void;
   addEducation: (edu: CVEducation) => void;
   updateEducation: (index: number, edu: Partial<CVEducation>) => void;
   removeEducation: (index: number) => void;
@@ -96,6 +60,12 @@ interface CVState {
   addExperienceBullet: (index: number, bullet: string) => void;
   updateExperienceBullet: (expIndex: number, bulletIndex: number, newBullet: string) => void;
   removeExperienceBullet: (index: number, bulletIndex: number) => void;
+  addProject: (project: CVProject) => void;
+  updateProject: (index: number, project: Partial<CVProject>) => void;
+  removeProject: (index: number) => void;
+  addProjectBullet: (index: number, bullet: string) => void;
+  updateProjectBullet: (projectIndex: number, bulletIndex: number, bullet: string) => void;
+  removeProjectBullet: (projectIndex: number, bulletIndex: number) => void;
   addSkill: (skill: string) => void;
   removeSkill: (skill: string) => void;
   addCertification: (cert: CVCertification) => void;
@@ -114,11 +84,13 @@ export const useCVStore = create<CVState>()(
     (set) => ({
       cv: initialCVState,
       activeCVId: null,
-      currentStep: 1, // 1: Basics, 2: Education, 3: Experience, 4: Certifications, 5: Skills, 6: Summary
+      currentStep: 1, // 1 Basics, 2 Education (+ certifications), 3 Experience, 4 Projects, 5 Skills, 6 Summary, 7 Finish
       
       setActiveCVId: (id: string | null) => set({ activeCVId: id }),
       
       resetCV: () => set({ cv: initialCVState, activeCVId: null, currentStep: 1 }),
+      startEmpty: () => set({ cv: emptyCVState, activeCVId: null, currentStep: 1 }),
+      loadCV: (cv: GeneratedCV) => set({ cv, activeCVId: null, currentStep: 1 }),
       
       updateContact: (contactPatch: Partial<GeneratedCV['contact']>) => set((state: CVState) => ({
         cv: { 
@@ -135,6 +107,8 @@ export const useCVStore = create<CVState>()(
         cv: { ...state.cv, summary }
       })),
       
+      setEntryLevel: (entryLevel: boolean) => set((state: CVState) => ({ cv: { ...state.cv, isEntryLevel: entryLevel } })),
+
       updateThemeColor: (color: string) => set((state: CVState) => ({
         cv: { ...state.cv, themeColor: color }
       })),
@@ -190,6 +164,40 @@ export const useCVStore = create<CVState>()(
         return { cv: { ...state.cv, experience: newExp } };
       }),
       
+      addProject: (project: CVProject) => set((state: CVState) => ({
+        cv: { ...state.cv, projects: [...(state.cv.projects || []), project] }
+      })),
+
+      updateProject: (index: number, patch: Partial<CVProject>) => set((state: CVState) => {
+        const projects = [...(state.cv.projects || [])];
+        projects[index] = { ...projects[index], ...patch };
+        return { cv: { ...state.cv, projects } };
+      }),
+
+      removeProject: (index: number) => set((state: CVState) => ({
+        cv: { ...state.cv, projects: (state.cv.projects || []).filter((_, i) => i !== index) }
+      })),
+
+      addProjectBullet: (index: number, bullet: string) => set((state: CVState) => {
+        const projects = [...(state.cv.projects || [])];
+        projects[index] = { ...projects[index], bullets: [...(projects[index].bullets || []), bullet] };
+        return { cv: { ...state.cv, projects } };
+      }),
+
+      updateProjectBullet: (projectIndex: number, bulletIndex: number, bullet: string) => set((state: CVState) => {
+        const projects = [...(state.cv.projects || [])];
+        const bullets = [...(projects[projectIndex].bullets || [])];
+        bullets[bulletIndex] = bullet;
+        projects[projectIndex] = { ...projects[projectIndex], bullets };
+        return { cv: { ...state.cv, projects } };
+      }),
+
+      removeProjectBullet: (projectIndex: number, bulletIndex: number) => set((state: CVState) => {
+        const projects = [...(state.cv.projects || [])];
+        projects[projectIndex] = { ...projects[projectIndex], bullets: (projects[projectIndex].bullets || []).filter((_, i) => i !== bulletIndex) };
+        return { cv: { ...state.cv, projects } };
+      }),
+
       addSkill: (skill: string) => set((state: CVState) => {
         if (state.cv.skills.technical.includes(skill)) return state;
         return {
@@ -245,16 +253,19 @@ export const useCVStore = create<CVState>()(
       nextStep: () => set((state: CVState) => {
         let newEducation = [...state.cv.education];
         let newCerts = [...(state.cv.certifications || [])];
-        // Clean up empty education card when leaving step 2
+        let newProjects = [...(state.cv.projects || [])];
+        // Leaving step 2 (education and certifications): drop empty cards.
         if (state.currentStep === 2) {
           newEducation = newEducation.filter(edu => edu.institution.trim() !== "");
-        }
-        if (state.currentStep === 4) {
           newCerts = newCerts.filter(cert => cert.name.trim() !== "");
         }
-        
-        return { 
-          cv: { ...state.cv, education: newEducation, certifications: newCerts },
+        // Leaving step 4 (projects): drop empty cards.
+        if (state.currentStep === 4) {
+          newProjects = newProjects.filter(p => p.name.trim() !== "");
+        }
+
+        return {
+          cv: { ...state.cv, education: newEducation, certifications: newCerts, projects: newProjects },
           currentStep: Math.min(state.currentStep + 1, 7) 
         };
       }),

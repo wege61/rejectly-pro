@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rejectly · Küçükler</title>
+<meta name="claude:search" content="Simulation of the small surfaces of a resume app in one paper-and-pill language: log in and sign up inside a single glass pill that drops to the bottom of the screen once you are in, a not-found page and an error page drawn as paper, the resume and cover-letter PDFs, and the welcome and receipt emails. Laptop, tablet and phone views.">
+<link rel="stylesheet" href="base.css">
+<style>
+.bar .index, .bar .me { transition: opacity .4s; }
+.app.authv .bar .index, .app.authv .bar .me { opacity: 0; pointer-events: none; }
+.bar .aux { justify-self: end; font: 500 14px var(--font-ui); color: var(--ink-2); text-decoration: none; padding: 9px 16px; border-radius: 999px; }
+.app:not(.authv) .bar .aux { display: none; }
+.app.authv .bar .me { display: none; }
+#view { position: relative; min-height: 100%; }
+.app.authv .desk { padding: 0; }
+.app.authv #view { height: 100%; }
+/* AUTH: the pill is the form, in the middle; once you're in it drops to where it lives */
+.pill { transition: bottom .75s cubic-bezier(.6,0,.2,1), width .5s var(--ease); }
+.pill.mid { bottom: calc(50% - 70px); width: min(520px, calc(100% - 28px)); }
+.pane input { flex: 1; min-width: 0; height: 46px; border: 0; background: transparent; font: 400 17px var(--font-ui); color: var(--ink); outline: none; }
+.pane input::placeholder { color: #A3A6AD; }
+.pane .who { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; background: rgba(13,14,16,.06); font: 500 13.5px var(--font-ui); color: var(--ink-2); white-space: nowrap; }
+.pane .show { flex: none; border: 0; background: none; font: 500 13.5px var(--font-ui); color: var(--ink-3); cursor: pointer; padding: 0 6px; }
+.ahd { position: absolute; left: 24px; right: 24px; bottom: calc(50% + 0px); text-align: center; transition: opacity .4s, transform .6s var(--ease); }
+.ahd h2 { margin: 0; font: 700 56px/1.04 var(--font-ui); letter-spacing: -.04em; }
+.ahd h2 em { font-style: normal; background: linear-gradient(transparent 58%, var(--hl) 58%, var(--hl) 92%, transparent 92%) 0 0 / 0% 100% no-repeat; animation: hlsweep .9s .35s cubic-bezier(.6,0,.2,1) forwards; }
+@keyframes hlsweep { to { background-size: 100% 100%; } }
+.peek { position: absolute; left: 50%; bottom: 0; width: 560px; height: 120px; transform: translateX(-50%); pointer-events: none; transition: transform .9s cubic-bezier(.6,0,.2,1), opacity .6s; }
+.peek i { position: absolute; left: 50%; bottom: -330px; width: 420px; height: 440px; margin-left: -210px; background: #fff; box-shadow: 0 -1px 0 rgba(0,0,0,.04), 0 -10px 30px -18px rgba(0,0,0,.35); }
+.peek i:nth-child(1) { transform: translate(-150px, 30px) rotate(-5deg); }
+.peek i:nth-child(2) { transform: translate(150px, 34px) rotate(4deg); background: #0D0E10; height: 60px; bottom: -14px; width: 300px; margin-left: -150px; border-radius: 10px 10px 0 0; }
+.peek i:nth-child(3) { transform: translate(0, 0) rotate(-.6deg); }
+
+.peek i:nth-child(2)::before { content: ""; position: absolute; left: 18px; top: 16px; width: 110px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.5); }
+.peek i:nth-child(3)::after { content: ""; position: absolute; left: 34px; right: 34px; top: 30px; height: 70px; background: linear-gradient(#ddd,#ddd) 0 0/45% 9px no-repeat, linear-gradient(#eee,#eee) 0 22px/70% 5px no-repeat, linear-gradient(#111,#111) 0 40px/100% 1.5px no-repeat, linear-gradient(#eee,#eee) 0 58px/85% 5px no-repeat; }
+.peek ~ .alegal { display: none; }
+.afoot .leg { font-size: 12.5px; color: var(--pencil); } .afoot .leg a { color: inherit; font-weight: 400; text-decoration: none; margin: 0 6px; }
+.gone .peek { transform: translate(-50%, -260px); opacity: 0; }
+.ahd p { margin: 12px auto 0; max-width: 440px; font-size: 16px; line-height: 1.5; color: var(--ink-3); }
+.ahd .k { display: inline-block; margin-bottom: 18px; }
+.afoot { position: absolute; left: 24px; right: 24px; top: calc(50% + 100px); display: grid; justify-items: center; gap: 18px; font-size: 14.5px; color: var(--ink-3); transition: opacity .4s; }
+.afoot .g { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px; border: 0; border-radius: 999px; font: 600 15px var(--font-ui); color: var(--ink); cursor: pointer; }
+.afoot .or { font-size: 13px; color: var(--pencil); }
+.afoot a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--slot); text-underline-offset: 4px; }
+.alegal { position: absolute; z-index: 2; left: 0; right: 0; bottom: 22px; text-align: center; font-size: 12.5px; color: var(--pencil); }
+.alegal a { color: inherit; text-decoration: none; margin: 0 7px; }
+.gone .ahd { opacity: 0; transform: translateY(-30px); }
+.gone .afoot, .gone .alegal { opacity: 0; pointer-events: none; }
+/* the desk you land on */
+.landed { max-width: 1060px; margin: 0 auto; display: grid; grid-template-columns: 300px 1fr; gap: 60px; opacity: 0; transform: translateY(24px); transition: opacity .6s .45s, transform .7s .45s var(--ease); }
+.in .landed { opacity: 1; transform: none; }
+.landed h2 { margin: 0; font: 700 30px/1.15 var(--font-ui); letter-spacing: -.025em; }
+.landed p.s { margin: 10px 0 0; font-size: 15px; color: var(--ink-3); line-height: 1.5; }
+.landed .sheet { max-width: 640px; }
+.ln2 { height: 9px; border-radius: 3px; background: rgba(13,14,16,.08); margin: 9px 0; }
+/* PAPER PAGES: 404 / error */
+.paper { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: 1fr 520px; gap: 64px; align-items: start; padding-top: 30px; }
+.paper .t h2 { margin: 0; font: 700 40px/1.08 var(--font-ui); letter-spacing: -.03em; }
+.paper .t p { margin: 14px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-3); max-width: 380px; }
+.paper .t p b { color: var(--ink); font-weight: 600; }
+.paper .sheet { min-height: 520px; transform: rotate(1.2deg); }
+.paper .sheet .ph { font: 400 19px/1.5 var(--font-ui); color: var(--pen); position: absolute; left: 56px; top: 210px; right: 56px; }
+.paper .sheet .ph u { text-decoration: none; background: var(--pen-line) 0 100% / 100% 8px no-repeat; padding-bottom: 6px; }
+.paper .sheet .ph small { display: block; margin-top: 12px; font-size: 15px; color: var(--ink-3); }
+.paper .sheet .url { font: 500 13px var(--font-mono); color: var(--pencil); }
+.sheet.nf { padding: 70px 56px; }
+.lab4 { display: block; font: 500 12px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--pencil); margin-bottom: 10px; }
+.addr { font: 500 25px/1.3 var(--font-mono); color: #111; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.bad4 { position: relative; color: var(--pen); }
+.bad4::after { content: ""; position: absolute; left: -10px; right: -10px; top: -8px; bottom: -8px; border: 2px solid var(--pen); border-radius: 50% 45% 52% 48%; transform: rotate(-3deg); }
+.pn4 { position: absolute; left: 140px; top: 210px; font: 400 18px/1.4 var(--font-ui); color: var(--pen); max-width: 260px; }
+.pn4 b { display: block; font-weight: 600; }
+.th4 { position: absolute; left: 160px; top: 132px; width: 200px; height: 80px; overflow: visible; }
+.th4 path { fill: none; stroke: var(--pen); stroke-width: 1.4; opacity: .6; stroke-dasharray: 300; stroke-dashoffset: 300; animation: thd .8s .3s ease forwards; }
+@keyframes thd { to { stroke-dashoffset: 0; } }
+.sug { display: block; font: 500 17px/1.9 var(--font-mono); color: #111; text-decoration: none; }
+.sug u { text-decoration: none; background: linear-gradient(transparent 55%, rgba(255,225,77,.9) 55%, rgba(255,225,77,.9) 92%, transparent 92%); }
+.app:not([data-dev="desktop"]) .sheet.nf { padding: 40px 28px; min-height: 0; }
+.app:not([data-dev="desktop"]) .pn4 { position: static; margin: 26px 0 0; }
+.app:not([data-dev="desktop"]) .th4 { display: none; }
+.app:not([data-dev="desktop"]) .sheet.nf .lab4[style] { margin-top: 30px !important; }
+.app[data-dev="iphone"] .addr { font-size: 19px; }
+.app[data-dev="iphone"] .ahd h2 { font-size: 40px; }
+.app[data-dev="iphone"] .peek { width: 100%; }
+.app[data-dev="iphone"] .peek i { width: 300px; margin-left: -150px; }
+.app[data-dev="iphone"] .peek i:nth-child(2) { width: 220px; margin-left: -110px; transform: translate(70px, 34px) rotate(4deg); }
+.paper .sheet.torn { -webkit-mask: linear-gradient(#000,#000) top/100% calc(100% - 14px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14'%3E%3Cpath d='M0 0h40v4l-5 8-6-6-5 7-6-8-5 6-6-7-4 5-3-5z'/%3E%3C/svg%3E") bottom/40px 14px repeat-x; mask: linear-gradient(#000,#000) top/100% calc(100% - 14px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14'%3E%3Cpath d='M0 0h40v4l-5 8-6-6-5 7-6-8-5 6-6-7-4 5-3-5z'/%3E%3C/svg%3E") bottom/40px 14px repeat-x; min-height: 330px; transform: rotate(-2.2deg); }
+.paper .sheet.torn + .scrap { width: 46%; height: 120px; margin: 26px 0 0 48%; background: #fff; box-shadow: var(--sheet-sh); transform: rotate(5deg); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14'%3E%3Cpath d='M0 14V8l5-6 6 6 5-7 6 8 5-6 6 7 4-5 3 5v10z'/%3E%3C/svg%3E") top/40px 14px repeat-x, linear-gradient(#000,#000) bottom/100% calc(100% - 13px) no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14'%3E%3Cpath d='M0 14V8l5-6 6 6 5-7 6 8 5-6 6 7 4-5 3 5v10z'/%3E%3C/svg%3E") top/40px 14px repeat-x, linear-gradient(#000,#000) bottom/100% calc(100% - 13px) no-repeat; }
+/* PDFS */
+.pdfs { max-width: 1240px; margin: 0 auto; }
+.pdfs .hd2 { max-width: 640px; margin-bottom: 34px; }
+.pdfs .hd2 h2 { margin: 0; font: 700 32px/1.12 var(--font-ui); letter-spacing: -.03em; }
+.pdfs .hd2 p { margin: 10px 0 0; font-size: 15.5px; color: var(--ink-3); line-height: 1.5; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: start; }
+.fn2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px 2px; font: 500 13px var(--font-mono); color: var(--ink-2); }
+.fn2 i { font-style: normal; font: 700 10px var(--font-ui); letter-spacing: .04em; color: #fff; background: var(--pen); padding: 3px 5px; border-radius: 4px; }
+.pdfs .sheet { padding: 56px 50px 50px; font-size: 12.4px; min-height: 640px; }
+.pdfs .sheet h3 { font-size: 24px; }
+.pdfs .sheet.letter { font-size: 13px; padding: 56px 50px; }
+.pdfs .sheet.letter h3 { font-size: 24px; }
+.pdfs .sheet.letter .ct { border-bottom: 1.5px solid #111; padding-bottom: 14px; }
+.sel .sheet .sw { background: linear-gradient(90deg, rgba(255,225,77,.75), rgba(255,225,77,.75)) 0 0 / 0% 100% no-repeat; animation: sweep 1.1s var(--ease) forwards; }
+.sel .sheet .sw:nth-of-type(2n) { animation-delay: .15s; }
+@keyframes sweep { to { background-size: 100% 100%; } }
+.pnotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 30px; }
+.pnotes div { font: 400 14.5px/1.45 var(--font-ui); color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 12px; }
+.pnotes b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 2px; }
+/* EMAIL */
+.mailapp { position: absolute; inset: 0; display: grid; grid-template-columns: 320px 1fr; background: #fff; font-family: var(--font-ui); }
+.mlist { border-right: 1px solid #E6E7EA; background: #FAFAFA; padding: 56px 0 0; }
+.mlist h5 { margin: 0 18px 12px; font: 700 22px var(--font-ui); letter-spacing: -.02em; }
+.mi { padding: 12px 18px; border-bottom: 1px solid #EEE; font-size: 13px; color: #666; }
+.mi b { display: flex; justify-content: space-between; font-size: 14px; color: #111; }
+.mi b span { font-weight: 400; font-size: 12.5px; color: #999; }
+.mi i { display: block; font-style: normal; color: #222; margin: 1px 0 2px; }
+.mi.on { background: #E8EEF9; }
+.mread { overflow: auto; padding: 34px 0 120px; background: #F3F4F1; }
+.mhead { max-width: 600px; margin: 0 auto 20px; padding: 0 10px; font-size: 13.5px; color: #666; }
+.mhead h4 { margin: 0 0 10px; font: 700 22px/1.25 var(--font-ui); color: #111; letter-spacing: -.015em; }
+.mhead b { color: #222; font-weight: 600; }
+.mbody { max-width: 560px; margin: 0 auto; background: #fff; padding: 44px 48px 36px; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 10px 30px -12px rgba(0,0,0,.12); font: 400 15.5px/1.62 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #222; }
+.mbody .wm { font: 700 17px var(--font-ui); letter-spacing: -.02em; color: #0D0E10; margin-bottom: 34px; }
+.mbody .wm i { display: inline-block; width: 7px; height: 7px; margin-left: 2px; border-radius: 50%; background: #FFE14D; }
+.mbody p { margin: 0 0 16px; }
+.mbody .cta { display: inline-block; margin: 8px 0 22px; padding: 13px 24px; border-radius: 999px; background: #0D0E10; color: #fff; font-weight: 600; text-decoration: none; font-size: 15px; }
+.mbody .steps { margin: 4px 0 22px; padding: 0; list-style: none; counter-reset: s; }
+.mbody .steps li { counter-increment: s; display: flex; gap: 12px; margin: 0 0 10px; }
+.mbody .steps li::before { content: counter(s); flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #0D0E10; display: grid; place-items: center; font: 600 12px var(--font-ui); margin-top: 1px; }
+.mfoot { max-width: 560px; margin: 18px auto 0; padding: 0 10px; font-size: 12px; line-height: 1.6; color: #8A8E96; }
+.mfoot a { color: #8A8E96; }
+.mbody .rcpt2 { font: 400 13.5px/1.62 var(--font-mono); background: #FCFCFA; border: 1px solid #EEE; padding: 20px 22px; margin: 6px 0 22px; }
+.rcpt2 .r { display: flex; gap: 10px; } .rcpt2 .r em { flex: 1; font-style: normal; overflow: hidden; white-space: nowrap; color: #bbb; } .rcpt2 .r em::before { content: "............................................................"; }
+.rcpt2 .tot { border-top: 1px dashed #CCC; margin-top: 10px; padding-top: 10px; font-weight: 700; }
+.rcpt2 .k { color: #999; font-size: 11.5px; letter-spacing: .06em; }
+/* narrow */
+.app:not([data-dev="desktop"]) .ahd h2 { font-size: 34px; }
+.app[data-dev="iphone"] .ahd h2 { font-size: 31px; }
+.app[data-dev="iphone"] .ahd p { font-size: 15px; }
+.app[data-dev="iphone"] .pill.mid { bottom: calc(50% - 90px); }
+.app[data-dev="iphone"] .afoot { top: calc(50% + 112px); gap: 14px; }
+.app[data-dev="iphone"] .pane:has(> .tx.hide-p) .btn { flex: 1; }
+.app[data-dev="iphone"] .pane .who { max-width: 104px; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 34px; }
+.app[data-dev="iphone"] .pane .show { display: none; }
+.app:not([data-dev="desktop"]) .landed, .app:not([data-dev="desktop"]) .paper, .app:not([data-dev="desktop"]) .pair, .app:not([data-dev="desktop"]) .pnotes { grid-template-columns: minmax(0,1fr); gap: 30px; }
+.app:not([data-dev="desktop"]) .paper .sheet { min-height: 300px; }
+.app:not([data-dev="desktop"]) .paper .sheet .ph { top: 120px; }
+.app[data-dev="iphone"] .desk { padding-left: 16px; padding-right: 16px; }
+.app[data-dev="iphone"] .paper .t h2 { font-size: 31px; }
+.app[data-dev="iphone"] .paper .sheet .ph { left: 28px; right: 28px; }
+.app[data-dev="iphone"] .pdfs .sheet { padding: 34px 24px; min-height: 0; }
+.app[data-dev="iphone"] .pdfs .hd2 h2 { font-size: 26px; }
+.app:not([data-dev="desktop"]) .mailapp { grid-template-columns: 1fr; }
+.app:not([data-dev="desktop"]) .mlist { display: none; }
+.app:not([data-dev="desktop"]) .mread { padding-top: 70px; }
+.app[data-dev="iphone"] .mbody { padding: 30px 22px 26px; }
+.app[data-dev="iphone"] .mhead, .app[data-dev="iphone"] .mfoot { padding: 0 18px; }
+</style></head>
+<body><div class="wrap">
+  <header class="studio">
+    <h1>Rejectly · Küçükler <span>giriş, 404, hata, PDF'ler, e-postalar: hepsi aynı kâğıt ve hap</span></h1>
+    <div class="controls">
+      <a class="nav prev" href="index.html" style="text-decoration:none">‹ Rapor</a>
+      <button class="nav prev" id="prev" type="button">‹ Geri</button><span class="dots" id="dots"></span><button class="nav" id="next" type="button">İleri ›</button>
+      <span style="flex:1"></span>
+      <div class="seg" role="group" aria-label="Cihaz"><button data-dev="desktop">MacBook Air</button><button data-dev="ipad">iPad mini</button><button data-dev="iphone">iPhone 16 Pro</button></div>
+    </div>
+    <div class="cap"><div class="n" id="cn">1</div><div class="act" id="ca"></div><h2 id="ch"></h2><p id="cp"></p><p class="try" id="ct"></p></div>
+  </header>
+  <div class="stage" id="stage"><div class="stage-inner" id="stageInner"><div class="device mac" id="device">
+    <div class="chrome"><i></i><i></i><i></i><span id="url">rejectly.pro/login</span></div><div class="island"></div>
+    <div class="screen" id="screen">
+      <div class="app" lang="en" id="app">
+        <header class="bar">
+          <span class="mark" style="display:block">Rejectly<i></i></span>
+          <nav class="index glass"><a href="#" aria-current="page">Desk</a><a href="#">Resumes</a><a href="#">Jobs</a><a href="#">Letters</a></nav>
+          <span class="me glass"><span class="cr"><b>7</b> credits</span><span class="av">M</span></span>
+          <a class="aux" href="#" id="aux">Create an account</a>
+        </header>
+        <div class="desk" id="desk"><div id="view"></div></div>
+        <div class="pill glass" id="pill"><div class="pane" id="pane"></div></div>
+      </div>
+    </div>
+  </div></div></div>
+
+  <section class="notes">
+    <h2>Fikir <small>tek dil, her köşede</small></h2>
+    <ol>
+      <li><b>Logo:</b> uygulamada "Rejectly●" (sarı nokta) var; giriş ve kayıtta hâlâ sarı onay kutusu + ".pro". Tek işaret: kelime + sarı nokta, her yerde. Favicon da sarı nokta.</li>
+      <li><b>v2 (denetimden sonra):</b> v1 giriş ekranı bir arama motoru gibiydi: başlık ve bir kutu. Şimdi ekranın alt kenarından kâğıtların kenarı görünüyor (CV'n ve bir iş bandı); girince hap aşağı iner, kâğıtlar yukarı kalkar. Başlıkta sarı kalem çizgisi. 404'te kırmızı kalem adresin yanlış kısmını daire içine alıyor.</li>
+      <li><b>Giriş = hap.</b> Form yok: e-posta hapın içine yazılır, şifre aynı hapta belirir. Girince hap ekranın altına, uygulamada yaşadığı yere iner ve masa altından mürekkeplenir. "Seni içeri alan hap, birlikte çalıştığın hap."</li>
+      <li><b>404:</b> boş, hafif eğik bir kâğıt; kırmızı kalemle "Nothing on this page." Bugünkü 404 koyu ve eski turkuaz markada.</li>
+      <li><b>Hata:</b> yırtık kâğıt ve kopan parça. "That page tore. It's on us, not you." İki düğme: Try again, Write to us. "Ekibimize bildirildi" demiyoruz: hata bugün yalnızca konsola yazılıyor (Sentry yok); bildirim kurulursa cümle eklenir.</li>
+      <li><b>PDF'ler:</b> CV ve mektup aynı antet (isim + iletişim satırı), aynı yazı tipi. Sayfalarda Rejectly logosu yok. Metin seçilebilir: ATS her kelimeyi okur. PDF başlık/yazar alanı "Maya Chen · Resume" (bugün boş). Dosya adı: <code>Maya_Chen_Resume.pdf</code> (şirket adı CV dosyasında değil, yanlış şirkete gitme riski) ve <code>Maya_Chen_Cover_Letter_Brightline.pdf</code>.</li>
+      <li><b>E-postalar:</b> koyu tema, turkuaz gradyan, emojiler gidiyor. Beyaz kâğıt, kelime işareti, tek siyah düğme, kısa mektup tonu. Konu satırları sade: "Your desk is ready, Maya" / "10 credits added". Satın alma e-postası, hesap sayfasındaki fişin aynısı.</li>
+    </ol>
+    <h2>Bulgular <small>kodda</small></h2>
+    <ul>
+      <li><b>Hata (gerçek):</b> CV'ler sayfasında oluşturucuyla yapılmış bir CV'yi indirmek hiçbir şey indirmiyor. <code>cv/page.tsx:1969</code> <code>generatePDF</code>'i CV verisi olmadan çağırıyor; fonksiyon veri yoksa sessizce dönüyor, ekranda yine de "CV print dialog opened!" yazıyor.</li>
+      <li><b>E-posta iddiası:</b> hoş geldin konusu "let's get past the robot filter 🤖"; "botları geç" türü iddia politikamıza aykırı.</li>
+      <li><b>E-posta linkleri:</b> hoş geldin ve kredi e-postaları <code>/analyze</code>'a gidiyor (yönlendirme planı bunu çözer ama doğrudan <code>/jobs</code> olmalı).</li>
+      <li><b>Kullanılmayan şablonlar:</b> <code>sendReportReadyEmail</code> ve <code>sendFreeReportFOMOEmail</code> hiçbir yerden çağrılmıyor. FOMO şablonu "What Pro Unlocks: Outreach Message, Deep Analysis" gibi artık olmayan özellikler ve "Upgrade to Pro Report" vaat ediyor. Silinmeli.</li>
+      <li><b>Gönderen adı:</b> "Rejectly Pro &lt;onboarding@…&gt;" → "Rejectly".</li>
+      <li><b>ATS optimize PDF'i</b> fotoğraf gömebiliyor (<code>photoBase64</code>). ABD için fotoğraf önerilmiyor; varsayılan kapalı olmalı.</li>
+      <li><b>Oluşturucu örneği:</b> "Gordon Freeman" (bkz. CV oluşturucu simülasyonu).</li>
+    </ul>
+  </section>
+</div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var app=$('app'), desk=$('desk'), view=$('view'), pill=$('pill'), pane=$('pane');
+  var G='<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+  var RES='<h3>Maya Chen</h3><div class="ct">maya.chen@mail.com • (555) 014-2290 • Lakeside, CA • linkedin.com/in/mayachen</div>'+
+    '<h4>Summary</h4><p><span class="sw">Economics graduate who built weekly sales reports in Tableau and cleaned 12,000 CRM records.</span></p>'+
+    '<h4>Experience</h4><div class="row">Data Analyst Intern<span>June 2026 – August 2026</span></div><div class="sub">Halden Analytics · Lakeside, CA</div><ul><li><span class="sw">Built weekly sales reports in Tableau for a team of 8</span></li><li><span class="sw">Handled data entry for 12,000 CRM records and flagged duplicates</span></li></ul>'+
+    '<div class="row">Marketing Society Volunteer<span>Sept 2024 – May 2026</span></div><div class="sub">Lakeside University</div><ul><li><span class="sw">Ran the society\'s social accounts and posting calendar</span></li></ul>'+
+    '<h4>Education</h4><div class="row">B.S. Economics<span>May 2026</span></div><div class="sub">Lakeside University</div>'+
+    '<h4>Skills</h4><p><span class="sw">SQL, Python, Tableau, Excel</span></p>';
+  var LET='<h3>Maya Chen</h3><div class="ct">maya.chen@mail.com • (555) 014-2290 • Lakeside, CA</div><p class="dt" style="margin:24px 0 18px;color:#555">December 9, 2026</p>'+
+    '<p><span class="sw">Dear Brightline hiring team,</span></p><p><span class="sw">Your posting asks for someone who can turn sales data into a weekly report people actually read. At Halden Analytics I built that report in Tableau for a team of 8.</span></p>'+
+    '<p><span class="sw">You also ask for clean CRM data. I handled 12,000 records there and flagged the duplicates before they reached the sales team.</span></p><p><span class="sw">I\'d like to do the same for Brightline.</span></p><p style="margin-top:22px">Maya Chen</p>';
+  function auth(o){
+    return '<div class="ahd">'+(o.k?'<span class="k paste-k">'+o.k+'</span>':'')+'<h2>'+o.h+'</h2><p>'+o.p+'</p></div>'+
+      '<div class="afoot"><span class="or">or</span><button class="g glass" type="button">'+G+'Continue with Google</button><span>'+o.f+'</span>'+(o.peek?'<span class="leg"><a href="#">Terms</a><a href="#">Privacy</a></span>':'')+'</div>'+
+      (o.peek?'<div class="peek" aria-hidden="true"><i></i><i></i><i></i></div>':'')+'<div class="alegal"><a href="#">Terms</a><a href="#">Privacy</a><a href="#">hello@rejectly.pro</a></div>';
+  }
+  var LANDED='<div class="landed"><div><h2>Welcome back, Maya.</h2><p class="s">Your resume and 3 jobs are where you left them.</p></div><article class="sheet">'+RES.replace(/class="sw"/g,'')+'</article></div>';
+  var STEPS=[null,
+    {a:'1 · Giriş',url:'rejectly.pro/login',auth:1,h:'Form yok: hap sayfanın ortasında; masan ekranın alt kenarında bekliyor.',p:'"Welcome back." "back" sarı kalemle çizilir. Ekranın altından kâğıtların kenarı görünüyor: CV\'n ve bir iş bandı. Logo uygulamadakiyle aynı: "Rejectly●".',t:'İleri: şifre.',
+      v:function(){return auth({peek:1,h:'Welcome <em>back.</em>',p:'Your resume and jobs are right where you left them.',f:'New here? <a href="#">Create a free account</a>'});},
+      pill:'<input type="email" placeholder="you@school.edu" value="maya.chen@mail.com" aria-label="Email"><button class="btn" type="button">Continue</button>'},
+    {a:'2 · Şifre',url:'rejectly.pro/login',auth:1,h:'Şifre aynı hapta belirir; e-posta solda küçük bir etiket olur.',p:'Etikete dokunmak e-postayı değiştirir. "Forgot it? We\'ll email you a link." altta.',t:'İleri: içeri.',
+      v:function(){return auth({peek:1,h:'Welcome <em>back.</em>',p:'Your resume and jobs are right where you left them.',f:'Forgot it? <a href="#">We\'ll email you a link</a>'});},
+      pill:'<span class="who">maya.chen@mail.com</span><input type="password" value="correcthorse" aria-label="Password"><button class="show" type="button">Show</button><button class="btn" type="button">Log in</button>'},
+    {a:'3 · İçeride',url:'rejectly.pro/desk',h:'Hap aşağı iner, alttaki kâğıtlar yukarı kalkar: masan.',p:'Seni içeri alan hap, birlikte çalıştığın hap. Geçişte hiçbir şey kaybolmaz, yalnızca yer değiştirir.',t:'Geri/İleri ile tekrar izle.',anim:1,
+      v:function(){return auth({peek:1,h:'Welcome <em>back.</em>',p:'Your resume and jobs are right where you left them.',f:'&nbsp;'})+LANDED;},
+      pill:'<span class="tx"><b>Paste a job.</b><small>We\'ll match it with your resume.</small></span><button class="btn" type="button">Paste</button>'},
+    {a:'4 · Kayıt',url:'rejectly.pro/signup',auth:1,h:'Kayıt aynı hap: ne alacağını tek cümle söyler.',p:'"Free. No card. Credits never expire." (doğrulanabilir; politikaya uygun). Ad sonra sorulur, ilk CV\'den okunur.',t:'İleri: 404.',aux:'Log in',
+      v:function(){return auth({k:'FREE ACCOUNT',h:'See what an ATS <em>reads.</em>',p:'Free. No card. Credits never expire.',f:'Have an account? <a href="#">Log in</a>'});},
+      pill:'<input type="email" placeholder="you@school.edu" aria-label="Email"><button class="btn" type="button">Create account</button>'},
+    {a:'5 · 404',url:'rejectly.pro/jobs/old-link',h:'404: adresi CV okur gibi okuyoruz. Kırmızı kalem yanlış kelimeyi daire içine alır.',p:'"No page here." Kâğıtta istenen adres; bulunmayan parça kırmızıyla daire içinde, iple not: "Nothing by this name." Altta sarı kalemle önerilen adresler. Bugünkü 404 koyu ve eski turkuaz markada.',t:'İleri: hata.',
+      v:function(){return '<div class="paper"><div class="t"><h2>No page here.</h2><p>We read the address the way we read resumes. <b>Your resume and jobs are fine.</b></p></div><article class="sheet nf"><span class="lab4">You asked for</span><div class="addr">rejectly.pro/jobs/<span class="bad4">old-link</span></div><div class="pn4"><b>Nothing by this name.</b>An old link, or a job you deleted.</div><svg class="th4" viewBox="0 0 200 80" preserveAspectRatio="none"><path d="M150 6 C 150 40, 110 58, 60 70"/></svg><span class="lab4" style="margin-top:150px">Did you mean</span><a class="sug" href="#">rejectly.pro/<u>jobs</u></a><a class="sug" href="#">rejectly.pro/<u>desk</u></a></article></div>';},
+      pill:'<span class="tx"><b>Back to where you were.</b></span><button class="btn" type="button">Open the desk</button>'},
+    {a:'6 · Hata',url:'rejectly.pro/jobs/8a1f…',h:'Hata: yırtık kâğıt ve kopan parça. Suçu üstleniyoruz.',p:'"That page tore. It\'s on us, not you." İki seçenek: tekrar dene ya da yaz. "Ekibe bildirildi" yazmıyoruz: hata bugün yalnızca konsola gidiyor.',t:'İleri: PDF\'ler.',
+      v:function(){return '<div class="paper"><div class="t"><h2>That page tore.</h2><p>It\'s on us, not you. <b>Nothing you saved is lost.</b> Try again; if it keeps tearing, tell us what you clicked.</p></div><div><article class="sheet torn"><h3 style="font-size:24px">Maya Chen</h3><div class="ct" style="font-size:12px;color:#555;margin-top:6px;padding-bottom:14px;border-bottom:1.5px solid #111">maya.chen@mail.com • (555) 014-2290</div><div class="ln2" style="width:30%;margin-top:22px"></div><div class="ln2"></div><div class="ln2" style="width:88%"></div><div class="ln2" style="width:60%"></div></article><div class="scrap"><div style="padding:30px 26px 0"><div class="ln2" style="width:70%"></div><div class="ln2" style="width:45%"></div></div></div></div></div>';},
+      pill:'<span class="tx hide-p"><b>Something broke on our side.</b></span><button class="btn two" type="button">Write to us</button><button class="btn" type="button">Try again</button>'},
+    {a:'7 · PDF\'ler',url:'rejectly.pro/jobs/brightline',sel:1,h:'CV ve mektup aynı antetle; metin, resim değil.',p:'Sarı kalem bütün sayfayı seçiyor: ATS her kelimeyi okur. Sayfalarda Rejectly logosu yok. Dosya adları sade; PDF başlık/yazar alanı dolu.',t:'İleri: e-postalar.',
+      v:function(){return '<div class="pdfs"><div class="hd2"><h2>Two pages, one letterhead.</h2><p>What you download is what an ATS reads: real text, one column, your name on top. No logo of ours.</p></div><div class="pair"><div><div class="fn2"><i>PDF</i>Maya_Chen_Resume.pdf</div><article class="sheet">'+RES+'</article></div><div><div class="fn2"><i>PDF</i>Maya_Chen_Cover_Letter_Brightline.pdf</div><article class="sheet letter">'+LET+'</article></div></div>'+
+        '<div class="pnotes"><div><b>Text you can select.</b>Every word is a word, not pixels. Copy it, search it, an ATS parses it.</div><div><b>Named for a recruiter.</b>Your name first. The company only on the letter, so a resume never goes out with the wrong name on it.</div><div><b>Title and author set.</b>"Maya Chen · Resume". Some ATS show that line before they open the file.</div></div></div>';},
+      pill:'<span class="tx"><b>Both downloaded.</b><small>Attach them as they are.</small></span><button class="btn two hide-p" type="button">Download as Word</button><button class="btn" type="button">Open the job</button>'},
+    {a:'8 · Hoş geldin e-postası',url:'Mail',mail:1,h:'Koyu tema ve emojiler gidiyor: beyaz kâğıt, kısa mektup, tek düğme.',p:'Konu: "Your desk is ready, Maya". Üç adım: CV\'ni bırak, ilanı yapıştır, eksikleri gör. Düğme doğrudan /jobs\'a. Altta neden aldığın ve iletişim.',t:'İleri: fiş.',
+      v:function(){return mail(0,'Your desk is ready, Maya','<p>Hi Maya,</p><p>Your account is set up. Here\'s the whole idea in three steps:</p><ol class="steps"><li>Drop your resume. We show you what an ATS reads in it.</li><li>Paste a job you want. We tie every ask in the posting to a line on your resume.</li><li>See what\'s missing before you apply, and fix it on the page.</li></ol><a class="cta" href="#">Paste your first job</a><p>The scan and matching are free. Questions? Just reply; this inbox is read by the two people who built Rejectly.</p><p style="margin:0">Ege and Alptekin</p>','You got this email because you made a Rejectly account. We only send emails about your account.');}},
+    {a:'9 · Fiş e-postası',url:'Mail',mail:1,h:'Satın alma e-postası, hesap sayfasındaki fişin aynısı.',p:'Konu: "10 credits added". Aynı daktilo fişi, aynı ince yazı: krediler hiç bitmez, 14 gün içinde iade. Turkuaz kutu ve "🎉" yok.',t:'Bitti. "‹ Rapor".',
+      v:function(){return mail(1,'10 credits added','<p>Hi Maya,</p><p>Thanks. Here\'s your receipt.</p><div class="rcpt2"><div class="k">BOUGHT · DEC 9, 2026</div><div class="r"><span>10 credits</span><em></em><span>$7.00</span></div><div class="r tot"><span>LEFT</span><em></em><span>17 credits</span></div></div><p>Each credit fixes or tailors a resume. Matching and letters stay free. Credits never expire; unused credits are refundable for 14 days. Just reply to this email.</p><a class="cta" href="#">Back to your jobs</a>','Rejectly is run by Bulbul Labs LLC. This is a receipt for a purchase on your account.');}}
+  ];
+  function mail(i,subj,body,foot){
+    var list=[['Rejectly','Your desk is ready, Maya','Hi Maya, Your account is set up…','Dec 5'],['Rejectly','10 credits added','Thanks. Here\'s your receipt…','9:41'],['Lakeside Career Center','Spring career fair','Booths are open for sign-up…','Dec 4']];
+    var order=i===1?[1,0,2]:[0,2,1].slice(0,2).concat([]);
+    if(i===0) order=[0,2];
+    return '<div class="mailapp"><div class="mlist"><h5>Inbox</h5>'+order.map(function(k){var m=list[k];return '<div class="mi'+(k===i?' on':'')+'"><b>'+m[0]+'<span>'+m[3]+'</span></b><i>'+m[1]+'</i>'+m[2]+'</div>';}).join('')+'</div>'+
+      '<div class="mread"><div class="mhead"><h4>'+subj+'</h4><b>Rejectly</b> &lt;hello@rejectly.pro&gt;<br>to maya.chen@mail.com</div><div class="mbody"><div class="wm">Rejectly<i></i></div>'+body+'</div><div class="mfoot">'+foot+'<br>Rejectly · <a href="#">rejectly.pro</a> · <a href="#">Privacy</a></div></div></div>';
+  }
+  var STEP=1, dev='desktop', tm;
+  function setStep(n){
+    STEP=n; var st=STEPS[n]; clearTimeout(tm);
+    app.classList.toggle('authv',!!(st.auth||st.anim)); $('aux').textContent=st.aux||'Create an account';
+    app.querySelector('.bar').style.display=st.mail?'none':'';
+    view.className=(st.sel?'sel':''); view.innerHTML=st.v(); desk.scrollTop=0;
+    desk.style.padding=st.mail?'0':'';
+    pill.style.display=st.pill?'':'none'; pane.innerHTML=st.pill||'';
+    pill.classList.toggle('mid',!!(st.auth||st.anim));
+    if(st.anim){ view.classList.add('auth'); pane.innerHTML=STEPS[2].pill; tm=setTimeout(function(){ view.classList.add('gone'); pill.classList.remove('mid'); app.classList.remove('authv'); pane.innerHTML=st.pill; tm=setTimeout(function(){ view.classList.add('in'); },150); },700); }
+    $('url').textContent=st.url;
+    $('cn').textContent=n; $('ca').textContent=st.a; $('ch').textContent=st.h; $('cp').innerHTML=st.p; $('ct').textContent=st.t;
+    $('prev').disabled=n===1; $('next').disabled=n===STEPS.length-1;
+    [].forEach.call($('dots').children,function(d,i){d.classList.toggle('on',i===n-1);});
+  }
+  for(var i=1;i<STEPS.length;i++){ var d=document.createElement('i'); d.dataset.n=i; d.onclick=function(){ setStep(+this.dataset.n); }; $('dots').appendChild(d); }
+  $('prev').onclick=function(){ if(STEP>1) setStep(STEP-1); };
+  $('next').onclick=function(){ if(STEP<STEPS.length-1) setStep(STEP+1); };
+  var DEV={desktop:{w:1440,h:900,cls:'mac',bezel:0,chrome:40},ipad:{w:744,h:1133,cls:'tab',bezel:18,chrome:0},iphone:{w:402,h:874,cls:'phone',bezel:14,chrome:0}};
+  var q=new URLSearchParams(location.search); if(DEV[q.get('dev')]) dev=q.get('dev');
+  var stage=$('stage'),inner=$('stageInner'),device=$('device'),screen=$('screen');
+  function press(a,v){document.querySelectorAll('.studio button[data-'+a+']').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset[a]==v));});}
+  function fit(){ var dd=DEV[dev],tw=dd.w+dd.bezel*2,th=dd.h+dd.bezel*2+dd.chrome;
+    var sc=Math.min(1,stage.clientWidth/tw,Math.max(420,window.innerHeight*.82)/th);
+    device.className='device '+dd.cls; app.dataset.dev=dev; screen.style.width=dd.w+'px'; screen.style.height=dd.h+'px';
+    device.style.transform='scale('+sc+')'; inner.style.width=(tw*sc)+'px'; inner.style.height=(th*sc)+'px'; press('dev',dev); }
+  document.querySelectorAll('.studio button[data-dev]').forEach(function(b){b.onclick=function(){dev=b.dataset.dev;fit();setStep(STEP);};});
+  if(window.ResizeObserver){ new ResizeObserver(fit).observe(stage); }
+  fit(); setStep(Math.min(STEPS.length-1,Math.max(1,parseInt(q.get('step'),10)||1)));
+})();
+</script></body></html>

@@ -82,6 +82,8 @@ export interface GeneratedCV {
   photoUrl?: string;
   themeColor?: string;
   colorTemplate?: string;
+  /** "compact": the PDF is set with tighter spacing from the start (the builder's Compact look). */
+  density?: "compact";
   /** Locale the CV is written in (e.g. "en", "tr"). Older CVs don't have it. */
   language?: string;
 }

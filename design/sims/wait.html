@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rejectly · Eşleşme anı</title>
+<meta name="claude:search" content="Simulation of a job-matching screen: a pasted job posting is distilled into its asks, which then tie themselves by pencil threads to the lines of a resume that answer them. Step-by-step walk with device switcher for laptop, tablet and phone.">
+<link rel="stylesheet" href="base.css">
+<style>
+/* THE MATCH, MADE VISIBLE
+   1. No wait screen. The moment you paste, you are on the job page: your resume is the sheet, the band is clipped on.
+   2. The posting distils in front of you: the "about us", benefits and legal lines fall away; their asks stay. Real, instant, no model.
+   3. Words you share light up on both sides while the model reads. Then the asks fly to their lines and tie their threads.
+   4. No resume yet: the asks wait with loose threads, hanging toward an empty sheet. Drop a resume and they tie. */
+:root { --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", sans-serif; }
+.jobB { grid-template-rows: auto; }
+.verdict h2 { min-height: 2.4em; transition: color .3s; }
+.vsub { transition: opacity .3s; }
+/* the posting, raw, in the margin */
+.post { position: relative; font: 400 13px/1.5 var(--font-ui); color: var(--ink-3); margin-top: 22px; }
+.post .pl { overflow: hidden; max-height: 120px; margin: 0 0 6px; transition: max-height .7s var(--ease), opacity .45s, margin .7s var(--ease), font-size .6s var(--ease), color .5s, transform .6s var(--ease); }
+.post .pl.h { font-weight: 600; color: var(--ink-2); margin-top: 12px; }
+.post .pl.co { font: 600 15px var(--font-ui); color: var(--ink); }
+.post .pl[data-a] { position: relative; padding-left: 14px; }
+.post .pl[data-a]::before { content: "•"; position: absolute; left: 2px; }
+.post.distil .pl:not([data-a]) { max-height: 0; opacity: 0; margin: 0; }
+.post.distil .pl[data-a] { font: 500 15.5px/1.42 var(--font-ui); color: var(--ink); margin: 0 0 14px; padding-left: 0; }
+.post.distil .pl[data-a]::before { content: "“"; left: -.5em; color: var(--pencil); }
+.post.distil .pl[data-a]::after { content: "”"; color: var(--pencil); }
+.post .cut { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(rgba(243,244,241,0), var(--desk)); pointer-events: none; transition: opacity .4s; }
+.post.distil .cut { opacity: 0; }
+/* highlighter sweeps: shared words light on both sides while the model reads */
+.post mark.y, .sheet.unlit mark { background-size: 0% 100%; background-repeat: no-repeat; transition: background-size .5s var(--ease); }
+.post mark.y { background-image: linear-gradient(transparent 54%, var(--hl) 54%, var(--hl) 94%, transparent 94%); background-color: transparent; }
+.sheet.unlit mark { background-image: linear-gradient(transparent 52%, rgba(255,225,77,.9) 52%, rgba(255,225,77,.9) 94%, transparent 94%); background-color: transparent; }
+.post mark.y.on, .sheet.unlit mark.on { background-size: 100% 100%; }
+.post u.no { background: none; padding: 0; }
+/* the grade waits: a pencil circle, not yet drawn in pen */
+.gr.wait { color: var(--pencil); opacity: .55; }
+.gr.wait svg path { stroke-dasharray: .03 .035; stroke-width: 1.6; }
+.gr.wait b { font-size: 22px !important; color: var(--pencil); font-weight: 500; }
+/* the empty sheet: where your resume goes */
+.sheet.empty { background: rgba(255,255,255,.5); box-shadow: none; outline: 2px dashed var(--slot); outline-offset: -2px; min-height: 880px; display: grid; place-items: center; text-align: center; transition: background .25s, outline-color .25s; }
+.sheet.empty .drop { display: grid; justify-items: center; gap: 10px; font-family: var(--font-ui); margin-top: -40px; }
+.sheet.empty .doc { width: 64px; height: 80px; border-radius: 4px; background: #fff; box-shadow: var(--sheet-sh); position: relative; margin-bottom: 8px; }
+.sheet.empty .doc i { position: absolute; left: 12px; height: 4px; border-radius: 2px; background: rgba(13,14,16,.1); }
+.sheet.empty .drop b { font: 600 22px/1.2 var(--font-ui); color: var(--ink); letter-spacing: -.02em; }
+.sheet.empty .drop span { font-size: 15px; color: var(--ink-3); max-width: 300px; line-height: 1.45; }
+.sheet.empty.over { background: #fff; outline: 2px solid rgba(13,14,16,.55); box-shadow: 0 0 0 8px rgba(255,225,77,.35); }
+.sheet.empty.over .doc { animation: bob 1s var(--ease) infinite alternate; }
+@keyframes bob { to { transform: translateY(-8px) rotate(-3deg); } }
+.sheet.empty.no { animation: shake .45s var(--ease); outline-color: var(--pen); }
+@keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(6px); } }
+/* loose threads: asks waiting for lines */
+.threads.loose path { opacity: .6; }
+.threads .open { fill: none !important; stroke: var(--pencil); stroke-width: 1; opacity: .8 !important; }
+.threads.taut path { stroke-dasharray: none; opacity: .75; }
+/* the resume inks in when it arrives */
+.sheet.inking > * { animation: ink .55s var(--ease) both; }
+/* the band flies in from the pill */
+.ma.fly { transition: none !important; }
+.ma .nt { transition-delay: .5s; }
+.marg > .ma.miss .nt { max-height: 80px; opacity: 1; }
+.app:not([data-dev="desktop"]) .marg > .ma.miss { display: block; }
+/* the pill holds the paste */
+.pill.paste { border-radius: 26px; padding: 14px 14px 14px 20px; }
+.pill.paste .pane { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px; }
+.pill.paste textarea { grid-column: 1 / -1; width: 100%; height: 150px; resize: none; border: 0; outline: 0; background: rgba(255,255,255,.55); border-radius: 14px; padding: 12px 14px; font: 400 13.5px/1.5 var(--font-ui); color: var(--ink-2); box-shadow: inset 0 0 0 .5px rgba(13,14,16,.12); }
+.pill.paste .tx small { display: block; }
+.vstat { margin-top: 14px; display: flex; align-items: center; gap: 10px; font: 500 13.5px var(--font-ui); color: var(--ink-3); }
+.vstat i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--pencil); border-top-color: transparent; animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.app:not([data-dev="desktop"]) .post .cut { display: none; }
+.app:not([data-dev="desktop"]) .sheet.empty { min-height: 520px; }
+.app[data-dev="iphone"] .sheet.empty .drop b { font-size: 20px; }
+.app:not([data-dev="desktop"]) .inote { animation: ink .5s var(--ease) both; }
+@media (prefers-reduced-motion: reduce) { .post .pl, .ma, .threads path { transition: none !important; animation: none !important; } }
+</style></head>
+<body><div class="wrap">
+  <header class="studio">
+    <h1>Rejectly · Eşleşme anı <span>bekleme sayfası yok: ilan, gözünün önünde CV'ne bağlanır</span></h1>
+    <div class="controls">
+      <a class="nav prev" href="index.html" style="text-decoration:none">‹ Rapor</a>
+      <button class="nav prev" id="prev" type="button">‹ Geri</button><span class="dots" id="dots"></span><button class="nav" id="next" type="button">İleri ›</button>
+      <span style="flex:1"></span>
+      <div class="seg" role="group" aria-label="Cihaz"><button data-dev="desktop">MacBook Air</button><button data-dev="ipad">iPad mini</button><button data-dev="iphone">iPhone 16 Pro</button></div>
+    </div>
+    <div class="cap"><div class="n" id="cn">1</div><div class="act" id="ca"></div><h2 id="ch"></h2><p id="cp"></p><p class="try" id="ct"></p></div>
+  </header>
+  <div class="stage" id="stage"><div class="stage-inner" id="stageInner"><div class="device mac" id="device">
+    <div class="chrome"><i></i><i></i><i></i><span id="url">rejectly.pro/jobs</span></div><div class="island"></div>
+    <div class="screen" id="screen">
+      <div class="app" lang="en" id="app" data-view="wallet">
+        <header class="bar">
+          <span class="mark">Rejectly<i></i></span>
+          <button class="back glass" id="back" type="button"><svg viewBox="0 0 18 18"><path d="M11 3L5 9l6 6"/></svg>Jobs</button>
+          <nav class="index glass"><a href="#">Desk</a><a href="#">Resumes</a><a href="#" aria-current="page">Jobs</a><a href="#">Letters</a></nav>
+          <span class="me glass"><span class="cr"><b>2</b> credits</span><span class="av">M</span></span>
+        </header>
+        <div class="desk" id="desk">
+          <div class="col" id="vWallet">
+            <div class="hd"><h1 id="wh">Corvid Logistics is one letter away.</h1><p id="wp">3 jobs, the closest to done on top. <u>Paste a posting</u> <span class="paste-k">⌘V</span></p></div>
+            <div class="wallet" id="wallet"></div>
+          </div>
+          <div class="jobB" id="vJob" hidden></div>
+        </div>
+        <div class="edge" id="edge"></div>
+        <div class="pill glass" id="pill"><div class="pane" id="pane"></div></div>
+      </div>
+    </div>
+  </div></div></div>
+
+  <section class="notes">
+    <h2>Fikir <small>neden bekleme sayfası yok</small></h2>
+    <ol>
+      <li><b>Bugün iki bekleme var, ikisi de boş.</b> CV'si olan kullanıcı ilanı yapıştırınca hap ~10 saniye "Matching" der, sonra sayfa değişir. CV'si olmayan ise ayrı bir bekleme sayfasına gider; CV gelince düzen zıplar. İkisi de kullanıcıya hiçbir şey anlatmıyor.</li>
+      <li><b>Yeni: yapıştırdığın an iş sayfasındasın.</b> Bekleme sayfası diye bir şey yok. CV'n kâğıt, bant üstüne iliştirilmiş: sonuç gelince hiçbir şey yer değiştirmez, yalnızca kalem ipleri bağlanır.</li>
+      <li><b>İlan gözünün önünde damıtılır.</b> Yapıştırdığın metnin tamamı kenarda görünür, sonra "hakkımızda", yan haklar ve hukuki satırlar eriyip gider; geriye yalnızca istekler kalır. Bu animasyon süs değil: gerçekten yapılan iş (ilanın listelerini okumak), tarayıcıda, anında, modelsiz. "Brightline 8 şey istiyor. Gerisi kendileri hakkında." Bir cümleyle kullanıcı ürünün ne yaptığını anlar.</li>
+      <li><b>Model okurken sayfa yaşar, ama yalan söylemez.</b> İki tarafta da geçen kelimeler (Tableau, SQL) sarı kalemle çizilir: bu da tarayıcıda gerçekten hesaplanır. Sahte ilerleme çubuğu yok. Sonuç geldiğinde istekler tek bir hareketle satırlarına uçar, ipler bağlanır, karşılığı olmayanlar en üste çıkıp kırmızıya döner, skor kalemle daire içine alınır.</li>
+      <li><b>CV yoksa: sarkan ipler.</b> İstekler kenarda, ipleri boş kâğıda doğru sarkıyor, uçları boşta. Kullanıcıya ne yapacağını söyleyen tek şey bu görüntü: "bu iplerin bağlanacağı bir CV lazım". Dosyayı sürükleyince ipler gerilir; bırakınca CV mürekkeplenir ve ipler bağlanır.</li>
+      <li><b>Steve Jobs testi.</b> Ekranda yeni bir parça yok: bant, kâğıt, kenar, ip, hap. Bekleme, ürünün kendisini gösteren bir demo oldu.</li>
+    </ol>
+    <h2>Koda geçerken <small>gerçekte nasıl çalışır</small></h2>
+    <ul>
+      <li>"Match it" anında bir iş kaydı açar ve <code>/jobs/[id]</code>'ye geçer (bugün CV yoksa da böyle). Sayfa eşleşme sürerken "matching" durumunda açılır; <code>postingAsks</code> tarayıcıda çalışır, ortak kelimeler de.</li>
+      <li>Eşleşme bitince aynı sayfa sonucu alır; URL değişmez, sayfa yeniden yüklenmez. <code>/jobs/wait</code> kaldırılır.</li>
+      <li>İlanda liste yoksa (3'ten az istek): damıtma yapılmaz; kenarda ilanın ilk satırları kalır ve model istekleri çıkarınca onlar yerleşir.</li>
+      <li>Hareket azaltma açıksa: damıtma ve uçuş yok, sonuç doğrudan görünür.</li>
+    </ul>
+  </section>
+</div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var CIRC='<svg viewBox="0 0 92 74"><path pathLength="1" d="M58 8 C 30 2, 6 14, 6 38 C 6 60, 34 70, 56 66 C 80 62, 90 44, 84 26 C 79 12, 62 4, 44 6"/></svg>';
+  var WALLET=[
+    {co:"Corvid Logistics",role:"Jr. Business Analyst",loc:"Austin, TX",g:86,step:2,st:"Write the letter"},
+    {co:"Fennel &amp; Co.",role:"Marketing Analyst",loc:"Remote, US",g:71,step:1,st:"Tailor it"},
+    {co:"Harbor &amp; Pine",role:"Operations Analyst",loc:"Boston, MA",g:81,step:3}
+  ];
+  var ASKS=[
+    {h:'Own <mark class="y">weekly</mark> dashboards in <mark class="y">Tableau</mark> and <u class="no">Looker</u> for the care team',to:'r-exp1',nt:'Looker isn\'t on your resume.',pen:1},
+    {h:'Write <mark class="y">SQL</mark> against our claims warehouse',to:'r-sk',nt:'Only your skills list shows it. A line where you used SQL would be stronger.'},
+    {h:'Design and read <u class="no">A/B tests</u> on patient outreach',nt:'Not on your resume. Tailoring won\'t write it in.',pen:1},
+    {h:'<u class="no">Present findings</u> to clinic managers every other week',nt:'The closest is “wrote up action items.” That isn\'t presenting.',pen:1},
+    {h:'<u class="no">1+ year</u> working with <mark class="y">SQL</mark> and <mark class="y">Python</mark>',to:'r-sk',nt:'One internship, June to August 2026.',pen:1},
+    {h:'Clear <mark class="y">reporting</mark> for non-technical teams',to:'r-exp1',nt:'Weekly reports for a sales team of 8.'},
+    {h:'Comfort with <mark class="y">Excel</mark>; healthcare data is a plus',to:'r-sk',nt:'Healthcare data is a plus, not a must.'},
+    {h:'A degree in <mark class="y">Economics</mark>, Statistics or similar',to:'r-edu',nt:'B.S. Economics, May 2026.'}
+  ];
+  /* the posting as pasted; a = index into ASKS */
+  var POST=[
+    {t:'Brightline Health',c:'co'},
+    {t:'Data Analyst · Chicago, IL (Hybrid)'},
+    {t:'About Brightline',c:'h'},
+    {t:'Brightline Health runs 40 primary care clinics across the Midwest. Our analytics team turns visit, claims and outreach data into decisions our care teams can act on the same week.'},
+    {t:'What you\'ll do',c:'h'},{a:0},{a:1},{a:2},{a:3},
+    {t:'What we\'re looking for',c:'h'},{a:4},{a:5},{a:6},{a:7},
+    {t:'Benefits',c:'h'},
+    {t:'• Medical, dental and vision from day one'},{t:'• 401(k) with a 4% match'},{t:'• Hybrid: three days a week in our Chicago office'},
+    {t:'Brightline Health is an equal opportunity employer. We welcome applicants of every background and will provide reasonable accommodations on request.'}
+  ];
+  var RAW=POST.map(function(p){ return p.a!=null?'• '+ASKS[p.a].h.replace(/<[^>]+>/g,''):p.t; }).join('\n');
+  var WORDS=RAW.split(/\s+/).filter(Boolean).length;
+  var D={view:'wallet',paste:false,phase:'',resume:'yes',hot:-1,over:false,err:false};
+  var S=JSON.parse(JSON.stringify(D));
+  var app=$('app'), desk=$('desk');
+  var narrow=function(){ return app.dataset.dev!=='desktop'; };
+  var scale=function(){ return $('screen').getBoundingClientRect().width/$('screen').offsetWidth; };
+  var timers=[]; function later(f,ms){ timers.push(setTimeout(f,ms)); } function clearT(){ timers.forEach(clearTimeout); timers=[]; }
+
+  function renderWallet(){
+    var W=$('wallet'); W.innerHTML='';
+    WALLET.forEach(function(j,i){
+      var b=document.createElement('div'); b.className='pass'+(i===0?' front':'')+(j.step===3?' done':'');
+      var L=[["Matched","Their asks, marked"],["Tailored","Your resume, their words"],["Ready","Resume and letter"]];
+      var tr=L.map(function(l,k){var c=k<j.step?'done':k===j.step?'next':'';return '<span class="'+c+'">'+l[0]+'<small>'+l[1]+'</small></span>';}).join('');
+      b.innerHTML='<span class="open">Open ›</span><div class="top"><span class="nm"><b>'+j.co+'</b><i>'+j.role+' · '+j.loc+'</i></span><span class="st">'+(j.step===3?'Ready':j.st+' next')+'</span><span class="gr'+(j.g>=80?' ok':'')+'">'+CIRC+'<b>'+j.g+'</b></span></div><div class="more"><div class="track">'+tr+'</div></div>';
+      W.appendChild(b);
+    });
+  }
+  function noteFor(id){
+    if(!narrow()||S.phase!=='done') return '';
+    return ASKS.filter(function(a){return a.to===id;}).map(function(a){return '<span class="inote">'+a.h+'</span>';}).join('');
+  }
+  function resumeContent(){
+    var nt=noteFor, tg=function(id){ return 'class="tg" id="'+id+'"'; };
+    return '<h3>Maya Chen</h3><div class="ct">maya.chen@mail.com • (555) 014-2290 • Lakeside, CA • linkedin.com/in/mayachen</div>'+
+      '<h4>Summary</h4><p>Economics graduate with hands-on experience building weekly sales reports in Tableau and cleaning CRM data. Comfortable with SQL, Python and Excel, and with explaining numbers to people who don\'t live in spreadsheets.</p>'+
+      '<h4>Experience</h4><div class="row">Data Analyst Intern <span>June 2026 – August 2026</span></div><div class="sub">Halden Analytics · Lakeside, CA</div><ul>'+
+        (narrow()&&S.phase==='done'?'<li class="nb">'+nt('r-exp1')+'</li>':'')+
+        '<li><span '+tg('r-exp1')+'>Helped build <mark>weekly</mark> sales <mark>reports</mark> in <mark>Tableau</mark> for a team of 8</span></li>'+
+        '<li>Handled data entry for 12,000 CRM records and flagged duplicates for the sales team</li>'+
+        '<li>Attended client meetings and wrote up action items for the account manager</li></ul>'+
+      '<div class="row">Marketing Society Volunteer <span>September 2024 – May 2026</span></div><div class="sub">Lakeside University · Lakeside, CA</div><ul><li>Ran the society\'s social media accounts and planned the posting calendar</li></ul>'+
+      '<h4>Projects</h4><div class="row">Churn prediction <span>Group project</span></div><ul><li>Built a predictive model in Python to flag customers likely to churn</li><li>Built data visualizations in Python for coursework</li></ul>'+
+      '<h4>Education</h4>'+nt('r-edu')+'<div class="row"><span '+tg('r-edu')+' style="color:#111;font-size:inherit">B.S. <mark>Economics</mark></span><span>May 2026</span></div><div class="sub">Lakeside University, Lakeside, CA</div>'+
+      '<h4>Skills</h4>'+nt('r-sk')+'<p><span '+tg('r-sk')+'><mark>SQL</mark> • <mark>Python</mark> • Tableau • <mark>Excel</mark></span></p>'+
+      '<h4>Languages</h4><p>English (Native) • Mandarin (Conversational)</p>';
+  }
+  function band(){ return '<div class="band" id="band"><b>Brightline Health</b><i>Data Analyst · Chicago, IL</i></div>'; }
+  function grade(){
+    if(S.phase==='done') return '<button class="pgr" id="pgr" type="button"><span class="gr draw">'+CIRC+'<b>69</b></span></button>';
+    if(S.resume!=='yes') return '';
+    return '<span class="pgr" aria-hidden="true"><span class="gr wait">'+CIRC+'<b>…</b></span></span>';
+  }
+  function sheet(){
+    if(S.resume==='none'||S.resume==='err') return '<article class="sheet empty'+(S.over?' over':'')+(S.err?' no':'')+'" id="sheet">'+band()+'<div class="drop"><div class="doc"><i style="top:14px;width:26px"></i><i style="top:24px;width:40px"></i><i style="top:32px;width:36px"></i><i style="top:40px;width:40px"></i><i style="top:50px;width:30px"></i><i style="top:58px;width:38px"></i></div><b>'+(S.over?'Drop it.':'Your resume goes here.')+'</b><span>'+(S.over?'Each ask ties to the line that answers it.':'Drop it on this page, or choose a file. PDF or Word.')+'</span></div></article>';
+    return '<article class="sheet'+(S.phase!=='done'?' unlit':'')+(S.resume==='ink'?' inking':'')+'" id="sheet">'+band()+grade()+resumeContent()+'</article>';
+  }
+  function verdict(){
+    var h, sub, stat='';
+    if(S.phase==='raw'){ h='Brightline Health'; sub='Reading the posting.'; }
+    else if(S.phase==='done'){ h='Four things they ask for aren\'t on your resume.'; sub=''; }
+    else { h='Brightline asks for 8 things.'; sub='We read all '+WORDS+' words. The rest is about them.';
+      if(S.resume==='none'||S.resume==='err') sub+=' Add your resume and each one finds its line.';
+      if(S.phase==='find') stat='<div class="vstat"><i></i>Looking for each one on your resume</div>';
+      if(S.resume==='ink') stat='<div class="vstat"><i></i>Reading your resume</div>'; }
+    return '<div class="verdict" id="verdict"><h2>'+h+'</h2>'+(sub?'<p class="vsub">'+sub+'</p>':'')+stat+'</div>';
+  }
+  function renderJob(){
+    var J=$('vJob'), h='<div class="marg" id="marg">'+verdict();
+    if(S.phase!=='done'){
+      h+='<div class="post'+(S.phase!=='raw'?' distil':'')+'" id="post">'+POST.map(function(p){
+        if(p.a!=null) return '<div class="pl" data-a="'+p.a+'">'+ASKS[p.a].h+'</div>';
+        return '<div class="pl'+(p.c?' '+p.c:'')+'">'+p.t+'</div>'; }).join('')+'<div class="cut"></div></div>';
+    } else {
+      ASKS.forEach(function(a,i){ if(!narrow()||!a.to) h+='<div class="ma'+(a.to?'':' miss')+'" data-i="'+i+'"'+(a.to?' data-to="'+a.to+'"':'')+'><span class="q">'+a.h+'</span><span class="nt'+(a.pen?' pen':'')+'">'+a.nt+'</span></div>'; });
+    }
+    h+='</div><div class="stack" id="stack">';
+    if(S.resume==='yes'&&S.phase==='done') h+='<button class="ulab glass" type="button"><svg viewBox="0 0 18 18"><path d="M5 2.5h6l3 3v10H5z"/><path d="M11 2.5v3h3"/></svg>Letter</button>';
+    if(S.resume!=='none'&&S.resume!=='err') h+='<div class="under dash"></div>';
+    h+=sheet()+'</div><svg class="threads" id="threads"></svg>';
+    J.innerHTML=h;
+    requestAnimationFrame(function(){ layout(); });
+  }
+  function rel(el){ var j=$('vJob').getBoundingClientRect(), r=el.getBoundingClientRect(), s=scale(); return {x:(r.left-j.left)/s,y:(r.top-j.top)/s,w:r.width/s,h:r.height/s}; }
+  /* desktop: misses at the top, then each ask level with the line that answers it */
+  function layout(){
+    var T=$('threads'); if(!T) return; T.innerHTML=''; T.setAttribute('class','threads');
+    var marg=$('marg'); if(!marg) return;
+    if(S.phase!=='done'){ if(!narrow()&&(S.resume==='none'||S.resume==='err'||S.resume==='over')&&S.phase==='list') loose(); return; }
+    var m=rel(marg), last=$('verdict').offsetHeight+24, out='';
+    marg.querySelectorAll('.ma.miss').forEach(function(el){ el.style.position='absolute'; el.style.left='0'; el.style.right='0'; el.style.top=last+'px'; last+=el.offsetHeight+18; });
+    if(narrow()){ marg.style.minHeight=last+'px'; return; }
+    last+=16;
+    var items=[].map.call(marg.querySelectorAll('.ma[data-to]'),function(el){ var t=rel($(el.dataset.to)); return {el:el,t:t,want:t.y-m.y+t.h/2-11}; });
+    items.sort(function(a,b){return a.want-b.want;});
+    items.forEach(function(it){ var y=Math.max(it.want,last); it.el.style.position='absolute'; it.el.style.left='0'; it.el.style.right='0'; it.el.style.top=y+'px'; last=y+it.el.offsetHeight+16; });
+    marg.style.minHeight=last+'px';
+    var s=scale(), j=$('vJob').getBoundingClientRect();
+    items.forEach(function(it,k){
+      var q=it.el.querySelector('.q'), rg=document.createRange(); rg.selectNodeContents(q); var L=rg.getClientRects(), ll=L[L.length-1];
+      var x1=(ll.right-j.left)/s+14, y1=(ll.top-j.top)/s+ll.height/s/2, x2=it.t.x-8, y2=it.t.y+10, c=Math.max(30,(x2-x1)*.5);
+      out+='<g><path d="M'+x1+' '+y1+' C'+(x1+c)+' '+y1+', '+(x2-c)+' '+y2+', '+x2+' '+y2+'"/><circle cx="'+x2+'" cy="'+y2+'" r="2.2"/></g>';
+    });
+    T.innerHTML=out;
+  }
+  /* no resume yet: each ask's thread hangs toward the empty sheet */
+  function loose(){
+    var T=$('threads'), sh=$('sheet'); if(!sh) return; var r=rel(sh), s=scale(), j=$('vJob').getBoundingClientRect(), out='';
+    $('post').querySelectorAll('.pl[data-a]').forEach(function(el,k){
+      var rg=document.createRange(); rg.selectNodeContents(el); var L=rg.getClientRects(), ll=L[L.length-1]; if(!ll) return;
+      var x1=(ll.right-j.left)/s+14, y1=(ll.top-j.top)/s+ll.height/s/2;
+      if(S.over){ var tx=r.x+34, ty=r.y+190+k*58, c=Math.max(20,(tx-x1)*.5);
+        out+='<g><path d="M'+x1+' '+y1+' C'+(x1+c)+' '+y1+', '+(tx-c)+' '+ty+', '+tx+' '+ty+'"/><circle cx="'+tx+'" cy="'+ty+'" r="2.2"/></g>'; return; }
+      /* slack: out a little, then it droops and ends in an open loop, untied */
+      var len=26+((k*37)%3)*10, ex=x1+len, ey=y1+18+((k*23)%3)*5;
+      out+='<g><path d="M'+x1+' '+y1+' C'+(x1+len*.7)+' '+(y1-2)+', '+(ex+4)+' '+(ey-12)+', '+ex+' '+ey+'"/><circle class="open" cx="'+ex+'" cy="'+(ey+3)+'" r="3"/></g>';
+    });
+    T.innerHTML=out; T.setAttribute('class','threads '+(S.over?'taut':'loose'));
+  }
+  /* the shared words light up, one by one, on both sides */
+  function sweep(){
+    var pm=[].slice.call(document.querySelectorAll('.post mark.y')), sm=[].slice.call(document.querySelectorAll('.sheet.unlit mark'));
+    pm.forEach(function(m,i){ later(function(){ m.classList.add('on'); var w=m.textContent.toLowerCase(); sm.forEach(function(x){ if(x.textContent.toLowerCase()===w) x.classList.add('on'); }); },i*240); });
+    return pm.length*240;
+  }
+  /* the answer lands: every ask flies from the list to its place */
+  function land(){
+    var from={}; document.querySelectorAll('.post .pl[data-a]').forEach(function(el){ var r=el.getBoundingClientRect(); from[el.dataset.a]={x:r.left,y:r.top}; });
+    S.phase='done'; render();
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      var s=scale();
+      document.querySelectorAll('.marg .ma').forEach(function(el,k){ var f=from[el.dataset.i]; if(!f) return; var r=el.getBoundingClientRect();
+        el.animate([{transform:'translate('+((f.x-r.left)/s)+'px,'+((f.y-r.top)/s)+'px)'},{transform:'none'}],{duration:620,delay:k*45,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}); });
+      document.querySelectorAll('.marg .ma.miss .q').forEach(function(q){ q.animate([{color:'#0D0E10'},{color:'#0D0E10',offset:.6},{color:'#0D0E10'}],{duration:900}); });
+      var T=$('threads'); if(T){ T.querySelectorAll('path').forEach(function(p,k){ var L=p.getTotalLength(); p.style.setProperty('--len',L); p.style.animationDelay=(.55+k*.08)+'s'; }); T.classList.add('draw'); }
+    }); });
+  }
+  function run(kind){
+    clearT();
+    if(kind==='match'){
+      S.view='job'; S.paste=false; S.phase='raw'; S.resume='yes'; render(); flyBand();
+      later(function(){ S.phase='list'; $('post').classList.add('distil'); $('verdict').outerHTML=verdict(); },1100);
+      later(function(){ S.phase='find'; $('verdict').outerHTML=verdict(); renderPill(); var t=sweep(); later(function(){ land(); renderPill(); if(STEP<3) setStep(3,true); },t+1800); },2400);
+    }
+    if(kind==='drop'){
+      S.over=false; S.err=false; S.resume='ink'; S.phase='list'; render();
+      later(function(){ S.phase='find'; S.resume='yes'; render(); var t=sweep(); later(function(){ land(); renderPill(); if(STEP<8) setStep(8,true); },t+1600); },1500);
+    }
+  }
+  function flyBand(){
+    var p=$('pill').getBoundingClientRect(), b=$('band'); if(!b) return; var r=b.getBoundingClientRect(), s=scale();
+    b.animate([{transform:'translate('+((p.left-r.left)/s)+'px,'+((p.top-r.top)/s)+'px)',opacity:.2},{transform:'none',opacity:1}],{duration:600,easing:'cubic-bezier(.2,.8,.2,1)'});
+    var sh=$('sheet'); if(sh) sh.animate([{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{duration:550,easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
+  function renderPill(){
+    var P=$('pane'), pill=$('pill'), h=''; pill.classList.toggle('paste',S.view==='wallet'&&S.paste);
+    if(S.view==='wallet'&&S.paste) h='<textarea id="ta" aria-label="Job posting">'+RAW+'</textarea><span class="tx"><b>Brightline Health · Data Analyst</b><small>'+WORDS+' words. Matching is free.</small></span><button class="btn" data-a="match" type="button">Match it</button>';
+    else if(S.view==='wallet') h='<span class="tx"><b>Paste a job posting.</b><small>We mark what it asks for against your resume. Free.</small></span><button class="btn" data-a="paste" type="button">Paste</button>';
+    else if(S.err) h='<span class="tx"><b class="err">That\'s a picture.</b><small>We need the PDF or Word file of your resume.</small></span><button class="btn" data-a="choose" type="button">Choose a file</button>';
+    else if(S.resume==='none') h='<span class="tx"><b>Now your resume, to tie their asks.</b><small class="hide-p">Drop it anywhere on the page. PDF or Word. Free.</small></span><button class="btn" data-a="choose" type="button">Choose a file</button>';
+    else if(S.resume==='ink') h='<span class="tx busy"><b>Reading your resume</b><small>Then each ask finds its line.</small></span><div class="prog"><i></i></div>';
+    else if(S.phase!=='done') h='<span class="tx busy"><b>Matching</b><small>About 10 seconds. Free.</small></span><div class="prog"><i></i></div>';
+    else h='<span class="tx"><b>Tailor it to their words.</b><small>Rewords what\'s true. Won\'t add the four.</small></span><button class="btn" type="button">Tailor it <small>1 credit</small></button>';
+    P.innerHTML=h;
+    P.querySelectorAll('[data-a]').forEach(function(b){ b.onclick=function(){ act(b.dataset.a); }; });
+  }
+  function act(a){
+    if(a==='paste'){ S.paste=true; renderPill(); if(STEP===1) setStep(2,true); return; }
+    if(a==='match'){ run('match'); return; }
+    if(a==='choose'){ run('drop'); if(STEP<7) setStep(7,true); return; }
+  }
+  function render(){
+    app.dataset.view=S.view; $('vWallet').hidden=S.view!=='wallet'; $('vJob').hidden=S.view!=='job';
+    $('url').textContent=S.view==='job'?'rejectly.pro/jobs/brightline-health':'rejectly.pro/jobs';
+    if(S.view==='job') renderJob(); renderPill(); edge();
+  }
+  function edge(){ $('edge').classList.toggle('on',desk.scrollTop>8); }
+  desk.addEventListener('scroll',edge);
+  $('back').onclick=function(){ clearT(); S.view='wallet'; S.paste=false; render(); };
+  /* drag a file over the page (simulated by hovering the empty sheet) */
+  app.addEventListener('mouseover',function(e){ if(S.resume==='none'&&!S.over&&e.target.closest('.sheet.empty')){ S.over=true; var sh=$('sheet'); sh.classList.add('over'); sh.querySelector('b').textContent='Drop it.'; sh.querySelector('.drop span').textContent='Each ask ties to the line that answers it.'; layout(); } });
+  app.addEventListener('mouseout',function(e){ if(S.over&&S.resume==='none'&&!e.relatedTarget?.closest?.('.sheet.empty')){ S.over=false; renderJob(); } });
+  app.addEventListener('click',function(e){ if(S.resume==='none'&&e.target.closest('.sheet.empty')){ run('drop'); if(STEP<7) setStep(7,true); } });
+
+  var STEPS=[null,
+    {a:'1 · Cüzdan',h:'Yeni bir ilan: yapıştır.',p:'Onaylı cüzdan. Haptaki "Paste"e ya da ⌘V\'ye basınca hap ilanı tutacak kadar büyür.',t:'Haptaki "Paste"e dokun.',s:{view:'wallet'}},
+    {a:'2 · İlan hapta',h:'Yapıştırdığın ilan hapın içinde; firma ve rol satırından okunur.',p:'"Brightline Health · Data Analyst, '+WORDS+' words. Matching is free." Bugün bu noktadan sonra ~10 saniye "Matching" yazar, sonra sayfa değişir.',t:'"Match it".',s:{view:'wallet',paste:true}},
+    {a:'3 · Bekleme yok: iş sayfasındasın',h:'Bant hapın içinden kâğıda uçar. Ekran senin CV\'n; kenarda ilanın tamamı.',p:'Sonra ilan damıtılır: "hakkımızda", yan haklar, hukuki satırlar erir, istekler kalır ve büyür. <b>"Brightline asks for 8 things. We read all '+WORDS+' words. The rest is about them."</b> Ortak kelimeler iki tarafta da sarıyla çizilir. Sonuç gelince istekler satırlarına uçar, ipler bağlanır, karşılığı olmayanlar en üste kırmızıyla çıkar, skor kalemle çizilir. Sayfa yeniden yüklenmez: sonuç, onaylı iş sayfasının ta kendisi.',t:'Baştan izlemek için "Tekrar oynat".',s:{view:'job'},run:'match'},
+    {a:'4 · Sonuç, aynı yerde',h:'İş sayfası, onaylı haliyle. Hiçbir şey zıplamadı.',p:'Kâğıt, bant, kenar başından beri yerindeydi. Bekleme boyunca öğrendiğin her şey (8 istek, ortak kelimeler) sonuçta da aynı yerde duruyor.',t:'İleri: CV\'si olmayan kullanıcı.',s:{view:'job',phase:'done'}},
+    {a:'5 · CV yoksa: sarkan ipler',h:'İlk kez gelen biri, CV\'sini yüklemeden ilan yapıştırdı.',p:'Aynı sayfa. Kâğıdın yeri kesik çizgili ve boş. İstekler kenarda, ipleri boş kâğıda doğru sarkıyor, uçları boşta. Talimat yazmaya gerek yok: görüntü ne eksik olduğunu söylüyor.',t:'Boş kâğıdın üzerine gel (dosya sürüklüyormuş gibi).',s:{view:'job',phase:'list',resume:'none'}},
+    {a:'6 · Dosya sayfanın üstünde',h:'Dosyayı sürükleyince kâğıt beyazlaşır, ipler gerilip kâğıda uzanır.',p:'"Drop it. Each ask ties to the line that answers it." Bütün sayfa dosyayı kabul eder; kâğıt yalnızca hedefi gösterir.',t:'Kâğıda tıkla (bırakmış gibi).',s:{view:'job',phase:'list',resume:'none',over:true}},
+    {a:'7 · CV mürekkeplenir',h:'Bırakınca CV kâğıda mürekkeplenir; sonra eşleşme aynen 3. adımdaki gibi.',p:'Okuma ~5 saniye, eşleşme ~10 saniye. İkisi de aynı sayfada, sırayla.',t:'Bekle.',s:{view:'job',phase:'list',resume:'none'},run:'drop'},
+    {a:'8 · Bağlandı',h:'İpler bağlandı.',p:'İlk kez gelen kullanıcı da aynı sonuca, aynı sayfada ulaşır. /jobs/wait sayfası kalkar.',t:'İleri: yanlış dosya.',s:{view:'job',phase:'done'}},
+    {a:'9 · Yanlış dosya',h:'Fotoğraf bıraktı: kâğıt hafifçe sallanır, kırmızı kalem.',p:'"That\'s a picture. We need the PDF or Word file of your resume." Hata kendi yerinde: hapta, kısa. İpler sarkmaya devam ediyor.',t:'Bitti. "‹ Rapor" ile geri dön.',s:{view:'job',phase:'list',resume:'err',err:true}}
+  ];
+  var STEP=1, dev='desktop';
+  function setStep(n,keep){
+    STEP=n; var st=STEPS[n];
+    if(!keep){ clearT(); S=JSON.parse(JSON.stringify(D)); Object.keys(st.s).forEach(function(k){S[k]=st.s[k];}); if(S.resume==='err') S.resume='none',S.err=true; render(); desk.scrollTo({top:0}); if(st.run) run(st.run); if(S.err){ S.resume='none'; } }
+    $('cn').textContent=n; $('ca').textContent=st.a; $('ch').textContent=st.h; $('cp').innerHTML=st.p; $('ct').textContent=st.t;
+    $('prev').disabled=n===1; $('next').disabled=n===STEPS.length-1;
+    [].forEach.call($('dots').children,function(d,i){d.classList.toggle('on',i===n-1);});
+  }
+  for(var i=1;i<STEPS.length;i++){ var d=document.createElement('i'); d.dataset.n=i; d.onclick=function(){ setStep(+this.dataset.n); }; $('dots').appendChild(d); }
+  $('prev').onclick=function(){ if(STEP>1) setStep(STEP-1); };
+  $('next').onclick=function(){ if(STEP<STEPS.length-1) setStep(STEP+1); };
+  var DEV={desktop:{w:1440,h:900,cls:'mac',bezel:0,chrome:40},ipad:{w:744,h:1133,cls:'tab',bezel:18,chrome:0},iphone:{w:402,h:874,cls:'phone',bezel:14,chrome:0}};
+  var q=new URLSearchParams(location.search); if(DEV[q.get('dev')]) dev=q.get('dev');
+  var stage=$('stage'),inner=$('stageInner'),device=$('device'),screen=$('screen');
+  function press(a,v){document.querySelectorAll('.studio button[data-'+a+']').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset[a]==v));});}
+  function fit(){ var dd=DEV[dev],tw=dd.w+dd.bezel*2,th=dd.h+dd.bezel*2+dd.chrome;
+    var sc=Math.min(1,stage.clientWidth/tw,Math.max(420,window.innerHeight*.82)/th);
+    device.className='device '+dd.cls; app.dataset.dev=dev; screen.style.width=dd.w+'px'; screen.style.height=dd.h+'px';
+    device.style.transform='scale('+sc+')'; inner.style.width=(tw*sc)+'px'; inner.style.height=(th*sc)+'px'; press('dev',dev); }
+  document.querySelectorAll('.studio button[data-dev]').forEach(function(b){b.onclick=function(){dev=b.dataset.dev;fit();setStep(STEP);};});
+  var ro; if(window.ResizeObserver){ ro=new ResizeObserver(function(){ fit(); if(S.view==='job') layout(); }); ro.observe(stage); }
+  renderWallet(); fit(); setStep(Math.min(STEPS.length-1,Math.max(1,parseInt(q.get('step'),10)||1)));
+  window.__sim={setStep:setStep,S:function(){return S;},run:run,act:act};
+})();
+</script></body></html>

@@ -580,9 +580,9 @@ RULES:
 ${userProvidedMetrics && Object.keys(userProvidedMetrics).length > 0 ? `
 🎯🎯🎯 USER PROVIDED METRICS - MUST INTEGRATE! 🎯🎯🎯
 ================================================================================
-The user was asked to provide specific metrics for some of their original bullet points.
+The user was asked to provide specific metrics for some of their original lines.
 Here are the answers they provided:
-${Object.entries(userProvidedMetrics).map(([id, answer]) => `- For bullet ID ${id}: User answered "${answer}"`).join('\n')}
+${Object.entries(userProvidedMetrics).map(([line, answer]) => `- For the line "${line}": the user answered "${answer}"`).join('\n')}
 
 You MUST use these numbers to enhance the corresponding bullet points in the CV! Do not ignore them.
 ================================================================================

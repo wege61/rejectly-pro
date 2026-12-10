@@ -951,6 +951,14 @@ button[aria-pressed="true"] > .dk-lpg { transform: translateY(-3px); box-shadow:
 .dk-looksrow { display: flex; justify-content: center; gap: 22px; margin: 0 0 18px; }
 .dk-looksrow .dk-lpg { width: 40px; height: 52px; padding: 6px 5px; }
 @media (hover: none) { .dk-bdoc .dk-entx { opacity: 1; } }
+/* the free builder's bar: the mark, what this is, and the way in */
+.dk-pubt { font: 500 13px var(--ui); color: var(--ink-2); }
+@media (max-width: 640px) {
+  &.dk-pub .dk-bar { grid-template-columns: auto 1fr auto; grid-template-areas: none; height: 56px; padding: 0 18px; column-gap: 12px; }
+  &.dk-pub .dk-mark, &.dk-pub .dk-me { grid-area: auto; }
+  &.dk-pub .dk-pubt { font-size: 12px; color: var(--ink-3); }
+  &.dk-pub .dk-me .dk-cr { display: inline; }
+}
 @media (prefers-reduced-motion: reduce) {
   & *, & *::before, & *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

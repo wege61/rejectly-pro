@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rejectly · Rol rehberi</title>
 <meta name="claude:search" content="Simulation of an entry-level data analyst resume guide: a two-column Canva-style first resume marked up in red pen with twelve numbered mistakes in three groups, then rewritten as one column with the grade going from 63 to 100, fill-in-the-number bullet rewrites, layout order and myths. Laptop, tablet and phone views.">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="public.css">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="public.v1.css">
 <style>
 
 .rtabs { margin: 0 0 34px; display: flex; align-items: center; gap: 14px; }
@@ -21,7 +21,10 @@
 .bf.tilt .lay { transform: rotate(1.6deg); }
 .pin { position: absolute; z-index: 5; width: 24px; height: 24px; margin: -12px 0 0 -12px; border: 2px solid var(--pen); border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--font-ui); color: var(--pen); background: rgba(255,255,255,.85); animation: pop .35s var(--ease) both; }
 @keyframes pop { from { transform: scale(.4); opacity: 0; } }
-.ring { position: absolute; z-index: 4; border: 2px solid var(--pen); border-radius: 50% 46% 52% 48%; transform: rotate(-4deg); opacity: .8; }
+.ring { position: absolute; z-index: 4; border: 1.8px solid var(--pen); border-radius: 48% 52% 46% 54% / 60% 50% 56% 44%; transform: rotate(-1.5deg); opacity: 0; animation: ringin .45s var(--ease) forwards; }
+.ring.pc { border-color: var(--pencil); }
+@keyframes ringin { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: .85; clip-path: inset(0 0 0 0); } }
+.pin { width: 20px; height: 20px; margin: 0; font-size: 11px; background: #fff; }
 .bf .pie.wavy { outline: 2px solid var(--pen); outline-offset: 5px; }
 .bf .ic.wavy { outline: 2px solid var(--pen); outline-offset: 3px; }
 .bf h5.wavy, .bf b.wavy, .bf span.wavy:empty { }
@@ -100,6 +103,8 @@
 .app[data-dev="iphone"] .af .sheet { padding: 34px 20px; font-size: 12px; }
 .app[data-dev="iphone"] .rwl { padding: 20px 18px; font-size: 14.5px; } .app[data-dev="iphone"] .rwl .why { position: static; display: block; margin-bottom: 6px; }
 .app[data-dev="iphone"] .rtabs .lb { display: none; }
+.app:not([data-dev="desktop"]) .mk3 .bf { order: -1; }
+.app[data-dev="iphone"] .rtabs { margin: 6px 0 24px; }
 .app[data-dev="iphone"] .bf .pie.wavy { outline: 2px solid var(--pen); outline-offset: 5px; }
 .bf .ic.wavy { outline: 2px solid var(--pen); outline-offset: 3px; }
 .bf h5.wavy, .bf b.wavy, .bf span.wavy:empty { }
@@ -212,7 +217,9 @@ SIM({
     return '<span class="tx"><b>Maya’s first resume, 63.</b><small>Twelve things to fix, in order of who they trip up.</small></span><button class="btn two" type="button">Scan yours</button><button class="btn" type="button">See it fixed</button>';
   },
   after:function(st,c){
-    if(st.v==='marks'){ var bf=c.$('bf'); bf.querySelectorAll('.pin').forEach(function(p,i){ var t=c.$(p.dataset.pin); if(!t) return; var r=c.rel(t,bf); t.classList.add('wavy'); p.style.left='-26px'; p.style.top=(r.y+Math.min(r.h,40)/2)+'px'; p.style.animationDelay=(i*.08)+'s'; }); }
+    if(st.v==='marks'){ var bf=c.$('bf'), b0=bf.getBoundingClientRect(), sc=c.scale(); bf.querySelectorAll('.pin').forEach(function(p,i){ var t=c.$(p.dataset.pin); if(!t) return; var rg=document.createRange(); rg.selectNodeContents(t); var rr=rg.getBoundingClientRect(); if(!rr.width) rr=t.getBoundingClientRect(); if(t.id==='p-dt'){ rr=t.previousElementSibling.getBoundingClientRect(); }
+      var x=(rr.left-b0.left)/sc, y=(rr.top-b0.top)/sc, w=rr.width/sc, h=rr.height/sc; var red=p.style.borderColor===''; var ring=document.createElement('i'); ring.className='ring'+(red?'':' pc'); ring.style.cssText='left:'+(x-7)+'px;top:'+(y-5)+'px;width:'+(w+14)+'px;height:'+(h+10)+'px;animation-delay:'+(i*.09)+'s'; bf.appendChild(ring);
+      p.style.left=(x-7+w+14-6)+'px'; p.style.top=(y-6)+'px'; p.style.animationDelay=(i*.09+.2)+'s'; }); }
     if(st.v==='after'){ var lft=c.$('lft'); var pp=lft.querySelector('p'); var last=pp.offsetTop+pp.offsetHeight+40; lft.querySelectorAll('.pna').forEach(function(n){ var r=c.rel(c.$(n.dataset.to),lft); var y=Math.max(r.y-6,last); n.style.top=y+'px'; last=y+n.offsetHeight+20; }); c.threads('th','.pna[data-to]'); }
   }
 });

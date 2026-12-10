@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rejectly · SSS</title>
+<meta name="claude:search" content="Simulation of an FAQ page with the answers first: each question small in grey, its short answer large in black ('Never.', 'Yes.', 'No.'), topic chips, an 'Ask anything' search in a floating glass bar that filters and highlights. Laptop, tablet and phone views.">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="public.v1.css">
+<style>
+
+.fq { max-width: 1040px; margin: 0 auto; }
+.fq .top { display: flex; justify-content: space-between; align-items: end; gap: 30px; }
+.fq .top .lede { margin: 0; max-width: 360px; }
+.fq .chips { margin: 34px 0 18px; display: flex; gap: 6px; flex-wrap: wrap; }
+.fq .chips a { flex: none; white-space: nowrap; padding: 8px 14px; border-radius: 999px; font: 500 14px var(--font-ui); color: var(--ink-2); background: rgba(13,14,16,.05); cursor: pointer; }
+.fq .chips a[aria-current] { background: var(--ink); color: #fff; font-weight: 600; }
+.qa2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); gap: 4px 48px; align-items: baseline; padding: 22px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.qa2 .q { font: 400 17px/1.4 var(--font-ui); color: var(--ink-3); }
+.qa2 .a { font: 700 40px/1.05 var(--font-ui); letter-spacing: -.035em; color: var(--ink); }
+.qa2 .a.red { color: var(--pen); }
+.qa2 .d { grid-column: 2; max-height: 0; overflow: hidden; opacity: 0; font: 400 16px/1.6 var(--font-ui); color: var(--ink-2); transition: max-height .45s var(--ease), opacity .3s, margin .3s; }
+.qa2.open .d { max-height: 220px; opacity: 1; margin-top: 12px; }
+.qa2.open .q { color: var(--ink); font-weight: 500; }
+.qa2.open { background: linear-gradient(90deg, transparent, rgba(255,255,255,.7) 20%, rgba(255,255,255,.7) 80%, transparent); }
+.qa2 mark { background: linear-gradient(transparent 52%, rgba(255,225,77,.95) 52%, rgba(255,225,77,.95) 94%, transparent 94%); color: inherit; }
+.fq .none { padding: 30px 0; border-top: 1px solid var(--line); font-size: 16px; color: var(--ink-3); }
+.ask { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 0 6px 0 12px; }
+.ask svg { width: 18px; height: 18px; flex: none; stroke: var(--ink-3); fill: none; stroke-width: 2; }
+.ask .in { flex: 1; min-width: 0; font: 500 16px var(--font-ui); color: var(--ink); white-space: nowrap; overflow: hidden; }
+.ask .in.e { color: var(--ink-3); font-weight: 400; }
+.ask .in i { display: inline-block; width: 2px; height: 18px; margin-left: 1px; background: var(--ink); vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.pill.wide { min-width: 520px; }
+.app:not([data-dev="desktop"]) .pill.wide { min-width: 0; }
+.app:not([data-dev="desktop"]) .fq .top { display: block; } .app:not([data-dev="desktop"]) .fq .top .lede { margin-top: 14px; }
+.app[data-dev="iphone"] .qa2 { grid-template-columns: minmax(0,1fr); gap: 4px; padding: 18px 0; }
+.app[data-dev="iphone"] .qa2 .a { font-size: 30px; }
+.app[data-dev="iphone"] .qa2 .d { grid-column: 1; }
+.app[data-dev="iphone"] .qa2 .q { font-size: 15px; }
+.app[data-dev="iphone"] .fq .chips { flex-wrap: nowrap; overflow: hidden; }
+.app[data-dev="ipad"] .qa2 .a { font-size: 32px; }
+
+</style></head>
+<body><div class="wrap">
+  <header class="studio">
+    <h1>Rejectly · SSS <span>önce cevap: soru kurşun kalem, cevap kocaman</span></h1>
+    <div class="controls">
+      <a class="nav prev" href="index.html#gece3" style="text-decoration:none">‹ Rapor</a>
+      <button class="nav prev" id="prev" type="button">‹ Geri</button><span class="dots" id="dots"></span><button class="nav" id="next" type="button">İleri ›</button>
+      <span style="flex:1"></span>
+      <div class="seg" role="group" aria-label="Cihaz"><button data-dev="desktop">MacBook Air</button><button data-dev="ipad">iPad mini</button><button data-dev="iphone">iPhone 16 Pro</button></div>
+    </div>
+    <div class="cap"><div class="n" id="cn">1</div><div class="act" id="ca"></div><h2 id="ch"></h2><p id="cp"></p><p class="try" id="ct"></p></div>
+  </header>
+  <div class="stage" id="stage"><div class="stage-inner" id="stageInner"><div class="device mac" id="device">
+    <div class="chrome"><i></i><i></i><i></i><span id="url">rejectly.pro/faq</span></div><div class="island"></div>
+    <div class="screen" id="screen">
+      <div class="app" lang="en" id="app">
+        <header class="bar mbar">
+          <span class="mark" style="display:block">Rejectly<i></i></span>
+          <nav class="index glass"><a href="#">How it works</a><a href="#">Pricing</a><a href="#">Guides</a><a href="#">About</a></nav>
+          <span class="rt"><a href="#">Log in</a><a class="cta" href="#">Scan free</a></span>
+        </header>
+        <div class="desk" id="desk"><div class="pg" id="pg"></div></div>
+        <div class="edge" id="edge"></div>
+        <div class="pill glass" id="pill"><div class="pane" id="pane"></div></div>
+      </div>
+    </div>
+  </div></div></div>
+  <section class="notes">
+
+    <h2>Fikir <small>önce cevap</small></h2>
+    <ol>
+      <li><b>Bugün:</b> /faq klasik akordeon; her sorunun yanında küçük gri bir "short" etiketi.</li>
+      <li><b>Yeni:</b> hiyerarşi ters: soru kurşun kalem, cevap 40 pt siyah. "Never." "Yes." "No." Sayfa bir skor tabelası gibi okunur: 16 cevap 10 saniyede.</li>
+      <li><b>Hap = arama:</b> "Ask anything". Yazdıkça süzer, kelimeyi sarıyla işaretler; bulamazsa mektuba (iletişim) gönderir.</li>
+      <li><b>Kırmızı "No.":</b> "garanti var mı" sorusunun cevabı kırmızı kalemle. Dürüstlük markanın çekirdeği.</li>
+      <li><b>Politika notu:</b> canlıdaki soru "Can you guarantee I'll get past the ATS?" — "get past" çerçevesi politikaya aykırı; "Can you guarantee an ATS will pass me?" önerildi.</li>
+    </ol>
+
+  </section>
+</div>
+<script src="simkit.js"></script>
+<script>
+
+var Q=[["start", "How does Rejectly work?", "Scan, match, fix.", "Scan your resume free to see what an ATS reads. Paste a job post to see how well you match. Fix what\u2019s missing with one credit."], ["start", "I have no work experience. Will it work for me?", "Yes.", "It was built for students and new grads. Projects, coursework and part-time jobs count, and the checks know it."], ["start", "What files can I upload?", "PDF or DOCX.", "Up to 5 MB, and not a scanned image."], ["pricing", "What\u2019s free?", "The scan.", "The ATS scan: your score, all 19 checks with the fix for each, and the text the ATS pulled out. And the job match demo. No account, no card."], ["pricing", "How do credits work?", "1 credit, 1 run.", "One credit buys one Job Match or one ATS Optimizer run. A single credit is $2, ten are $7, or Pro is $12 a month for 150 runs."], ["pricing", "Do credits expire?", "Never.", "No. Use them this week or next year."], ["pricing", "Can I cancel Pro?", "Anytime.", "From your billing page. Pro stays on until the end of the period you paid for and doesn\u2019t renew."], ["pricing", "Can I get a refund?", "Untouched packs.", "Yes, for a credit pack you haven\u2019t used any credits from, if you ask within 14 days of buying it. Used credits and partial Pro months aren\u2019t refunded."], ["privacy", "Who can see my resume?", "Not employers.", "Your resumes belong to your account. We don\u2019t show them to other users, employers or advertisers, and we don\u2019t sell or share them."], ["privacy", "Does the free scan keep my file?", "No.", "We read your file and discard it. If you save your scan, it\u2019s kept in your browser so you can come back to it after you sign up."], ["privacy", "Can I delete everything?", "Yes.", "Delete your account from Settings. It\u2019s permanent: your profile, reports and every file you uploaded or generated are removed."], ["ai", "Can you guarantee an ATS will pass me?", "No.", "No one honestly can. Every company sets up its ATS differently. We show you what the parser reads, fix the format and wording it trips on, and score you against the job."], ["ai", "Will the AI make things up?", "Never.", "It won\u2019t inflate your role, invent a number or add a skill you don\u2019t have. If a keyword is missing, we tell you instead of writing it in."], ["ai", "How accurate is the score?", "Same every time.", "The ATS score isn\u2019t AI: it\u2019s 19 fixed checks run by code, so the same resume always gets the same score."], ["help", "My file won\u2019t upload.", "Check three things.", "Make sure it\u2019s under 5 MB, a PDF or DOCX, and not a scanned image. Still stuck? Write to hello@rejectly.pro."], ["help", "Does it work on my phone?", "Yes.", "On phones, tablets and computers."]], TOP=[["all", "All"], ["start", "Getting started"], ["pricing", "Credits & billing"], ["privacy", "Your data"], ["ai", "Scores & AI"], ["help", "Help"]];
+function hi(t,w){ if(!w) return t; var i=t.toLowerCase().indexOf(w); return i<0?t:t.slice(0,i)+'<mark>'+t.slice(i,i+w.length)+'</mark>'+t.slice(i+w.length); }
+SIM({
+  steps:[
+    {a:'1 · Önce cevap',url:'rejectly.pro/faq',k:'all',h:'SSS tersine çevrilir: soru kurşun kalemle küçük, cevap kocaman. "Never." "Yes." "No."',p:'İçerikteki <code>short</code> alanı zaten bu iş için yazılmış ("dürüst olmalı" yorumuyla). Göz sağ sütundan aşağı iner, 16 cevabı 10 saniyede okur. Açmak isteyen dokunur.',t:'İleri: birini aç.'},
+    {a:'2 · Aç',url:'rejectly.pro/faq#credits-expire',k:'pricing',o:'Do credits expire?',h:'"Credits & billing" seçili; "Do credits expire?" açık: "Never." altında ayrıntı.',p:'Akordeon ok\'u yok, artı işareti yok: satırın tamamı dokunulabilir. Açık satır hafif beyaz bir şerit alır.',t:'İleri: sor.'},
+    {a:'3 · Sor',url:'rejectly.pro/faq?q=refund',k:'all',q:'refund',h:'Hap bir arama kutusu: "Ask anything". Yazdıkça liste süzülür, kelime sarıyla işaretlenir.',p:'Arama da kâğıttaki fosforlu kalem. Bulunamazsa: "Not here? Write to us." iletişim mektubuna gider.',t:'İleri: dürüst hayır.'},
+    {a:'4 · Dürüst "No."',url:'rejectly.pro/faq#guarantee',k:'ai',o:'Can you guarantee an ATS will pass me?',h:'"Can you guarantee an ATS will pass me?" "No." kırmızı kalemle.',p:'Rakiplerin vaat ettiğini biz kırmızıyla reddediyoruz; güvenin en kısa yolu. (Bugünkü soru metni "get past the ATS" diyor; iddia politikası gereği yeniden yazdım.)',t:'Bitti.'}
+  ],
+  render:function(st){
+    var w=st.q||'', list=Q.filter(function(x){ return (st.k==='all'||x[0]===st.k)&&(!w||(x[1]+x[2]+x[3]).toLowerCase().indexOf(w)>=0); });
+    return '<div class="fq"><div class="top"><div><span class="k">Questions</span><h1 class="h1" style="margin-top:14px">Short answers <em>first.</em></h1></div><p class="lede">The answer is the big part. Tap a line for the detail.</p></div>'+
+     '<div class="chips">'+TOP.map(function(t){ return '<a'+(t[0]===st.k?' aria-current="true"':'')+'>'+t[1]+'</a>'; }).join('')+'</div>'+
+     list.map(function(x){ return '<div class="qa2'+(st.o===x[1]||(w&&list.length<3)?' open':'')+'"><span class="q">'+hi(x[1],w)+'</span><span class="a'+(x[2]==='No.'&&x[0]==='ai'?' red':'')+'">'+x[2]+'</span><span class="d">'+hi(x[3],w)+'</span></div>'; }).join('')+
+     (w?'<div class="none">Not here? <b style="color:var(--ink)">Write to us.</b> A person reads every letter.</div>':'')+'</div>'+'<footer class="colo"><div><span class="mk">Rejectly<i></i></span><p>Shows you what an applicant tracking system reads in your resume, and what to fix before you send it.</p></div><div><b>Tools</b><a>ATS scan</a><a>Job match</a><a>Resume builder</a><a>Pricing</a></div><div><b>Read</b><a>How it works</a><a>Guides</a><a>Resumes by role</a><a>FAQ</a></div><div><b>Us</b><a>About</a><a>Contact</a><a>Privacy</a><a>Terms</a></div></footer>';
+  },
+  pill:function(st){ return '<div class="ask"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="in'+(st.q?'':' e')+'">'+(st.q?st.q+'<i></i>':'Ask anything')+'</span></div>'+(st.q?'<button class="btn two" type="button">Clear</button>':'<button class="btn two" type="button">Write to us</button>'); },
+  after:function(){ document.getElementById('pill').classList.add('wide'); }
+});
+
+</script></body></html>

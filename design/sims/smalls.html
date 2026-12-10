@@ -62,7 +62,7 @@
 .paper .sheet .ph small { display: block; margin-top: 12px; font-size: 15px; color: var(--ink-3); }
 .paper .sheet .url { font: 500 13px var(--font-mono); color: var(--pencil); }
 .sheet.nf { padding: 70px 56px; }
-.lab4 { display: block; font: 500 12px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--pencil); margin-bottom: 10px; }
+.lab4 { display: block; font: 500 14px var(--font-ui); color: var(--pencil); margin-bottom: 10px; }
 .addr { font: 500 25px/1.3 var(--font-mono); color: #111; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .bad4 { position: relative; color: var(--pen); }
 .bad4::after { content: ""; position: absolute; left: -10px; right: -10px; top: -8px; bottom: -8px; border: 2px solid var(--pen); border-radius: 50% 45% 52% 48%; transform: rotate(-3deg); }
@@ -129,7 +129,7 @@
 .mbody .rcpt2 { font: 400 13.5px/1.62 var(--font-mono); background: #FCFCFA; border: 1px solid #EEE; padding: 20px 22px; margin: 6px 0 22px; }
 .rcpt2 .r { display: flex; gap: 10px; } .rcpt2 .r em { flex: 1; font-style: normal; overflow: hidden; white-space: nowrap; color: #bbb; } .rcpt2 .r em::before { content: "............................................................"; }
 .rcpt2 .tot { border-top: 1px dashed #CCC; margin-top: 10px; padding-top: 10px; font-weight: 700; }
-.rcpt2 .k { color: #999; font-size: 11.5px; letter-spacing: .06em; }
+.rcpt2 .k { color: #999; font-size: 12px; }
 /* narrow */
 .app:not([data-dev="desktop"]) .ahd h2 { font-size: 34px; }
 .app[data-dev="iphone"] .ahd h2 { font-size: 31px; }
@@ -225,16 +225,16 @@
   var LANDED='<div class="landed"><div><h2>Welcome back, Maya.</h2><p class="s">Your resume and 3 jobs are where you left them.</p></div><article class="sheet">'+RES.replace(/class="sw"/g,'')+'</article></div>';
   var STEPS=[null,
     {a:'1 · Giriş',url:'rejectly.pro/login',auth:1,h:'Form yok: hap sayfanın ortasında; masan ekranın alt kenarında bekliyor.',p:'"Welcome back." "back" sarı kalemle çizilir. Ekranın altından kâğıtların kenarı görünüyor: CV\'n ve bir iş bandı. Logo uygulamadakiyle aynı: "Rejectly●".',t:'İleri: şifre.',
-      v:function(){return auth({peek:1,h:'Welcome <em>back.</em>',p:'Your resume and jobs are right where you left them.',f:'New here? <a href="#">Create a free account</a>'});},
+      v:function(){return auth({peek:1,h:'Welcome back.',p:'Your resume and jobs are right where you left them.',f:'New here? <a href="#">Create a free account</a>'});},
       pill:'<input type="email" placeholder="you@school.edu" value="maya.chen@mail.com" aria-label="Email"><button class="btn" type="button">Continue</button>'},
     {a:'2 · Şifre',url:'rejectly.pro/login',auth:1,h:'Şifre aynı hapta belirir; e-posta solda küçük bir etiket olur.',p:'Etikete dokunmak e-postayı değiştirir. "Forgot it? We\'ll email you a link." altta.',t:'İleri: içeri.',
-      v:function(){return auth({peek:1,h:'Welcome <em>back.</em>',p:'Your resume and jobs are right where you left them.',f:'Forgot it? <a href="#">We\'ll email you a link</a>'});},
+      v:function(){return auth({peek:1,h:'Welcome back.',p:'Your resume and jobs are right where you left them.',f:'Forgot it? <a href="#">We\'ll email you a link</a>'});},
       pill:'<span class="who">maya.chen@mail.com</span><input type="password" value="correcthorse" aria-label="Password"><button class="show" type="button">Show</button><button class="btn" type="button">Log in</button>'},
     {a:'3 · İçeride',url:'rejectly.pro/desk',h:'Hap aşağı iner, alttaki kâğıtlar yukarı kalkar: masan.',p:'Seni içeri alan hap, birlikte çalıştığın hap. Geçişte hiçbir şey kaybolmaz, yalnızca yer değiştirir.',t:'Geri/İleri ile tekrar izle.',anim:1,
-      v:function(){return auth({peek:1,h:'Welcome <em>back.</em>',p:'Your resume and jobs are right where you left them.',f:'&nbsp;'})+LANDED;},
+      v:function(){return auth({peek:1,h:'Welcome back.',p:'Your resume and jobs are right where you left them.',f:'&nbsp;'})+LANDED;},
       pill:'<span class="tx"><b>Paste a job.</b><small>We\'ll match it with your resume.</small></span><button class="btn" type="button">Paste</button>'},
     {a:'4 · Kayıt',url:'rejectly.pro/signup',auth:1,h:'Kayıt aynı hap: ne alacağını tek cümle söyler.',p:'"Free. No card. Credits never expire." (doğrulanabilir; politikaya uygun). Ad sonra sorulur, ilk CV\'den okunur.',t:'İleri: 404.',aux:'Log in',
-      v:function(){return auth({k:'FREE ACCOUNT',h:'See what an ATS <em>reads.</em>',p:'Free. No card. Credits never expire.',f:'Have an account? <a href="#">Log in</a>'});},
+      v:function(){return auth({k:'FREE ACCOUNT',h:'See what an ATS reads.',p:'Free. No card. Credits never expire.',f:'Have an account? <a href="#">Log in</a>'});},
       pill:'<input type="email" placeholder="you@school.edu" aria-label="Email"><button class="btn" type="button">Create account</button>'},
     {a:'5 · 404',url:'rejectly.pro/jobs/old-link',h:'404: adresi CV okur gibi okuyoruz. Kırmızı kalem yanlış kelimeyi daire içine alır.',p:'"No page here." Kâğıtta istenen adres; bulunmayan parça kırmızıyla daire içinde, iple not: "Nothing by this name." Altta sarı kalemle önerilen adresler. Bugünkü 404 koyu ve eski turkuaz markada.',t:'İleri: hata.',
       v:function(){return '<div class="paper"><div class="t"><h2>No page here.</h2><p>We read the address the way we read resumes. <b>Your resume and jobs are fine.</b></p></div><article class="sheet nf"><span class="lab4">You asked for</span><div class="addr">rejectly.pro/jobs/<span class="bad4">old-link</span></div><div class="pn4"><b>Nothing by this name.</b>An old link, or a job you deleted.</div><svg class="th4" viewBox="0 0 200 80" preserveAspectRatio="none"><path d="M150 6 C 150 40, 110 58, 60 70"/></svg><span class="lab4" style="margin-top:150px">Did you mean</span><a class="sug" href="#">rejectly.pro/<u>jobs</u></a><a class="sug" href="#">rejectly.pro/<u>desk</u></a></article></div>';},
@@ -249,7 +249,7 @@
     {a:'8 · Hoş geldin e-postası',url:'Mail',mail:1,h:'Koyu tema ve emojiler gidiyor: beyaz kâğıt, kısa mektup, tek düğme.',p:'Konu: "Your desk is ready, Maya". Üç adım: CV\'ni bırak, ilanı yapıştır, eksikleri gör. Düğme doğrudan /jobs\'a. Altta neden aldığın ve iletişim.',t:'İleri: fiş.',
       v:function(){return mail(0,'Your desk is ready, Maya','<p>Hi Maya,</p><p>Your account is set up. Here\'s the whole idea in three steps:</p><ol class="steps"><li>Drop your resume. We show you what an ATS reads in it.</li><li>Paste a job you want. We tie every ask in the posting to a line on your resume.</li><li>See what\'s missing before you apply, and fix it on the page.</li></ol><a class="cta" href="#">Paste your first job</a><p>The scan and matching are free. Questions? Just reply; this inbox is read by the two people who built Rejectly.</p><p style="margin:0">Ege and Alptekin</p>','You got this email because you made a Rejectly account. We only send emails about your account.');}},
     {a:'9 · Fiş e-postası',url:'Mail',mail:1,h:'Satın alma e-postası, hesap sayfasındaki fişin aynısı.',p:'Konu: "10 credits added". Aynı daktilo fişi, aynı ince yazı: krediler hiç bitmez, 14 gün içinde iade. Turkuaz kutu ve "🎉" yok.',t:'Bitti. "‹ Rapor".',
-      v:function(){return mail(1,'10 credits added','<p>Hi Maya,</p><p>Thanks. Here\'s your receipt.</p><div class="rcpt2"><div class="k">BOUGHT · DEC 9, 2026</div><div class="r"><span>10 credits</span><em></em><span>$7.00</span></div><div class="r tot"><span>LEFT</span><em></em><span>17 credits</span></div></div><p>Each credit fixes or tailors a resume. Matching and letters stay free. Credits never expire; unused credits are refundable for 14 days. Just reply to this email.</p><a class="cta" href="#">Back to your jobs</a>','Rejectly is run by Bulbul Labs LLC. This is a receipt for a purchase on your account.');}}
+      v:function(){return mail(1,'10 credits added','<p>Hi Maya,</p><p>Thanks. Here\'s your receipt.</p><div class="rcpt2"><div class="k">Bought Dec 9, 2026</div><div class="r"><span>10 credits</span><em></em><span>$7.00</span></div><div class="r tot"><span>LEFT</span><em></em><span>17 credits</span></div></div><p>Each credit fixes or tailors a resume. Matching and letters stay free. Credits never expire; unused credits are refundable for 14 days. Just reply to this email.</p><a class="cta" href="#">Back to your jobs</a>','Rejectly is run by Bulbul Labs LLC. This is a receipt for a purchase on your account.');}}
   ];
   function mail(i,subj,body,foot){
     var list=[['Rejectly','Your desk is ready, Maya','Hi Maya, Your account is set up…','Dec 5'],['Rejectly','10 credits added','Thanks. Here\'s your receipt…','9:41'],['Lakeside Career Center','Spring career fair','Booths are open for sign-up…','Dec 4']];

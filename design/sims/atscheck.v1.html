@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rejectly · ATS taraması</title>
+<meta name="claude:search" content="Simulation of a free ATS resume checker page: a dashed empty page waits for a file; a yellow scan line sweeps down a two-column resume and turns it into the plain text an applicant tracking system reads, with red-pen margin notes and a circled score. Laptop, tablet and phone views.">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="public.v1.css">
+<style>
+
+/* hero: the headline and an empty page waiting for a file */
+.xr { display: grid; grid-template-columns: minmax(0,1fr) 600px; gap: 64px; align-items: start; }
+.xr .lft { padding-top: 34px; position: relative; min-height: 600px; }
+.xr .facts { margin-top: 34px; display: grid; gap: 10px; font-size: 14.5px; color: var(--ink-2); }
+.xr .facts span::before { content: "✓"; margin-right: 10px; color: var(--pencil); font-weight: 600; }
+/* the sheet: two layers, your file and what the ATS read */
+.xs { position: relative; height: 780px; }
+.xs .dslot { position: absolute; inset: 0; border: 2px dashed var(--slot); background: rgba(255,255,255,.5); display: grid; place-items: center; text-align: center; transform: rotate(1.2deg); }
+.xs .dslot b { display: block; font: 600 22px var(--font-ui); letter-spacing: -.02em; color: var(--ink); }
+.xs .dslot small { display: block; margin-top: 8px; font-size: 14px; color: var(--ink-3); }
+.xs .dslot .beam { position: absolute; left: -2px; right: -2px; top: 30%; height: 2px; background: var(--hl); box-shadow: 0 0 18px 6px rgba(255,225,77,.55); animation: idle 3.2s ease-in-out infinite alternate; }
+@keyframes idle { from { top: 22%; opacity: .25; } to { top: 74%; opacity: .7; } }
+.lay { position: absolute; inset: 0; background: #fff; box-shadow: var(--sheet-sh); overflow: hidden; }
+.lay.file { --y: 0%; clip-path: inset(var(--y) 0 0 0); }
+.lay.text { clip-path: inset(0 0 calc(100% - var(--y)) 0); }
+.beam2 { position: absolute; z-index: 4; left: -10px; right: -10px; top: var(--y); height: 3px; background: var(--hl); box-shadow: 0 0 22px 8px rgba(255,225,77,.6); }
+.xs.done .lay.file { clip-path: inset(100% 0 0 0); } .xs.done .lay.text { clip-path: none; } .xs.done .beam2 { display: none; }
+.xs.orig .lay.file { clip-path: none !important; z-index: 3; } .xs.orig .origlbl2 { opacity: 1; }
+.origlbl2 { position: absolute; z-index: 5; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 7px 14px; border-radius: 999px; font: 500 13px var(--font-ui); color: #fff; background: rgba(13,14,16,.82); opacity: 0; transition: opacity .2s; white-space: nowrap; }
+/* Maya's file, peeking out from under the empty page: try it */
+.peekcv { position: absolute; z-index: 3; right: -70px; bottom: 70px; width: 300px; height: 230px; overflow: hidden; transform: rotate(-7deg); box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 18px 34px -18px rgba(0,0,0,.45); cursor: pointer; animation: peekin .8s .4s var(--ease) both; }
+.peekcv .in { position: absolute; left: 0; top: 0; width: 600px; height: 780px; transform: scale(.5); transform-origin: 0 0; background: #fff; }
+.peekcv:hover { transform: rotate(-5deg) translateY(-8px); transition: transform .3s var(--ease); }
+.peeklbl { position: absolute; z-index: 4; right: 300px; bottom: 150px; font: 400 15px/1.3 var(--font-ui); color: var(--ink-2); text-align: right; transform: rotate(-3deg); }
+.peeklbl b { display: block; color: var(--ink); font-weight: 600; }
+.peeklbl svg { position: absolute; right: -46px; top: 18px; width: 50px; height: 40px; overflow: visible; }
+.peeklbl svg path { fill: none; stroke: var(--pencil); stroke-width: 1.4; stroke-linecap: round; }
+@keyframes peekin { from { transform: translate(40px, 60px) rotate(-12deg); opacity: 0; } }
+.app:not([data-dev="desktop"]) .peekcv, .app:not([data-dev="desktop"]) .peeklbl { display: none; }
+/* her Canva file, drawn */
+.cv2 { position: absolute; inset: 0; display: grid; grid-template-columns: 210px 1fr; font-family: var(--font-doc); }
+.cv2 .sd { background: #3b2c5a; color: #EEE; padding: 44px 24px; font-size: 12px; line-height: 1.6; }
+.cv2 .sd h5 { margin: 26px 0 8px; font: 700 11px var(--font-doc); letter-spacing: .14em; text-transform: uppercase; color: #f7b32b; }
+.cv2 .sd .ic { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-top: 8px; border-radius: 4px; background: #f7b32b; color: #3b2c5a; font: 700 11px var(--font-doc); }
+.cv2 .pie { width: 120px; height: 120px; margin: 6px 0 10px; border-radius: 50%; background: conic-gradient(#f7b32b 0 35%, #e76f51 35% 60%, #8ecae6 60% 80%, #cdb4db 80%); }
+.cv2 .lg { font-size: 11px; color: #CCC; } .cv2 .lg i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 2px; }
+.cv2 .mn { padding: 44px 34px; color: #333; font-size: 12.5px; line-height: 1.55; }
+.cv2 .mn h3 { margin: 0; font: 700 34px/1 var(--font-doc); color: #3b2c5a; letter-spacing: -.01em; }
+.cv2 .mn .tgl { margin: 6px 0 0; font-size: 13px; letter-spacing: .3em; text-transform: uppercase; color: #f7b32b; }
+.cv2 .mn h5 { margin: 24px 0 8px; font: 700 12px var(--font-doc); letter-spacing: .12em; text-transform: uppercase; color: #3b2c5a; display: flex; align-items: center; gap: 8px; }
+.cv2 .mn h5::after { content: ""; flex: 1; height: 2px; background: #f7b32b; }
+.cv2 .mn ul { margin: 4px 0; padding-left: 16px; }
+/* what the ATS read: plain text, in the order it came out */
+.atx { padding: 46px 44px; font: 400 13px/1.75 var(--font-mono); color: #222; white-space: pre-wrap; }
+.atx .l { position: relative; display: block; min-height: 1.75em; }
+.atx .bad { background: rgba(224,53,43,.08); box-shadow: inset 0 -2px 0 rgba(224,53,43,.5); }
+.atx .gap { display: block; height: 70px; margin: 4px 0; border: 1.5px dashed rgba(224,53,43,.55); border-radius: 3px; }
+.atx .dim { color: #AAA; }
+.xs .gpos { position: absolute; z-index: 6; right: 24px; top: 22px; }
+/* the margin: the verdict, then six red notes */
+.verd h1 { margin: 0; font: 700 44px/1.06 var(--font-ui); letter-spacing: -.035em; }
+.verd p { margin: 14px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-3); max-width: 420px; }
+.verd p b { color: var(--ink); font-weight: 600; }
+.rns { position: absolute; left: 0; right: 0; top: 0; }
+.rns .rn { position: absolute; left: 0; max-width: 360px; }
+.rns .rn small { display: inline-block; margin-left: 6px; font: 600 11.5px var(--font-mono); color: var(--pen); opacity: .7; }
+.rns .rn span { display: block; color: #9A3A33; }
+/* all 19, in pencil */
+.c19 { margin-top: 30px; display: grid; gap: 18px; max-width: 420px; }
+.c19 h4 { margin: 0 0 6px; display: flex; justify-content: space-between; font: 600 12px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.c19 .r { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; padding: 4px 0; font-size: 14px; color: var(--ink-2); border-bottom: 1px dotted rgba(13,14,16,.14); }
+.c19 .r i { font-style: normal; color: var(--pass); font-weight: 600; } .c19 .r.x i { color: var(--pen); } .c19 .r.x { color: var(--pen); }
+.c19 .r em { font-style: normal; font: 500 12.5px var(--font-mono); color: var(--ink-3); } .c19 .r.x em { color: var(--pen); }
+/* ticking while it scans */
+.ticks { margin-top: 30px; display: grid; gap: 6px; font: 400 13.5px var(--font-mono); color: var(--ink-3); }
+.ticks span { opacity: 0; animation: in .25s forwards; } .ticks span.x { color: var(--pen); }
+@keyframes in { to { opacity: 1; } }
+.app .pane .price { font: 600 13px var(--font-mono); opacity: .7; margin-left: 4px; }
+.fixp { display: grid; gap: 10px; width: 100%; padding: 8px 4px 2px; }
+.fixp p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+.fixp p b { color: var(--ink); }
+.fixp .row2 { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+.fixp .row2 small { flex: 1; font-size: 12.5px; color: var(--ink-3); }
+.pill.big { border-radius: 26px; padding: 16px 16px 14px 22px; }
+.app[data-dev="iphone"] .fixp .row2 { flex-wrap: wrap; } .app[data-dev="iphone"] .fixp .row2 small { flex-basis: 100%; } .app[data-dev="iphone"] .fixp p { font-size: 13.5px; }
+/* narrow */
+.app:not([data-dev="desktop"]) .xr { grid-template-columns: minmax(0,1fr); gap: 30px; }
+.app:not([data-dev="desktop"]) .xr .lft { min-height: 0; padding-top: 10px; }
+.app:not([data-dev="desktop"]) .rns, .app:not([data-dev="desktop"]) .threads { display: none; }
+.app:not([data-dev="desktop"]) .c19 { position: static; margin-top: 26px; }
+.app[data-dev="ipad"] .xs { height: 900px; }
+.app[data-dev="iphone"] .xs { height: auto; min-height: 520px; }
+.app[data-dev="iphone"] .lay { position: relative; } .app[data-dev="iphone"] .lay.file { position: absolute; }
+.app[data-dev="iphone"] .atx { padding: 30px 18px; font-size: 11.5px; }
+.app[data-dev="iphone"] .cv2 { grid-template-columns: 120px 1fr; } .app[data-dev="iphone"] .cv2 .sd { padding: 26px 12px; font-size: 10px; } .app[data-dev="iphone"] .cv2 .mn { padding: 26px 16px; font-size: 10.5px; } .app[data-dev="iphone"] .cv2 .mn h3 { font-size: 22px; } .app[data-dev="iphone"] .cv2 .pie { width: 70px; height: 70px; }
+.app[data-dev="iphone"] .verd h1 { font-size: 32px; }
+.app[data-dev="iphone"] .xs .dslot { transform: none; height: 420px; position: relative; }
+.app[data-dev="iphone"] .xs:not(.has) { min-height: 0; }
+.app:not([data-dev="desktop"]) .atx .they { white-space: normal; font-family: var(--font-ui); margin-left: -10px; }
+.app[data-dev="iphone"] .xs .gpos { transform: scale(.75); right: 6px; top: 6px; }
+
+</style></head>
+<body><div class="wrap">
+  <header class="studio">
+    <h1>Rejectly · ATS taraması <span>röntgen: dosyan, ışığın geçtiği yerde ATS'nin okuduğu metne dönüşür</span></h1>
+    <div class="controls">
+      <a class="nav prev" href="index.html#gece3" style="text-decoration:none">‹ Rapor</a>
+      <button class="nav prev" id="prev" type="button">‹ Geri</button><span class="dots" id="dots"></span><button class="nav" id="next" type="button">İleri ›</button>
+      <span style="flex:1"></span>
+      <div class="seg" role="group" aria-label="Cihaz"><button data-dev="desktop">MacBook Air</button><button data-dev="ipad">iPad mini</button><button data-dev="iphone">iPhone 16 Pro</button></div>
+    </div>
+    <div class="cap"><div class="n" id="cn">1</div><div class="act" id="ca"></div><h2 id="ch"></h2><p id="cp"></p><p class="try" id="ct"></p></div>
+  </header>
+  <div class="stage" id="stage"><div class="stage-inner" id="stageInner"><div class="device mac" id="device">
+    <div class="chrome"><i></i><i></i><i></i><span id="url">rejectly.pro/ats-check</span></div><div class="island"></div>
+    <div class="screen" id="screen">
+      <div class="app" lang="en" id="app">
+        <header class="bar mbar">
+          <span class="mark" style="display:block">Rejectly<i></i></span>
+          <nav class="index glass"><a href="#">How it works</a><a href="#">Pricing</a><a href="#">Guides</a><a href="#">About</a></nav>
+          <span class="rt"><a href="#">Log in</a><a class="cta" href="#">Scan free</a></span>
+        </header>
+        <div class="desk" id="desk"><div class="pg" id="pg"></div></div>
+        <div class="edge" id="edge"></div>
+        <div class="pill glass" id="pill"><div class="pane" id="pane"></div></div>
+      </div>
+    </div>
+  </div></div></div>
+  <section class="notes">
+
+    <h2>Fikir <small>röntgen: aynı sayfa, makinenin gözünden</small></h2>
+    <ol>
+      <li><b>Bugün:</b> /ats-check düzgün bir araç: bırakma kutusu, tarama sırasında çıkarılan metin, sonuç kartı ve 19 kontrol listesi. Doğru ama sıradan: her "resume checker" sitesi aynı kutu + yuvarlak skor.</li>
+      <li><b>Yeni fikir:</b> sayfa <b>senin CV'n olur</b>. Dosyan boş A4'ün üstüne düşer, sarı tarama ışığı yukarıdan aşağı iner ve ışığın geçtiği yer, ATS'nin çıkardığı düz metne (daktilo yazısı) dönüşür. İki sütun satır satır karışır, pasta grafik kesik çizgili boş bir kutu olur. Kimse bunu "anlatmak" zorunda kalmaz: göz görür.</li>
+      <li><b>Kırmızı kalem:</b> sonuçta her takılma kenarda bir not, kendi satırına iple bağlı, puanıyla (−10). Uygulamanın diliyle aynı: ziyaretçi kayıt olduğunda yabancı bir ekran görmez.</li>
+      <li><b>Basılı tut:</b> sayfayı basılı tutunca kendi dosyan geri gelir. Uygulamadaki "Hold for the original" ile aynı. Fark, iki saniyede anlaşılır.</li>
+      <li><b>Tek karar:</b> hap tek şeyi önerir, fiyatı düğmenin üstünde: "Fix it for me · $2". Ücretsiz yol da hep orada: "Save the scan".</li>
+      <li><b>Dürüstlük:</b> düzeltilmiş sonucu ödemeden önce göstermiyoruz (gerçekte üretmeden bilemeyiz). "Bypass/beat the ATS" yok. Puan grupları gerçek kontrol puanlarıyla.</li>
+    </ol>
+
+  </section>
+</div>
+<script src="simkit.js"></script>
+<script>
+
+var FILE='<div class="cv2"><div class="sd"><h5>Contact Me</h5>(555) 014-2290<br>maya.chen@mail.com<br>Lakeside, CA<br>linkedin.com/in/mayachen<h5>Computer Skills</h5><div class="pie"></div><div class="lg"><i style="background:#f7b32b"></i>Excel<br><i style="background:#e76f51"></i>SQL<br><i style="background:#8ecae6"></i>Python<br><i style="background:#cdb4db"></i>Tableau</div></div>'+
+  '<div class="mn"><h3>Maya Chen ◆</h3><p class="tgl">Student</p><h5>Profile</h5>Economics student who loves working with data.<h5>Experience</h5><b>Halden Analytics</b><br>Intern<ul><li>Helped the team with weekly reports in Tableau</li><li>Responsible for data entry tasks</li><li>Attended client meetings</li></ul><h5>Projects</h5><b>Group project predicting churn</b><ul><li>Used Python and made charts for class</li></ul><b>Social media for Marketing Society</b><h5>Education</h5><b>Lakeside University</b><br>Economics, in progress</div></div>';
+function L(t,id,c){ return '<span class="l'+(c?' '+c:'')+'"'+(id?' id="'+id+'"':'')+'>'+t+'</span>'; }
+function TY(t,red){ return '<span class="they'+(red?' red':'')+'">'+t+'</span>'; }
+var TEXT='<div class="atx">'+
+  L('Maya Chen <span class="bad" id="t-sym">◆</span>','t-name')+TY('Decorative symbols come out as noise.',1)+L('Student')+L('')+
+  L('<span class="bad">Contact Me          Profile</span>','t-col')+TY('Two columns read as one: the sidebar runs into your profile.',1)+
+  L('<span class="bad">(555) 014-2290      Economics student who loves</span>')+L('<span class="bad">maya.chen@mail.com  working with data.</span>')+L('Lakeside, CA')+L('linkedin.com/in/mayachen')+L('')+
+  L('Computer Skills','t-sk')+'<span class="gap"></span>'+TY('A chart is a picture. Excel, SQL, Python and Tableau never reach it.',1)+
+  L('Experience')+L('Halden Analytics <span class="dim">· no dates</span>','t-dt')+TY('No dates: it can’t tell when, or for how long.',1)+L('Intern')+
+  L('• Helped the team with weekly reports in Tableau')+L('• <span class="bad">Responsible for data entry tasks</span>','t-num')+TY('No numbers anywhere. “Responsible for” is a duty, not what you did.',1)+L('• Attended client meetings')+L('')+
+  L('Projects')+L('Group project predicting churn')+L('• Used Python and made charts for class')+L('Social media for Marketing Society')+L('')+
+  L('Education')+L('Lakeside University')+L('Economics, in progress','t-len')+TY('Short: most of the page is a sidebar and empty space.',1)+'</div>';
+var NOTES=[['t-sym','Decorative symbols come out as noise.','◆ after her name.',3],['t-col','Two columns read as one.','The sidebar runs into her profile, line by line.',10],['t-sk','A chart is a picture.','Excel, SQL, Python and Tableau never reach the ATS.',4],['t-dt','No dates.','It can’t tell when, or for how long.',6],['t-num','No numbers anywhere.','“Responsible for” is a duty, not what she did.',10],['t-len','Short.','Most of the page is a sidebar and empty space.',4]];
+var G=[['Format and parsing','22 / 35',[['One column',0,10],['No table pipes',1,8],['Contact in the body',1,7],['Plain bullets',1,4],['No emoji or symbols',0,3],['Plain section lines',1,3]].map(function(r,i){r[3]=i+1;return r;})],
+  ['Sections','35 / 35',[['Experience or Projects heading',1,10],['Education heading',1,8],['Skills heading',1,8],['An email',1,3],['A phone number',1,3],['A LinkedIn link',1,2],['A summary',1,1]].map(function(r,i){r[3]=i+7;return r;})],
+  ['Content','0 / 20',[['Numbers you can back up',0,10],['One date format',0,6],['Skills listed one by one',0,4]].map(function(r,i){r[3]=i+14;return r;})],
+  ['Readability','6 / 10',[['A sensible length',0,4],['Space between sections',1,3],['Bullets that end',1,3]].map(function(r,i){r[3]=i+17;return r;})]];
+function grade(v,c){ return '<div class="grade gpos '+c+'">'+v+'<svg viewBox="0 0 100 100"><path pathLength="1" d="M60 6 C 28 2, 4 22, 6 52 C 8 82, 40 98, 70 90 C 96 82, 100 46, 86 24 C 78 12, 64 6, 50 8"/></svg></div>'; }
+function list19(){ return '<div class="c19">'+G.map(function(g){ return '<div><h4>'+g[0]+'<span>'+g[1]+'</span></h4>'+g[2].map(function(r){ return '<div class="r'+(r[1]?'':' x')+'"><i>'+(r[1]?'✓':'✗')+'</i><span>'+r[0]+'</span><em>'+(r[1]?'+'+r[2]:'−'+r[2])+'</em></div>'; }).join('')+'</div>'; }).join('')+'</div>'; }
+
+SIM({
+  steps:[
+    {a:'1 · Boş sayfa',url:'rejectly.pro/ats-check',v:'empty',h:'Kutu yok: masada boş, kesik çizgili bir A4 bekliyor. Üstünden sarı bir tarama ışığı geçiyor.',p:'"See what an ATS <b>reads</b>." Bütün ekran bırakma alanı. Hap: "Choose a file" ve "Try Maya\'s". Bugünkü sayfadaki doğru sözler aynen duruyor: 19 kontrol, hep aynı sonuç, dosyanı tutmuyoruz.',t:'İleri: Maya\'nın dosyası.'},
+    {a:'2 · Röntgen',url:'rejectly.pro/ats-check',v:'scan',h:'Dosya sayfaya düşer; sarı ışık yukarıdan aşağı iner. Işığın üstü, ATS\'nin okuduğu metne dönüşür.',p:'Sihir burada: <b>aynı sayfa</b>, ışığın geçtiği yerde makinenin gördüğüne dönüşüyor. Daktilo yazısı = ATS\'nin çıkardığı düz metin. İki sütun satır satır birbirine karışıyor, pasta grafik boş bir kutu oluyor. Solda 19 kontrol tek tek "tık"lıyor.',t:'İleri: sonuç.'},
+    {a:'3 · Sonuç',url:'rejectly.pro/ats-check',v:'result',h:'Sayfa artık ATS\'nin okuduğu metin. Kırmızı kalem altı notu kenara yazar; her biri kendi satırına iple bağlı. Not köşede: 63.',p:'Başlık kararı söyler: "Readable, but it\'s losing points." Hap tek şeyi önerir: <b>Fix it for me · $2</b>. Kart yok, tablo yok: kâğıt ve kırmızı kalem.',t:'İleri: basılı tut.'},
+    {a:'4 · Basılı tut',url:'rejectly.pro/ats-check',v:'orig',h:'Sayfayı basılı tut (ya da Space): kendi dosyan geri gelir. Bırak: ATS\'nin okuduğu.',p:'Uygulamadaki "Hold for the original" ile aynı hareket. Ziyaretçi farkı kendi gözüyle görür: güzel tasarım, okunamayan metin.',t:'İleri: 19 kontrolün hepsi.'},
+    {a:'5 · Hepsi',url:'rejectly.pro/ats-check',v:'all',h:'"All 19": kenar, kırmızı notlardan kurşun kalem bir listeye döner. Geçen ✓, kalan kırmızı ✗, her biri puanıyla.',p:'Puanlar <code>lib/ats/deterministicScoring.ts</code> ile aynı (how simülasyonunda doğrulandı). Grup toplamları 63\'ü verir: 22 + 35 + 0 + 6 = 63 (Maya\'nın rol sayfasındaki "63 → 100" ile tutarlı).',t:'İleri: düzelt.'},
+    {a:'6 · Düzelt',url:'rejectly.pro/ats-check',v:'fix',h:'"Fix it for me" hapın içinde açılır: ne olacağı, fiyatı, ve tek düğme.',p:'"One clean column, standard headings, your facts, scored again." Fiyat düğmenin üstünde: $2. Altında ince yazı: krediler hiç bitmez. Kayıt gerekiyorsa bir sonraki adım giriş hapı (smalls). Ücretsiz seçenek: "Save the scan".',t:'Bitti. Telefonda da dene.'}
+  ],
+  render:function(st,c){
+    var v=st.v, has=v!=='empty';
+    var lft;
+    if(v==='empty') lft='<span class="k">Free ATS scan</span><h1 class="h1" style="margin-top:16px">See what an ATS <em>reads.</em></h1><p class="lede">Drop your resume on the page. You\'ll see the text an applicant tracking system pulls out of it, checked against 19 rules.</p><div class="facts"><span>The same file gets the same score, every time.</span><span>No account. We read your file and don\'t keep it.</span><span>PDF or Word, up to 5 MB.</span></div>';
+    else if(v==='scan') lft='<span class="k">Reading maya_chen_resume.pdf</span><h1 class="h1" style="margin-top:16px;font-size:52px">This is what it <em>reads.</em></h1><div class="ticks" id="tick"></div>';
+    else lft='<div class="verd"><span class="k">maya_chen_resume.pdf</span><h1 style="margin-top:14px">Readable, but it\'s losing points.</h1><p>'+(v==='all'?'<b>13 of 19 pass.</b> Every check, with what it\'s worth.':'<b>Six things it trips on.</b> Each one is tied to its line. Hold the page to see your file.')+'</p></div>'+(v==='all'?list19():'<div class="rns" id="rns"></div>');
+    var sheet='<div class="xs'+(has?' has':'')+(v==='result'||v==='all'||v==='fix'?' done':'')+(v==='orig'?' done orig':'')+'" id="xs">'+(has?'<div class="lay text">'+TEXT+'</div><div class="lay file">'+FILE+'</div><div class="beam2"></div>'+(v!=='scan'?grade(63,'red'):'')+'<span class="origlbl2">Your file. Let go to see what the ATS reads.</span>':'<div class="dslot"><div class="beam"></div><div><b>Drop your resume here.</b><small>or press the button below</small></div></div><div class="peekcv" title="Try Maya\'s resume"><div class="in">'+FILE+'</div></div><div class="peeklbl"><b>No resume handy?</b>Try Maya\'s.<svg viewBox="0 0 50 40"><path d="M2 14 C 18 4, 34 6, 46 22 M38 22 L46 23 L46 14"/></svg></div>')+'</div>';
+    return '<div class="xr"><div class="lft" id="lft">'+lft+'</div>'+sheet+'</div><svg class="threads" id="th"></svg>'+(v==='empty'?'<footer class="colo"><div><span class="mk">Rejectly<i></i></span><p>Shows you what an applicant tracking system reads in your resume, and what to fix before you send it.</p></div><div><b>Tools</b><a>ATS scan</a><a>Job match</a><a>Resume builder</a><a>Pricing</a></div><div><b>Read</b><a>How it works</a><a>Guides</a><a>Resumes by role</a><a>FAQ</a></div><div><b>Us</b><a>About</a><a>Contact</a><a>Privacy</a><a>Terms</a></div></footer>':'');
+  },
+  pill:function(st){
+    if(st.v==='empty') return '<span class="tx"><b>Drop a PDF or Word file.</b><small>Or try it on a sample resume.</small></span><button class="btn two" type="button">Try Maya\'s</button><button class="btn" type="button">Choose a file</button>';
+    if(st.v==='scan') return '<span class="tx"><b>Reading it…</b><small>Usually a few seconds.</small></span>';
+    if(st.v==='fix') return '<div class="fixp"><p><b>We rebuild it as one clean column</b> with standard headings and plain bullets, keep every fact you wrote, and score it again. It joins your desk, ready for every job you paste.</p><div class="row2"><small>1 credit. Credits never expire.</small><button class="btn two" type="button">Save the scan, free</button><button class="btn" type="button">Fix it · $2</button></div></div>';
+    return '<span class="tx"><b>63. Six things to fix.</b><small>'+(st.v==='all'?'All 19 checks are free. Fixing them is one click.':'Or save this scan free, and come back to it.')+'</small></span><button class="btn two" type="button">'+(st.v==='all'?'Notes':'All 19')+'</button><button class="btn" type="button">Fix it for me <span class="price">$2</span></button>';
+  },
+  after:function(st,c){
+    document.getElementById('pill').classList.toggle('big',st.v==='fix');
+    if(st.v==='scan'){
+      var xs=c.$('xs'), y=0, tick=c.$('tick'), all=[]; G.forEach(function(g){ g[2].forEach(function(r){ all.push(r); }); });
+      var t0=performance.now(), done=0;
+      (function run(now){ var k=Math.min(1,(now-t0)/3600); y=k*100; xs.querySelectorAll('.lay.file,.lay.text,.beam2').forEach(function(e){ e.style.setProperty('--y',y+'%'); });
+        var n=Math.floor(k*all.length); while(done<n){ var r=all[done++]; var s=document.createElement('span'); if(!r[1]) s.className='x'; s.textContent=(r[1]?'✓ ':'✗ ')+r[0]; tick.appendChild(s); if(tick.children.length>9) tick.removeChild(tick.firstChild); }
+        if(k<1&&c.step()===2) requestAnimationFrame(run); })(t0);
+    }
+    if(st.v==='result'||st.v==='orig'){
+      var R=c.$('rns'), lft=c.$('lft'); if(!R||c.narrow()) return;
+      var last=230, h='';
+      NOTES.forEach(function(n){ var t=c.$(n[0]); var r=c.rel(t,lft); var y=Math.max(r.y-4,last); h+='<div class="rn" data-to="'+n[0]+'" data-cls="red" style="top:'+y+'px"><b>'+n[1]+'<small>−'+n[3]+'</small></b><span>'+n[2]+'</span></div>'; last=y+62; });
+      R.innerHTML=h; c.threads('th','.rn[data-to]');
+    }
+  }
+});
+
+</script></body></html>

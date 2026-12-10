@@ -14,7 +14,7 @@
 .story { position: relative; }
 .stg { position: sticky; top: 0; height: 900px; display: grid; grid-template-columns: 380px 560px; justify-content: center; gap: 110px; align-items: start; padding-top: 104px; overflow: hidden; }
 .mg { position: relative; padding-top: 34px; }
-.mg .k { font: 600 12px var(--font-mono); letter-spacing: .06em; color: var(--ink-3); margin-bottom: 14px; display: block; }
+.mg .k { font: 600 14px var(--font-ui); color: var(--ink-3); margin-bottom: 14px; display: block; }
 .mg h1 { margin: 0; font: 700 60px/1.02 var(--font-ui); letter-spacing: -.045em; text-wrap: balance; }
 .mg h2 { margin: 0; font: 700 40px/1.06 var(--font-ui); letter-spacing: -.035em; text-wrap: balance; }
 .mg h1 em, .mg h2 em { font-style: normal; background: linear-gradient(transparent 58%, var(--hl) 58%, var(--hl) 92%, transparent 92%) 0 0 / 0% 100% no-repeat; animation: hlsweep .8s .3s cubic-bezier(.6,0,.2,1) forwards; }
@@ -45,7 +45,7 @@
 .sheet.red .pn { text-decoration: underline wavy var(--pen); text-decoration-thickness: 1.3px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
 /* x-ray: what a parser reads */
 .xray { font: 400 15px/1.95 var(--font-mono); color: #333; }
-.xray .k2 { color: var(--pencil); font-size: 11px; letter-spacing: .06em; display: block; margin-bottom: 10px; }
+.xray .k2 { color: var(--pencil); font-size: 12.5px; display: block; margin-bottom: 10px; }
 .xray s { color: var(--pen); text-decoration: none; background: rgba(224,53,43,.08); box-shadow: 0 2px 0 var(--pen); }
 .sheet.xr { background: #FBFBF8; }
 .flip { position: absolute; z-index: 4; top: -50px; left: 50%; transform: translateX(-50%); display: flex; padding: 4px; border-radius: 999px; }
@@ -61,7 +61,7 @@
 .sheet.letter4 { font: 400 14px/1.62 var(--font-doc); padding: 70px 60px; }
 .sheet.letter4 p { margin: 0 0 14px; }
 .sheet.letter4 .split { margin: 6px -60px 18px; padding: 14px 60px; background: #F4F4F0; box-shadow: inset 0 8px 10px -8px rgba(0,0,0,.25), inset 0 -8px 10px -8px rgba(0,0,0,.25); font-size: 12.5px; color: #999; }
-.sheet.letter4 .split b { display: block; font: 600 11px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+.sheet.letter4 .split b { display: block; font: 600 13px var(--font-ui); color: var(--ink-3); margin-bottom: 4px; }
 .sheet.letter4 .split mark { color: #222; }
 /* pricing receipt */
 .rc { position: relative; background: #fff; margin: 0 auto; width: 440px; padding: 34px 34px 46px; font: 400 14px/1.75 var(--font-mono); color: #222; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 18px 30px -20px rgba(0,0,0,.4), 0 0 0 1px rgba(0,0,0,.04); transform: rotate(-.8deg); transform-origin: 50% 0; animation: printin 1.2s steps(16) both;
@@ -72,7 +72,7 @@
 .rc .r { display: flex; gap: 8px; align-items: baseline; } .rc .r em { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; color: #bbb; font-style: normal; } .rc .r em::before { content: "................................................................"; }
 .rc .r b { font-weight: 600; color: #111; } .rc .r.z b { color: var(--pass); }
 .rc hr { border: 0; border-top: 1.5px dashed #ccc; margin: 12px 0; }
-.rc .lab { color: #888; font-size: 11.5px; letter-spacing: .08em; }
+.rc .lab { color: #888; font-size: 12.5px; }
 .rc .fine { margin-top: 12px; font-size: 12.5px; color: #555; line-height: 1.55; }
 .rc .best { background: linear-gradient(transparent 52%, var(--hl) 52%, var(--hl) 94%, transparent 94%); }
 /* after the story: the rules sheet */
@@ -82,7 +82,7 @@
 .rules p.s { margin: 16px 0 0; font-size: 17px; line-height: 1.55; color: var(--ink-2); }
 .rules .sheet { padding: 48px 54px; font-size: 14.5px; }
 .rule { padding: 16px 0; border-bottom: 1px solid #eee; } .rule:last-child { border: 0; }
-.rule .t { font: 600 12px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.rule .t { font: 600 14px var(--font-ui); color: var(--ink-3); margin-bottom: 6px; }
 .rule del { color: #888; text-decoration: none; background: linear-gradient(var(--pen),var(--pen)) 0 55% / 100% 2px no-repeat; }
 .rule ins { text-decoration: none; display: block; margin-top: 2px; color: #111; }
 .rule ins::before { content: "→ "; color: var(--pencil); }
@@ -162,7 +162,7 @@
                 <div class="rule"><div class="t">Never promises you'll get past anything</div><del>Beat the bots. Guaranteed interviews.</del><ins>We show what an ATS reads. A person still decides.</ins></div>
               </article>
             </div>
-            <div class="end"><h2>Your <em>turn.</em></h2><p>Drop your resume. 19 checks, free, no account.</p></div>
+            <div class="end"><h2>Your turn.</h2><p>Drop your resume. 19 checks, free, no account.</p></div>
             <div class="foot"><b>Rejectly<i></i></b><a href="#">How it works</a><a href="#">Pricing</a><a href="#">Resume builder</a><a href="#">Guides</a><a href="#">About</a><a href="#">Contact</a><a href="#">Privacy</a><a href="#">Terms</a><span>© 2026 Bulbul Labs LLC</span></div>
           </div>
         </div>
@@ -199,7 +199,7 @@
       '<h4>Projects</h4><ul><li>Worked on a group project predicting churn</li><li>Used Python and made charts for class</li></ul><h4>Education</h4><p>Lakeside University</p><p><span class="pn" id="w-edu">Economics, in progress</span></p>'+INL('w-edu')+'<h4>Activities</h4><p>Marketing Society, social media</p></div></div></div></article>';
   }
   function xray(){
-    return '<article class="sheet xr"><div class="xray"><span class="k2">PLAIN TEXT, READ LEFT TO RIGHT</span>MAYA CHEN Student CONTACT ME Profile maya.chen@mail.com Economics student who loves working with data. <s id="x-ph">(555) 014-2290 Experience Lakeside, CA Halden Analytics, Intern</s> COMPUTER SKILLS • Helped the team with weekly reports in Tableau <s id="x-sk">SQL Excel • Responsible for data entry Python Tableau</s> • Attended client meetings Projects • Worked on a group project predicting churn • Used Python and made charts for class Education Lakeside University Economics, in progress Activities Marketing Society, social media</div></article>';
+    return '<article class="sheet xr"><div class="xray"><span class="k2">Plain text, read left to right</span>MAYA CHEN Student CONTACT ME Profile maya.chen@mail.com Economics student who loves working with data. <s id="x-ph">(555) 014-2290 Experience Lakeside, CA Halden Analytics, Intern</s> COMPUTER SKILLS • Helped the team with weekly reports in Tableau <s id="x-sk">SQL Excel • Responsible for data entry Python Tableau</s> • Attended client meetings Projects • Worked on a group project predicting churn • Used Python and made charts for class Education Lakeside University Economics, in progress Activities Marketing Society, social media</div></article>';
   }
   var MK=function(t,id){ return '<mark'+(id?' id="'+id+'"':'')+'>'+t+'</mark>'; };
   function now(mode){
@@ -223,33 +223,33 @@
       '<p>You also ask for clean CRM data. I <mark>handled data entry for 12,000 CRM records and flagged duplicates</mark>.</p><p>I haven\'t used Looker yet. I\'d like to learn it on your team.</p><p style="margin-top:20px">Maya Chen</p></article>';
   }
   function receipt(){
-    return '<div class="rc"><div class="hd"><b>Rejectly<i></i></b><span>WHAT IT COSTS</span></div>'+
-      '<div class="lab">FREE, ALWAYS</div><div class="r z"><span>ATS scan, 19 checks</span><em></em><b>$0</b></div><div class="r z"><span>Match with a job</span><em></em><b>$0</b></div><div class="r z"><span>Cover letters</span><em></em><b>$0</b></div>'+
-      '<hr><div class="lab">WHEN YOU APPLY</div><div class="r"><span>Fix or tailor, 1 credit</span><em></em><b>$2</b></div><div class="r best"><span>10 credits, 70¢ each</span><em></em><b>$7</b></div><div class="r"><span>Pro, 150 runs a month</span><em></em><b>$12/mo</b></div>'+
+    return '<div class="rc"><div class="hd"><b>Rejectly<i></i></b><span>What it costs</span></div>'+
+      '<div class="lab">Free, always</div><div class="r z"><span>ATS scan, 19 checks</span><em></em><b>$0</b></div><div class="r z"><span>Match with a job</span><em></em><b>$0</b></div><div class="r z"><span>Cover letters</span><em></em><b>$0</b></div>'+
+      '<hr><div class="lab">When you apply</div><div class="r"><span>Fix or tailor, 1 credit</span><em></em><b>$2</b></div><div class="r best"><span>10 credits, 70¢ each</span><em></em><b>$7</b></div><div class="r"><span>Pro, 150 runs a month</span><em></em><b>$12/mo</b></div>'+
       '<hr><div class="fine">Credits never expire.<br>Unused packs refunded within 14 days.<br>No account needed to scan.</div></div>';
   }
   var CH=[
-    {k:'hero',url:'rejectly.pro',h:'<h1>See your resume the way an ATS <em>reads</em> it.</h1>',p:'Drop it on the page. We run the 19 checks applicant tracking systems trip on, and show you each one on your own lines.',fine:'<i>Free</i> · no account · same result every time',
+    {k:'hero',url:'rejectly.pro',h:'<h1>See your resume the way an ATS reads it.</h1>',p:'Drop it on the page. We run the 19 checks applicant tracking systems trip on, and show you each one on your own lines.',fine:'<i>Free</i> · no account · same result every time',
      sheet:function(){ return '<div class="flip glass" role="group"><button type="button" data-f="0" aria-pressed="'+(!XR)+'">What you see</button><button type="button" data-f="1" aria-pressed="'+XR+'">What an ATS reads</button></div>'+(XR?xray():was(false)); },
      notes:function(){ return XR?[{to:'x-ph',b:'Your phone number, inside your job history',s:'Some ATS read straight across both columns.'},{to:'x-sk',b:'Your skills, mixed into a bullet',s:'The table is read cell by cell.'}]:[]; },
      pill:'<span class="tx"><b>Drop your resume here.</b><small>PDF or Word. Free, no account.</small></span><button class="btn" type="button">Choose a file</button>'},
-    {k:'red',h:'<span class="k">01 · THE SCAN</span><h2>Red pen where it <em class="red">trips.</em></h2>',p:'Each note sits on the line that caused it. <b>Code, not AI:</b> scan the same file twice, get the same 19 answers.',
+    {k:'red',h:'<h2>Red pen where it trips.</h2>',p:'Each note sits on the line that caused it. <b>Code, not AI:</b> scan the same file twice, get the same 19 answers.',
      sheet:function(){ return was(true); },
      notes:function(){ return [{to:'w-side',b:'Contact details in a side column'},{to:'w-exp',b:'No dates on any job'},{to:'w-resp',b:'"Responsible for data entry"',s:'Says what you were given, not what you did.'},{to:'w-sk',b:'Skills in a table'},{to:'w-edu',b:'"In progress", no date'}]; },
      pill:'<span class="tx"><b>54. Five things to fix.</b><small>Yours might have none. The scan is free.</small></span><button class="btn" type="button">Scan mine</button>'},
-    {k:'job',h:'<span class="k">02 · THE JOB</span><h2>Paste a job. Every ask finds its <em>line.</em></h2>',p:'The asks are quoted from the posting, the answers from your resume. <b>If nothing on your resume answers one, we say so.</b>',
+    {k:'job',h:'<h2>Paste a job. Every ask finds its line.</h2>',p:'The asks are quoted from the posting, the answers from your resume. <b>If nothing on your resume answers one, we say so.</b>',
      sheet:function(){ return now('job'); },
      notes:function(){ return [{to:'j-tab',b:'Own weekly dashboards in Tableau',y:1},{to:'j-crm',b:'Keep CRM data accurate',y:1},{to:'j-sql',b:'Write SQL against the claims warehouse',y:1},{to:'j-ed',b:'A degree in Economics or similar',y:1},{to:'',b:'Looker',s:'Nothing on your resume says this. Shown as a gap.',miss:1}]; },
      pill:'<span class="tx"><b>78 for Brightline.</b><small>Matching is free. Paste as many jobs as you like.</small></span><button class="btn" type="button">Paste a job</button>'},
-    {k:'fix',h:'<span class="k">03 · THE FIX</span><h2>Fixed on the page. <em>Nothing</em> invented.</h2>',p:'One credit rewrites it as one clean column in the job\'s own words. <b>Every number is one you gave us.</b> The red notes are crossed out where they were.',
+    {k:'fix',h:'<h2>Fixed on the page. Nothing invented.</h2>',p:'One credit rewrites it as one clean column in the job\'s own words. <b>Every number is one you gave us.</b> The red notes are crossed out where they were.',
      sheet:function(){ return now('fixed'); },
      notes:function(){ return [{to:'r-sum',b:'Summary written from your bullets',done:1},{to:'r-date',b:'Dates on every job',done:1},{to:'r-crm',b:'"Responsible for" → what you did',done:1},{to:'r-edu',b:'Graduation date added',done:1},{to:'r-sk',b:'Skills on one plain line',done:1}]; },
      pill:'<span class="tx"><b>93. Ready to send.</b><small>1 credit, $2. Credits never expire.</small></span><button class="btn" type="button">Fix mine</button>'},
-    {k:'letter',h:'<span class="k">04 · THE LETTER</span><h2>Every line from your <em>resume.</em></h2>',p:'Tap a yellow phrase and the page opens on the resume line it came from. What you haven\'t done is named as a gap, not claimed.',
+    {k:'letter',h:'<h2>Every line from your resume.</h2>',p:'Tap a yellow phrase and the page opens on the resume line it came from. What you haven\'t done is named as a gap, not claimed.',
      sheet:function(){ return letter(); },
      notes:function(){ return [{to:'l-1',b:'Tap any yellow line',s:'The page opens on its source.',y:1}]; },
      pill:'<span class="tx"><b>Letters are free.</b><small>Written for each job you match.</small></span><button class="btn" type="button">Start free</button>'},
-    {k:'price',h:'<span class="k">05 · THE PRICE</span><h2>Pay for the jobs you <em>apply</em> to.</h2>',p:'Looking is free. You pay when you fix or tailor a resume to send. <b>No subscription needed.</b>',
+    {k:'price',h:'<h2>Pay for the jobs you apply to.</h2>',p:'Looking is free. You pay when you fix or tailor a resume to send. <b>No subscription needed.</b>',
      sheet:function(){ return receipt(); },
      notes:function(){ return []; },
      pill:'<span class="tx"><b>Start with the free scan.</b><small>No card, no account.</small></span><button class="btn" type="button">Scan free</button>'}

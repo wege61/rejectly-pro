@@ -38,7 +38,7 @@ const Root = styled.div`
   -webkit-font-smoothing: antialiased;
   padding-top: calc(60px + env(safe-area-inset-top, 0px));
 
-  .eyebrow { margin: 0; font: 500 11.5px/1.3 var(--rj-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--rj-ink-2); }
+  .eyebrow { margin: 0; font: 500 11.5px/1.3 var(--rj-font); color: var(--rj-ink-2); }
 `;
 
 const In = styled.div`
@@ -117,7 +117,7 @@ const Field = styled.div`
   @media (min-width: 640px) { grid-template-columns: 80px minmax(0, 1fr); padding: 6px 32px; }
 
   &:focus-within { background: color-mix(in srgb, var(--rj-ink) 2.5%, transparent); }
-  > label, > .l { font: 600 11px var(--rj-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--rj-ink-3); }
+  > label, > .l { font: 600 11px var(--rj-font); color: var(--rj-ink-3); }
   .to { font-size: 16px; color: var(--rj-ink); }
   input { width: 100%; height: 44px; padding: 0; border: 0; background: none; font: 400 16px var(--rj-font); color: var(--rj-ink); outline: none; }
   input::placeholder { color: var(--rj-ink-3); }

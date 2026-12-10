@@ -26,7 +26,7 @@ const Card = styled(Link)`
 
   .im { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--rj-tile); }
   .bd { flex: 1; display: flex; flex-direction: column; padding: 22px 24px 24px; }
-  .c { margin-bottom: 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rj-ink-3); }
+  .c { margin-bottom: 10px; font-size: 13px; font-weight: 600; color: var(--rj-ink-3); }
   h3 { margin: 0 0 10px; font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.015em; color: var(--rj-ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--rj-ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   time { margin-top: auto; padding-top: 16px; font-size: 14px; color: var(--rj-ink); }

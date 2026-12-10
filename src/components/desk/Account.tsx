@@ -352,7 +352,7 @@ export function Account() {
           </div>
         )}
         <div className="dk-rr">
-          <span>EMAIL</span>
+          <span>Email</span>
           <span className="dk-v">{user.email}</span>
         </div>
         {provider === "email" ? (
@@ -365,7 +365,7 @@ export function Account() {
               }}
             >
               <div className="dk-rr">
-                <span>PASSWORD</span>
+                <span>Password</span>
                 <span className="dk-v" />
               </div>
               <div className="dk-pwbox">
@@ -383,7 +383,7 @@ export function Account() {
             </form>
           ) : (
             <div className="dk-rr">
-              <span>PASSWORD</span>
+              <span>Password</span>
               <span className="dk-v">••••••••</span>
               <button
                 className="dk-ed"
@@ -413,7 +413,7 @@ export function Account() {
           </div>
           {since && (
             <>
-              <div className="dk-rlab">THIS MONTH</div>
+              <div className="dk-rlab">This month</div>
               <div className="dk-meter">
                 <i style={{ width: `${Math.min(100, (thisMonth / PRICING.PRO.runsPerPeriod) * 100)}%` }} />
               </div>
@@ -423,7 +423,7 @@ export function Account() {
           {ledger.runs.length > 0 && (
             <>
               <hr />
-              <div className="dk-rlab">LATEST</div>
+              <div className="dk-rlab">Latest</div>
               {ledger.runs.slice(0, 3).map((r, i) => (
                 <Row key={i} d={day(r.at)} what={r.what} v="run" />
               ))}
@@ -445,7 +445,7 @@ export function Account() {
         </>
       ) : (
         <>
-          <div className="dk-rlab">BOUGHT</div>
+          <div className="dk-rlab">Bought</div>
           {ledger.bought.length ? (
             ledger.bought.map((p) => <Row key={p.id} d={day(p.at)} what={p.what} v={money(p.cents)} cls={isNew(p) ? "dk-new" : ""} />)
           ) : (
@@ -453,7 +453,7 @@ export function Account() {
           )}
           {diff > 0 && <Row d="" what={ledger.bought.some((p) => p.what === "With a code") ? "Credits from codes and gifts" : "Credits we gave you"} v={`+${diff}`} cls="dk-free" />}
           <hr />
-          <div className="dk-rlab">USED</div>
+          <div className="dk-rlab">Used</div>
           {ledger.runs.slice(0, USED_SHOWN).map((r, i) => (
             <Row key={i} d={day(r.at)} what={r.what} v="−1" />
           ))}
@@ -490,7 +490,7 @@ export function Account() {
       <hr />
       <div className="dk-rdata">
         <span>
-          <span className="dk-mutec">YOUR DATA</span>
+          <span className="dk-mutec">Your data</span>
           <br />
           {plural(ledger.resumes, "resume")} · {plural(ledger.jobs, "job")} · {plural(ledger.letters, "letter")}
         </span>

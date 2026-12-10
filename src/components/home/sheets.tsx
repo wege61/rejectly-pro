@@ -124,7 +124,7 @@ export function XraySheet(o: SheetOpts) {
   return (
     <article className="sheet xr">
       <div className="xray">
-        <span className="k2">PLAIN TEXT, READ LEFT TO RIGHT</span>
+        <span className="k2">Plain text, read left to right</span>
         MAYA CHEN Student CONTACT ME Profile maya.chen@mail.com Economics student who loves working with data.{" "}
         <s {...t("x-ph")}>(555) 014-2290 Experience Lakeside, CA Halden Analytics, Intern</s> COMPUTER SKILLS • Helped the team with weekly
         reports in Tableau <s {...t("x-sk")}>SQL Excel • Responsible for data entry Python Tableau</s> • Attended client meetings Projects •
@@ -239,14 +239,14 @@ export function PriceReceipt() {
         <b>
           Rejectly<i className="pb-dot" aria-hidden="true" />
         </b>
-        <span>WHAT IT COSTS</span>
+        <span>What it costs</span>
       </div>
-      <div className="rc-lab">FREE, ALWAYS</div>
+      <div className="rc-lab">Free, always</div>
       <Row z label="ATS scan, 19 checks" price="$0" />
       <Row z label="Match with a job" price="$0" />
       <Row z label="Cover letters" price="$0" />
       <hr />
-      <div className="rc-lab">WHEN YOU APPLY</div>
+      <div className="rc-lab">When you apply</div>
       <Row label="Fix or tailor, 1 credit" price="$2" />
       <Row pick label="10 credits, 70¢ each" price="$7" />
       <Row label="Pro, 150 runs a month" price="$12/mo" />

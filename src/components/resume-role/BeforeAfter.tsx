@@ -35,7 +35,7 @@ const Bar = styled.div`
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 
-  .who { margin-left: auto; font: 500 12px var(--rj-mono); white-space: nowrap; color: var(--rj-ink-3); }
+  .who { margin-left: auto; font: 500 12px var(--rj-font); white-space: nowrap; color: var(--rj-ink-3); }
 `;
 
 const Seg = styled.div`
@@ -120,13 +120,13 @@ const Ats = styled.pre`
   margin: 0;
   min-height: 1000px;
   padding: 40px;
-  font: 500 13.5px/1.75 var(--rj-mono);
+  font: 500 13.5px/1.75 var(--rj-print);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: #d9dbd4;
   background: #101114;
 
-  .cap { display: block; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); font: 600 11.5px var(--rj-mono); letter-spacing: 0.08em; text-transform: uppercase; white-space: normal; color: #81858e; }
+  .cap { display: block; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); font: 600 12.5px var(--rj-font); white-space: normal; color: #81858e; }
   .x { color: #ff7468; text-decoration: underline wavy rgba(255, 116, 104, 0.6); text-underline-offset: 4px; }
   .h { font-weight: 700; color: #fff; }
   .d { color: #81858e; }
@@ -176,7 +176,7 @@ const Score = styled.div`
   .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 24px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--rj-ink); }
   .t { font-size: 15px; font-weight: 650; color: var(--rj-ink); }
   .n { font-size: 13.5px; color: var(--rj-ink-2); }
-  small { grid-column: 1 / -1; margin-top: 8px; font: 500 11px var(--rj-mono); color: var(--rj-ink-3); }
+  small { grid-column: 1 / -1; margin-top: 8px; font: 500 11px var(--rj-font); color: var(--rj-ink-3); }
   @media (prefers-reduced-motion: reduce) { .arc { transition: none; } }
 `;
 
@@ -194,9 +194,9 @@ const List = styled.ol<{ $after: boolean }>`
   button:focus-visible { outline: 2px solid var(--rj-ink); outline-offset: -2px; }
   .num { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 11px var(--rj-font); color: ${({ $after }) => ($after ? "#0d0e10" : "#fff")}; background: ${({ $after }) => ($after ? "var(--rj-hl)" : "var(--rj-pen)")}; }
   .tt { font-size: 14.5px; font-weight: 600; line-height: 1.35; color: var(--rj-ink); }
-  .pts { font: 600 12px var(--rj-mono); white-space: nowrap; color: ${({ $after }) => ($after ? "var(--rj-pass)" : "var(--rj-ink-3)")}; }
+  .pts { font: 600 12px var(--rj-font); white-space: nowrap; color: ${({ $after }) => ($after ? "var(--rj-pass)" : "var(--rj-ink-3)")}; }
   .why { grid-column: 2 / 4; font-size: 13.5px; line-height: 1.5; color: var(--rj-ink-2); }
-  .chk { grid-column: 2 / 4; margin-top: 4px; font: 500 11px var(--rj-mono); color: ${({ $after }) => ($after ? "var(--rj-ink-3)" : "var(--rj-pen)")}; }
+  .chk { grid-column: 2 / 4; margin-top: 4px; font: 500 11px var(--rj-font); color: ${({ $after }) => ($after ? "var(--rj-ink-3)" : "var(--rj-pen)")}; }
 `;
 
 const Cta = styled.div`

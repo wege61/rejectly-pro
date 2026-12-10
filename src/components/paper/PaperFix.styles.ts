@@ -86,7 +86,7 @@ export const Root = styled.div`
 }
 .pf-fname small { font-weight: 400; color: var(--ink-3); font-size: inherit; }
 .pf-credits { justify-self: end; font: 500 13px var(--rj-font); color: var(--ink-3); white-space: nowrap; }
-.pf-credits b { font: 600 13px var(--rj-mono); color: var(--ink); }
+.pf-credits b { font: 600 13px var(--rj-font); color: var(--ink); }
 
 /* ---------- the desk scrolls; the page sits on it ---------- */
 .pf-desk {
@@ -171,7 +171,7 @@ export const Root = styled.div`
   background: currentColor;
   opacity: .55;
 }
-.pf-note em { font: 600 11.5px var(--rj-mono); font-style: normal; opacity: .9; }
+.pf-note em { font: 600 11.5px var(--rj-font); font-style: normal; opacity: .9; }
 @keyframes pf-noteIn { from { opacity: 0; transform: translate(-6px, -50%); } }
 .pf-noteAsk { color: var(--ink); }
 .pf-noteDim { opacity: .28; }
@@ -266,7 +266,7 @@ export const Root = styled.div`
 .pf-list > div { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 11px 2px; font-size: 15px; line-height: 1.35; }
 .pf-list > div + div { border-top: 1px solid var(--line); }
 .pf-list i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--rj-font); font-style: normal; color: #fff; background: var(--pen); }
-.pf-list em { font: 600 13px var(--rj-mono); font-style: normal; color: var(--pen); }
+.pf-list em { font: 600 13px var(--rj-font); font-style: normal; color: var(--pen); }
 .pf-listPencil i { background: none; color: var(--ink-3); box-shadow: inset 0 0 0 1.5px var(--line); }
 .pf-listPencil em { color: var(--ink-3); }
 .pf-listPencil span { color: var(--ink-2); }

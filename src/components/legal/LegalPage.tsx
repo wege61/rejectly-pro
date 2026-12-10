@@ -26,7 +26,7 @@ const Root = styled.div`
   -webkit-font-smoothing: antialiased;
   padding-top: calc(60px + env(safe-area-inset-top, 0px));
 
-  .eyebrow { margin: 0; font: 500 11.5px/1.3 var(--rj-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--rj-ink-2); }
+  .eyebrow { margin: 0; font: 500 11.5px/1.3 var(--rj-font); color: var(--rj-ink-2); }
 `;
 
 const In = styled.div`
@@ -44,7 +44,7 @@ const Hero = styled.header`
   @media (min-width: 640px) { padding-top: 72px; }
 
   h1 { margin: 12px 0 0; font-size: clamp(40px, 9vw, 68px); font-weight: 700; line-height: 1.02; letter-spacing: -0.05em; color: var(--rj-ink); }
-  .meta { margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font: 500 12.5px var(--rj-mono); color: var(--rj-ink-3); }
+  .meta { margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font: 500 12.5px var(--rj-font); color: var(--rj-ink-3); }
   .note { margin: 24px 0 0; padding: 14px 16px; border-radius: 14px; display: flex; gap: 12px; align-items: flex-start; background: var(--rj-surface); box-shadow: inset 0 0 0 1px var(--rj-line); font-size: 15px; line-height: 1.5; color: var(--rj-ink-2); }
   .note b { font-weight: 600; color: var(--rj-ink); }
   .note i { flex: none; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font: 700 12px var(--rj-font); font-style: normal; color: #0d0e10; background: var(--rj-hl); }
@@ -65,7 +65,7 @@ const Toc = styled.nav`
 
   ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 1px; }
   a { display: grid; grid-template-columns: 22px 1fr; gap: 6px; padding: 6px 10px 6px 8px; border-radius: 9px; font-size: 13.5px; line-height: 1.35; color: var(--rj-ink-2); text-decoration: none; }
-  a span { font: 500 11px/1.6 var(--rj-mono); color: var(--rj-ink-3); }
+  a span { font: 500 11px/1.6 var(--rj-font); color: var(--rj-ink-3); }
   a:hover { color: var(--rj-ink); background: color-mix(in srgb, var(--rj-ink) 4%, transparent); }
   a[aria-current="true"] { font-weight: 600; color: var(--rj-ink); background: color-mix(in srgb, var(--rj-ink) 6%, transparent); }
   a:focus-visible { outline: 2px solid var(--rj-ink); outline-offset: 1px; }
@@ -81,11 +81,11 @@ const MobileToc = styled.details`
 
   summary { list-style: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; font: 600 15px var(--rj-font); color: var(--rj-ink); cursor: pointer; }
   summary::-webkit-details-marker { display: none; }
-  summary small { font: 500 12px var(--rj-mono); color: var(--rj-ink-3); }
+  summary small { font: 500 12px var(--rj-font); color: var(--rj-ink-3); }
   summary:focus-visible { outline: 2px solid var(--rj-ink); outline-offset: 2px; border-radius: 14px; }
   ol { list-style: none; margin: 0; padding: 0 8px 10px; display: grid; }
   a { display: grid; grid-template-columns: 26px 1fr; padding: 9px 8px; border-top: 1px solid var(--rj-line); font-size: 15px; color: var(--rj-ink); text-decoration: none; }
-  a span { font: 500 12px/1.6 var(--rj-mono); color: var(--rj-ink-3); }
+  a span { font: 500 12px/1.6 var(--rj-font); color: var(--rj-ink-3); }
 `;
 
 const Section = styled.section`
@@ -100,7 +100,7 @@ const Section = styled.section`
   @media (prefers-reduced-motion: reduce) { &.hit { animation: none; } }
 
   h2 { margin: 0; display: flex; align-items: baseline; gap: 12px; font-size: clamp(22px, 4.6vw, 26px); font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; color: var(--rj-ink); }
-  h2 .n { flex: none; font: 500 13px var(--rj-mono); letter-spacing: 0; color: var(--rj-ink-3); }
+  h2 .n { flex: none; font: 500 13px var(--rj-font); letter-spacing: 0; color: var(--rj-ink-3); }
   h2 .anc { margin-left: auto; flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: var(--rj-ink-3); opacity: 0; transition: opacity 0.15s; }
   &:hover h2 .anc, h2 .anc:focus-visible { opacity: 1; }
   h2 .anc:hover { color: var(--rj-ink); background: color-mix(in srgb, var(--rj-ink) 6%, transparent); }
@@ -108,7 +108,7 @@ const Section = styled.section`
   @media (hover: none) { h2 .anc { display: none; } }
 
   .short { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; font-size: 15px; line-height: 1.5; color: var(--rj-ink); background: color-mix(in srgb, var(--rj-ink) 4%, transparent); }
-  .short::before { content: "In short"; display: block; margin-bottom: 2px; font: 600 10px/1.4 var(--rj-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--rj-ink-3); }
+  .short::before { content: "In short"; display: block; margin-bottom: 2px; font: 600 10px/1.4 var(--rj-font); color: var(--rj-ink-3); }
   p { margin: 14px 0 0; font-size: 16.5px; line-height: 1.7; color: var(--rj-ink-2); }
   p.caps { font-size: 14.5px; line-height: 1.65; letter-spacing: 0.01em; text-transform: uppercase; }
   ul { list-style: disc; margin: 14px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 16.5px; line-height: 1.6; color: var(--rj-ink-2); }
@@ -120,7 +120,7 @@ const Section = styled.section`
   a:not(.anc):hover { color: var(--rj-ink); text-decoration-color: var(--rj-ink); }
   table { width: 100%; margin: 14px 0 0; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
   th, td { padding: 10px 12px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rj-line); color: var(--rj-ink-2); }
-  th { font: 600 11px var(--rj-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--rj-ink-3); }
+  th { font: 600 11px var(--rj-font); color: var(--rj-ink-3); }
   td:first-child { font-weight: 600; color: var(--rj-ink); white-space: nowrap; }
   @media (max-width: 639px) { table, tbody, tr, td { display: block; } thead { display: none; } tr { padding: 10px 0; border-bottom: 1px solid var(--rj-line); } td { padding: 2px 0; border: 0; } td:first-child { white-space: normal; } }
 `;
@@ -132,7 +132,7 @@ const LinkIcon = () => (
   </svg>
 );
 
-const pad = (i: number) => String(i + 1).padStart(2, "0");
+const pad = (i: number) => String(i + 1);
 
 export function LegalPage({ title, updated, sections }: { title: string; updated: string; sections: LegalSection[] }) {
   const [current, setCurrent] = useState(sections[0]?.id);

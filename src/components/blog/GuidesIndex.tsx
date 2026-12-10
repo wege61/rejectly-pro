@@ -49,7 +49,7 @@ const Head = styled.header`
 
   > * { min-width: 0; }
 
-  .eyebrow { margin: 0; font: 500 11.5px/1.3 var(--rj-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--rj-ink-2); }
+  .eyebrow { margin: 0; font: 500 11.5px/1.3 var(--rj-font); color: var(--rj-ink-2); }
 
   h1 {
     margin: 12px 0 0;
@@ -150,7 +150,7 @@ const Featured = styled(Link)`
   @media (min-width: 1000px) { .bd { justify-content: center; padding: 32px 40px 32px 48px; } }
   .bd.out { opacity: 0; transform: translateY(6px); }
 
-  .c { font: 600 11px/1 var(--rj-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--rj-ink-3); }
+  .c { font: 600 11px/1 var(--rj-font); color: var(--rj-ink-3); }
   h2 { margin: 12px 0 0; font-size: clamp(26px, 6.4vw, 42px); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; color: var(--rj-ink); text-wrap: balance; }
   @media (min-width: 1000px) { h2 { font-size: clamp(30px, 3vw, 42px); } }
   p { margin: 14px 0 0; max-width: 32em; font-size: 16.5px; line-height: 1.55; color: var(--rj-ink-2); }

@@ -136,7 +136,7 @@ const Logo = styled(Link)`
   text-decoration: none;
 
   svg { width: 22px; height: 22px; }
-  small { margin-left: -4px; font: 500 12px var(--rj-mono); letter-spacing: 0; color: var(--rj-ink-3); }
+  small { margin-left: -4px; font: 500 12px var(--rj-font); letter-spacing: 0; color: var(--rj-ink-3); }
   &:hover { color: var(--rj-ink); }
   &:focus-visible { outline: 2px solid var(--rj-ink); outline-offset: 3px; border-radius: 6px; }
 
@@ -237,7 +237,7 @@ const Credits = styled(Link)`
   padding: 0 11px;
   border-radius: 999px;
   box-shadow: inset 0 0 0 1px var(--rj-line);
-  font: 600 12px var(--rj-mono);
+  font: 600 12px var(--rj-font);
   color: var(--rj-ink);
   white-space: nowrap;
   text-decoration: none;
@@ -375,9 +375,8 @@ const Tag = styled.span<{ $free?: boolean }>`
   justify-self: end;
   padding: 4px 7px;
   border-radius: 6px;
-  font: 700 10px/1 var(--rj-mono);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font: 700 10px/1 var(--rj-font);
+
   white-space: nowrap;
   color: ${({ $free }) => ($free ? "#0d0e10" : "var(--rj-ink-2)")};
   background: ${({ $free }) => ($free ? "var(--rj-hl)" : "none")};
@@ -422,9 +421,9 @@ const Pv = styled.div<{ $on: boolean }>`
   transform: translateY(${({ $on }) => ($on ? 0 : 4)}px);
   transition: opacity 0.2s, transform 0.25s ${ease};
 
-  .h { display: flex; justify-content: space-between; align-items: center; font: 600 10px/1 var(--rj-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #81858e; }
+  .h { display: flex; justify-content: space-between; align-items: center; font: 600 10px/1 var(--rj-font); color: #81858e; }
   .h b { padding: 4px 6px; border-radius: 5px; font-weight: 600; color: #d9dbd4; background: rgba(255, 255, 255, 0.07); }
-  pre { margin: 0; overflow: hidden; white-space: pre; font: 500 11px/1.95 var(--rj-mono); }
+  pre { margin: 0; overflow: hidden; white-space: pre; font: 500 11px/1.95 var(--rj-print); }
   .ok { color: #5cd69a; }
   .no { color: #ff7468; }
   .dim { color: #81858e; }
@@ -444,15 +443,15 @@ const Pv = styled.div<{ $on: boolean }>`
 
   .score { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 700; letter-spacing: -0.04em; color: #f2f2ef; }
   .score s { font-weight: 600; color: #81858e; text-decoration-thickness: 2px; }
-  .score em { margin-left: auto; font: 500 10.5px var(--rj-mono); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; color: #81858e; }
+  .score em { margin-left: auto; font: 500 10.5px var(--rj-font); font-style: normal; color: #81858e; }
   .big { font-size: 30px; font-weight: 700; letter-spacing: -0.04em; color: #f2f2ef; }
-  .cap { font: 500 10.5px/1.4 var(--rj-mono); letter-spacing: 0.06em; text-transform: uppercase; color: #81858e; }
+  .cap { font: 500 10.5px/1.4 var(--rj-font); color: #81858e; }
 
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chips span { padding: 5px 8px; border-radius: 6px; font: 500 11px/1 var(--rj-mono); color: #0d0e10; background: #ffe14d; }
+  .chips span { padding: 5px 8px; border-radius: 6px; font: 500 11px/1 var(--rj-font); color: #0d0e10; background: #ffe14d; }
   .chips span.miss { color: #ff7468; background: none; box-shadow: inset 0 0 0 1px rgba(255, 116, 104, 0.5); }
 
-  ul { list-style: none; margin: 4px 0 0; padding: 12px 0 0; display: grid; gap: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); font: 500 11.5px/1.4 var(--rj-mono); }
+  ul { list-style: none; margin: 4px 0 0; padding: 12px 0 0; display: grid; gap: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); font: 500 11.5px/1.4 var(--rj-font); }
   li::before { content: "+ "; color: #ffe14d; }
 
   .doc { display: grid; gap: 7px; padding: 14px; border-radius: 10px; background: #fbfbf9; }

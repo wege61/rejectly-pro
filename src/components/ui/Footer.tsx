@@ -80,7 +80,7 @@ const Brand = styled.div`
     text-decoration: none;
 
     svg { width: 22px; height: 22px; }
-    small { margin-left: -4px; font: 500 12px var(--rj-mono); letter-spacing: 0; color: var(--rj-ink-3); }
+    small { margin-left: -4px; font: 500 12px var(--rj-font); letter-spacing: 0; color: var(--rj-ink-3); }
     &:hover { color: var(--rj-ink); }
     &:focus-visible { outline: 2px solid var(--rj-ink); outline-offset: 3px; border-radius: 4px; }
   }
@@ -106,7 +106,7 @@ const Brand = styled.div`
   }
 
   .bots {
-    font-family: var(--rj-mono);
+    font-family: var(--rj-font);
     font-size: 0.86em;
     font-weight: 600;
     letter-spacing: -0.02em;

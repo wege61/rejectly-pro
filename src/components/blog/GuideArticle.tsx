@@ -90,7 +90,7 @@ const ReadingBar = styled.div<{ $on: boolean }>`
     `}
 
   .t { flex: 1; min-width: 0; display: grid; gap: 1px; }
-  .t small { font: 600 10px/1.2 var(--rj-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--rj-ink-3); }
+  .t small { font: 600 10px/1.2 var(--rj-font); color: var(--rj-ink-3); }
   .t b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: var(--rj-ink); }
 
   .cta {
@@ -264,7 +264,7 @@ const Panel = styled.nav<{ $open: boolean }>`
   @media (prefers-reduced-motion: reduce) { transition: none; }
 
   .h { display: flex; align-items: center; justify-content: space-between; padding: 0 0 6px 10px; }
-  .k { margin: 0; font: 600 10.5px/1 var(--rj-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--rj-ink-3); }
+  .k { margin: 0; font: 600 10.5px/1 var(--rj-font); color: var(--rj-ink-3); }
   .x {
     width: 30px;
     height: 30px;
@@ -340,7 +340,7 @@ const Head = styled.header`
   @media (min-width: 640px) { padding-top: 64px; }
   @media (min-width: 1000px) { padding-top: 80px; }
 
-  .meta { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font: 500 12px/1.4 var(--rj-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--rj-ink-3); }
+  .meta { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font: 500 12px/1.4 var(--rj-font); color: var(--rj-ink-3); }
   .meta a { color: var(--rj-ink); text-decoration: none; }
   .meta a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .meta button { margin-left: auto; }
@@ -384,11 +384,11 @@ const Body = styled.div`
   ul > li { position: relative; padding-left: 26px; }
   ul > li::before { content: ""; position: absolute; left: 6px; top: 0.72em; width: 6px; height: 6px; border-radius: 50%; background: var(--rj-ink-3); }
   ol { padding-left: 26px; }
-  ol > li::marker { font: 600 15px var(--rj-mono); color: var(--rj-ink-3); }
+  ol > li::marker { font: 600 15px var(--rj-font); color: var(--rj-ink-3); }
   blockquote { margin: 28px 0 0; padding: 4px 0 4px 20px; border-left: 3px solid var(--rj-hl); color: var(--rj-ink); font-size: 20px; line-height: 1.55; }
   blockquote p:first-child { margin-top: 0; }
-  code { padding: 2px 6px; border-radius: 6px; font: 500 0.88em var(--rj-mono); color: var(--rj-ink); background: var(--rj-tile); }
-  pre { margin: 24px 0 0; padding: 18px; overflow-x: auto; border-radius: 14px; background: var(--rj-term); color: var(--rj-term-ink); font: 500 14px/1.6 var(--rj-mono); }
+  code { padding: 2px 6px; border-radius: 6px; font: 500 0.88em var(--rj-print); color: var(--rj-ink); background: var(--rj-tile); }
+  pre { margin: 24px 0 0; padding: 18px; overflow-x: auto; border-radius: 14px; background: var(--rj-term); color: var(--rj-term-ink); font: 500 14px/1.6 var(--rj-print); }
   pre code { padding: 0; background: none; color: inherit; }
   img { display: block; max-width: 100%; height: auto; margin: 28px auto 0; border-radius: 16px; }
   table { width: 100%; margin: 24px 0 0; border-collapse: collapse; font-size: 16px; display: block; overflow-x: auto; }
@@ -435,7 +435,7 @@ const Cta = styled.section`
 
   .in { display: grid; gap: 16px; padding: 28px 24px; border-radius: 28px; color: var(--rj-bridge-ink); background: var(--rj-bridge); }
   @media (min-width: 640px) { .in { padding: 36px 40px; } }
-  .k { margin: 0; font: 600 11px/1 var(--rj-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--rj-bridge-ink-2); }
+  .k { margin: 0; font: 600 11px/1 var(--rj-font); color: var(--rj-bridge-ink-2); }
   h2 { margin: 0; font-size: clamp(26px, 6vw, 38px); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; color: var(--rj-bridge-ink); text-wrap: balance; }
   h2 span { color: #ffe14d; }
   p { margin: 0; max-width: 34em; font-size: 16px; line-height: 1.55; color: var(--rj-bridge-ink-2); }
@@ -450,7 +450,7 @@ const Related = styled.section`
   margin: 72px auto 0;
   padding-bottom: 80px;
 
-  .eyebrow { margin: 0; font: 500 11.5px/1.3 var(--rj-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--rj-ink-2); }
+  .eyebrow { margin: 0; font: 500 11.5px/1.3 var(--rj-font); color: var(--rj-ink-2); }
   h2 { margin: 10px 0 0; font-size: clamp(26px, 6vw, 36px); font-weight: 700; letter-spacing: -0.035em; color: var(--rj-ink); }
   .grid { margin-top: 24px; display: grid; gap: 20px; }
   @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

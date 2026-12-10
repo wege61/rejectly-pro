@@ -43,7 +43,7 @@ const Head = styled.header`
   @media (min-width: 640px) { padding-top: 64px; }
   @media (min-width: 1000px) { padding-top: 88px; }
 
-  .eyebrow { margin: 0; font: 500 11.5px/1.3 var(--rj-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--rj-ink-2); }
+  .eyebrow { margin: 0; font: 500 11.5px/1.3 var(--rj-font); color: var(--rj-ink-2); }
   h1 { margin: 12px 0 0; font-size: clamp(40px, 10vw, 76px); font-weight: 700; line-height: 1; letter-spacing: -0.045em; color: var(--rj-ink); }
   @media (min-width: 640px) { h1 { font-size: clamp(56px, 7vw, 76px); } }
   h1 /* Highlight only the x-height band, so a wrapped line never covers the descenders above it. */
@@ -98,7 +98,7 @@ const Topics = styled.nav`
     background: var(--rj-surface);
     box-shadow: inset 0 0 0 1px var(--rj-line);
 
-    small { font: 500 11px var(--rj-mono); color: var(--rj-ink-3); }
+    small { font: 500 11px var(--rj-font); color: var(--rj-ink-3); }
     &[aria-current="true"] { color: var(--rj-paper); background: var(--rj-ink); box-shadow: none; }
     &[aria-current="true"] small { color: color-mix(in srgb, var(--rj-paper) 65%, transparent); }
     &:focus-visible { outline: 2px solid var(--rj-ink); outline-offset: 2px; }
@@ -173,9 +173,8 @@ const Item = styled.li<{ $open: boolean; $hit: boolean }>`
     justify-self: start;
     padding: 6px 8px;
     border-radius: 6px;
-    font: 700 11px/1 var(--rj-mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 700 11px/1 var(--rj-font);
+
     white-space: nowrap;
     color: ${({ $open }) => ($open ? "#0d0e10" : "var(--rj-ink)")};
     background: ${({ $open }) => ($open ? "var(--rj-hl)" : "none")};
@@ -252,7 +251,7 @@ const Still = styled.section`
 
   @media (min-width: 640px) { padding: 36px 40px; }
 
-  .k { margin: 0; font: 600 11px/1 var(--rj-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--rj-bridge-ink-2); }
+  .k { margin: 0; font: 600 11px/1 var(--rj-font); color: var(--rj-bridge-ink-2); }
   h2 { margin: 0; font-size: clamp(26px, 6vw, 38px); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; color: var(--rj-bridge-ink); }
   p { margin: 0; max-width: 32em; font-size: 16px; line-height: 1.55; color: var(--rj-bridge-ink-2); }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
@@ -263,7 +262,7 @@ const Still = styled.section`
     height: 50px;
     padding: 0 8px 0 20px;
     border-radius: 999px;
-    font: 500 15px var(--rj-mono);
+    font: 500 15px var(--rj-font);
     color: var(--rj-bridge-ink);
     background: rgba(255, 255, 255, 0.08);
     box-shadow: inset 0 0 0 1px var(--rj-bridge-line);

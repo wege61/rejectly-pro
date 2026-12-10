@@ -48,8 +48,8 @@ export const HomeRoot = styled.div`
 & .was .row { justify-content: flex-start; }
 & .sheet:not(.red) .pn { text-decoration: none; }
 & .xr { background: #FBFBF8; }
-& .xray { font: 400 15px/1.95 var(--mono); color: #333; overflow-wrap: anywhere; }
-& .xray .k2 { display: block; margin-bottom: 10px; color: var(--pencil); font-size: 11px; letter-spacing: .06em; }
+& .xray { font: 400 15px/1.95 var(--print); color: #333; overflow-wrap: anywhere; }
+& .xray .k2 { display: block; margin-bottom: 10px; color: var(--pencil); font-size: 12.5px; }
 & .xray s { color: var(--pen); text-decoration: none; background: rgba(224, 53, 43, .08); box-shadow: 0 2px 0 var(--pen); }
 & .flip { position: absolute; z-index: 4; top: -50px; left: 50%; transform: translateX(-50%); display: flex; padding: 4px; border-radius: 999px; }
 & .flip button { border: 0; background: none; padding: 7px 16px; border-radius: 999px; font: 500 13.5px var(--ui); color: var(--ink-2); cursor: pointer; white-space: nowrap; }
@@ -63,7 +63,7 @@ export const HomeRoot = styled.div`
 & .letter4 .dt { margin: 26px 0 16px; color: #555; }
 & .letter4 p { margin: 0 0 14px; }
 & .letter4 .split { margin: 6px -60px 18px; padding: 14px 60px; background: #F4F4F0; box-shadow: inset 0 8px 10px -8px rgba(0, 0, 0, .25), inset 0 -8px 10px -8px rgba(0, 0, 0, .25); font-size: 12.5px; color: #999; }
-& .letter4 .split b { display: block; margin-bottom: 4px; font: 600 11px var(--ui); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+& .letter4 .split b { display: block; margin-bottom: 4px; font: 600 11px var(--ui); color: var(--ink-3); }
 & .letter4 .split mark { color: #222; }
 & .hm-sw .rc { width: 440px; margin: 0 auto; }
 
@@ -82,7 +82,7 @@ export const HomeRoot = styled.div`
 & .hm-ci .band4 { position: relative; top: 0; left: 0; margin: -6px 0 16px; }
 & .hm-ci .rc { max-width: 440px; }
 & .hm-ci .hm-cap { margin: 12px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--pen); }
-& .hm-ci .hm-lab { display: block; margin: 0 0 10px; font: 600 12px var(--mono); letter-spacing: .06em; color: var(--ink-3); text-transform: uppercase; }
+& .hm-ci .hm-lab { display: block; margin: 0 0 10px; font: 600 12px var(--ui); color: var(--ink-3); }
 & .hm-ci .hm-xr { margin-top: 26px; }
 @media (max-width: 560px) {
   & .hm-ci { padding: 0 16px; }
@@ -129,7 +129,7 @@ export const HomeRoot = styled.div`
 & .hm-rules .sheet { padding: 48px 54px; font-size: 14.5px; }
 & .rule { padding: 16px 0; border-bottom: 1px solid #eee; }
 & .rule:last-child { border: 0; }
-& .rule .t { margin-bottom: 6px; font: 600 12px var(--ui); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+& .rule .t { margin-bottom: 6px; font: 600 12px var(--ui); color: var(--ink-3); }
 & .rule del { color: #888; text-decoration: none; background: linear-gradient(var(--pen), var(--pen)) 0 55% / 100% 2px no-repeat; }
 & .rule ins { display: block; margin-top: 2px; text-decoration: none; color: #111; }
 & .rule ins::before { content: "→ "; color: var(--pencil); }

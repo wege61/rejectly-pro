@@ -54,9 +54,8 @@ const Faq = styled.li<{ $open: boolean }>`
     justify-self: start;
     padding: 6px 8px;
     border-radius: 6px;
-    font: 700 11px/1 var(--rj-mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 700 11px/1 var(--rj-font);
+
     white-space: nowrap;
     color: ${({ $open }) => ($open ? "#0d0e10" : "var(--rj-ink)")};
     background: ${({ $open }) => ($open ? "var(--rj-hl)" : "none")};

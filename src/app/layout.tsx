@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Geist, Geist_Mono } from "next/font/google";
 import StyledComponentsRegistry from "@/lib/registry";
 import Providers from "@/components/Providers";
 import { OrganizationSchema, WebSiteSchema, ProductSchema } from "@/components/seo/StructuredData";
@@ -14,8 +13,6 @@ declare global {
   }
 }
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
-const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://rejectly.pro'),
@@ -106,7 +103,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         {/* Runs before paint so the saved theme never flashes. Light is the default. */}
         <script
@@ -176,8 +173,9 @@ export default function RootLayout({
                  hl = brand + keyword match, pen = rejection only, pass = system success only.
                  Legacy variables above stay untouched until each screen is migrated. */
               :root {
-                --rj-font: var(--font-geist), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-                --rj-mono: var(--font-geist-mono), ui-monospace, 'SF Mono', Menlo, monospace;
+                --rj-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+                /* Only for text a machine printed: receipts, what an ATS pulled out, addresses, code. Never for labels. */
+                --rj-print: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
                 --rj-paper: #F3F4F1;
                 --rj-surface: #FFFFFF;
                 --rj-ink: #0D0E10;

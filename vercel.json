@@ -1,10 +1,4 @@
 {
-  "crons": [
-    {
-      "path": "/api/cron/fomo-email",
-      "schedule": "0 0 * * *"
-    }
-  ],
   "redirects": [
     {
       "source": "/:path*",

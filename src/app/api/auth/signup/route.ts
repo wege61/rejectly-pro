@@ -1,3 +1,4 @@
+import { sendWelcomeEmail } from "@/lib/email";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
@@ -123,6 +124,9 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    // The welcome letter. Never blocks or fails the sign up.
+    if (data.user?.email) await sendWelcomeEmail(data.user.email, name).catch(() => {});
 
     const finalResponse = NextResponse.json({
       success: true,

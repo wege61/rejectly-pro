@@ -1,84 +1,66 @@
 import { Resend } from 'resend';
+import { PRICING } from './constants';
 
 if (!process.env.RESEND_API_KEY) {
   console.warn('RESEND_API_KEY is missing. Emails will not be sent.');
 }
 
-export const resend = process.env.RESEND_API_KEY 
-  ? new Resend(process.env.RESEND_API_KEY) 
+export const resend = process.env.RESEND_API_KEY
+  ? new Resend(process.env.RESEND_API_KEY)
   : null;
 
 /** The one inbox people can reach us at. Replies to any email we send land here. */
 export const CONTACT_EMAIL = 'hello@rejectly.pro';
 
-// ─── Base Email Layout ─────────────────────────────────────────
-function emailLayout(content: string) {
-  return `
-<!DOCTYPE html>
+/*
+ * Our emails look like the app: white paper, the word mark with its yellow dot, one black button,
+ * and the tone of a short letter. No dark theme, no gradients, no emoji. Subjects say what
+ * happened ("10 credits added"). Every email has a plain-text twin.
+ */
+const FROM = 'Rejectly <hello@rejectly.pro>';
+const SITE = 'https://rejectly.pro';
+const INK = '#0D0E10';
+const UI = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+const MONO = "'SF Mono', Menlo, Consolas, 'Courier New', monospace";
+
+const esc = (t: string) =>
+  t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
+const first = (name: string) => (name || '').trim().split(/\s+/)[0] || '';
+const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+const day = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+
+function paper(body: string, foot: string) {
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="dark" />
-  <meta name="supported-color-schemes" content="dark" />
-  <title>Rejectly.pro</title>
+  <meta name="color-scheme" content="light only" />
+  <title>Rejectly</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #09090b; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: #f3f4f8; -webkit-font-smoothing: antialiased;">
-  
-  <!-- Wrapper -->
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #09090b;">
+<body style="margin:0;padding:0;background:#F3F4F1;font-family:${UI};color:#222;-webkit-font-smoothing:antialiased;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F4F1;">
     <tr>
-      <td align="center" style="padding: 48px 24px;">
-        
-        <!-- Card -->
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 560px; background-color: #111113; border: 1px solid rgba(255,255,255,0.06); border-radius: 20px; overflow: hidden;">
-          
-          <!-- Header with Logo -->
+      <td align="center" style="padding:40px 16px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 32px -18px rgba(0,0,0,.25);">
           <tr>
-            <td style="padding: 40px 40px 0 40px; text-align: center;">
-              <img src="https://rejectly.pro/logo.png" alt="Rejectly" width="56" height="56" style="display: block; margin: 0 auto; border-radius: 14px;" />
-              <p style="margin: 16px 0 0 0; font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.4); letter-spacing: 1px; text-transform: uppercase;">Rejectly.pro</p>
+            <td style="padding:44px 48px 8px;">
+              <span style="font:700 17px ${UI};letter-spacing:-.02em;color:${INK};">Rejectly</span><span style="display:inline-block;width:7px;height:7px;margin-left:2px;border-radius:50%;background:#FFE14D;"></span>
             </td>
           </tr>
-
-          <!-- Content -->
           <tr>
-            <td style="padding: 32px 40px 40px 40px;">
-              ${content}
+            <td style="padding:20px 48px 44px;font:15px/1.6 ${UI};color:#222;">
+              ${body}
             </td>
           </tr>
-
-          <!-- Divider -->
+        </table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
           <tr>
-            <td style="padding: 0 40px;">
-              <div style="height: 1px; background: rgba(255,255,255,0.06);"></div>
+            <td style="padding:18px 48px 0;font:12.5px/1.6 ${UI};color:#8A8D93;">
+              ${foot}<br>
+              Rejectly &middot; <a href="${SITE}" style="color:#8A8D93;">rejectly.pro</a> &middot; <a href="${SITE}/privacy" style="color:#8A8D93;">Privacy</a>
             </td>
           </tr>
-
-          <!-- Footer -->
-          <tr>
-            <td style="padding: 24px 40px 32px 40px; text-align: center;">
-              <p style="margin: 0 0 8px 0; font-size: 13px; color: rgba(255,255,255,0.3);">
-                © ${new Date().getFullYear()} Rejectly.pro — Land your first job.
-              </p>
-              <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 0 auto;">
-                <tr>
-                  <td style="padding: 0 8px;">
-                    <a href="https://rejectly.pro/privacy" style="color: rgba(255,255,255,0.25); font-size: 12px; text-decoration: none;">Privacy</a>
-                  </td>
-                  <td style="color: rgba(255,255,255,0.15); font-size: 12px;">·</td>
-                  <td style="padding: 0 8px;">
-                    <a href="https://rejectly.pro/terms" style="color: rgba(255,255,255,0.25); font-size: 12px; text-decoration: none;">Terms</a>
-                  </td>
-                  <td style="color: rgba(255,255,255,0.15); font-size: 12px;">·</td>
-                  <td style="padding: 0 8px;">
-                    <a href="https://rejectly.pro/contact" style="color: rgba(255,255,255,0.25); font-size: 12px; text-decoration: none;">Contact</a>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-
         </table>
       </td>
     </tr>
@@ -87,344 +69,127 @@ function emailLayout(content: string) {
 </html>`;
 }
 
-// ─── CTA Button Helper ─────────────────────────────────────────
-function ctaButton(text: string, url: string) {
-  return `
-  <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 32px auto 0 auto;">
-    <tr>
-      <td style="background: linear-gradient(135deg, #35A29F 0%, #0B666A 100%); border-radius: 9999px; text-align: center;">
-        <a href="${url}" target="_blank" style="display: inline-block; padding: 14px 36px; color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none; letter-spacing: 0.01em;">
-          ${text}
-        </a>
-      </td>
-    </tr>
+const p = (html: string) => `<p style="margin:0 0 16px;">${html}</p>`;
+
+function button(text: string, url: string) {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 26px;">
+    <tr><td style="background:${INK};border-radius:999px;">
+      <a href="${url}" target="_blank" style="display:inline-block;padding:13px 26px;font:600 15px ${UI};color:#FFFFFF;text-decoration:none;">${text}</a>
+    </td></tr>
   </table>`;
 }
 
-// ─── Feature Row Helper ────────────────────────────────────────
-function featureRow(icon: string, title: string, desc: string) {
-  return `
-  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom: 16px;">
-    <tr>
-      <td style="width: 44px; vertical-align: top; padding-top: 2px;">
-        <div style="width: 36px; height: 36px; background: rgba(53,162,159,0.1); border: 1px solid rgba(53,162,159,0.2); border-radius: 10px; text-align: center; line-height: 36px; font-size: 16px;">
-          ${icon}
-        </div>
-      </td>
-      <td style="vertical-align: top; padding-left: 12px;">
-        <p style="margin: 0 0 2px 0; font-size: 14px; font-weight: 600; color: #fff;">${title}</p>
-        <p style="margin: 0; font-size: 13px; color: rgba(255,255,255,0.45); line-height: 1.5;">${desc}</p>
-      </td>
-    </tr>
+/** The account page's receipt, typed: a heading line, rows, and a total. */
+function receipt(head: string, rows: [string, string][], total: [string, string]) {
+  const row = (l: string, r: string, bold = false) =>
+    `<tr><td style="padding:6px 0;font:${bold ? 600 : 400} 14px ${MONO};color:${INK};white-space:nowrap;">${l}</td><td style="padding:6px 0;border-bottom:1px dotted #C9CBCF;width:100%;"></td><td style="padding:6px 0 6px 12px;font:${bold ? 600 : 400} 14px ${MONO};color:${INK};white-space:nowrap;text-align:right;">${r}</td></tr>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 22px;padding:18px 20px;background:#FAFAF8;border:1px solid #ECEDEA;">
+    <tr><td colspan="3" style="padding:0 0 8px;font:600 11.5px ${MONO};letter-spacing:.12em;color:#8A8D93;">${head}</td></tr>
+    ${rows.map(([l, r]) => row(l, r)).join('')}
+    <tr><td colspan="3" style="padding:6px 0 0;border-top:1.5px solid ${INK};"></td></tr>
+    ${row(total[0], total[1], true)}
   </table>`;
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// EMAIL TEMPLATES
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function send(to: string, subject: string, html: string, text: string) {
+  if (!resend) return;
+  const { error } = await resend.emails.send({ from: FROM, replyTo: CONTACT_EMAIL, to, subject, html, text });
+  if (error) console.error(`Failed to send "${subject}":`, error);
+}
 
-// ─── Welcome Email ──────────────────────────────────────────────
+// ─── Welcome ───────────────────────────────────────────────────
 export const sendWelcomeEmail = async (email: string, name: string) => {
-  if (!resend) {
-    console.warn('RESEND_API_KEY is missing. Emails will not be sent.');
-    return;
-  }
+  const hi = first(name);
+  const steps = [
+    'Drop your resume. We show you what an ATS reads in it.',
+    'Paste a job you want. We tie every ask in the posting to a line on your resume.',
+    'See what’s missing before you apply, and fix it on the page.',
+  ];
+  const html = paper(
+    p(`Hi ${hi ? esc(hi) : 'there'},`) +
+      p('Your account is set up. Here’s the whole idea in three steps:') +
+      `<ol style="margin:0 0 4px;padding-left:20px;">${steps.map((s) => `<li style="margin:0 0 8px;">${s}</li>`).join('')}</ol>` +
+      button('Paste your first job', `${SITE}/jobs`) +
+      p('The scan and matching are free. Questions? Just reply: this inbox is read by the two people who built Rejectly.') +
+      `<p style="margin:0;">Ege and Alptekin</p>`,
+    'You got this email because you made a Rejectly account. We only send emails about your account.'
+  );
+  const text = `Hi ${hi || 'there'},
 
-  const firstName = name.split(' ')[0];
+Your account is set up. Here's the whole idea in three steps:
 
-  const content = `
-    <h1 style="margin: 0 0 8px 0; font-size: 26px; font-weight: 700; color: #fff; letter-spacing: -0.02em; text-align: center;">
-      You're in, ${firstName}. Let's get you hired. 🎯
-    </h1>
-    <p style="margin: 0 0 32px 0; font-size: 15px; color: rgba(255,255,255,0.5); line-height: 1.6; text-align: center;">
-      Before a recruiter sees your resume, an applicant tracking system reads it. We'll show you what it sees, starting with yours.
-    </p>
+${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}
 
-    <!-- Features -->
-    ${featureRow('📊', 'Job Match Score', 'Paste any job posting and see exactly how well your student resume matches — before you apply.')}
-    ${featureRow('⚡', 'ATS Optimizer', 'See what an applicant tracking system reads in your resume, then rebuild it as one clean column it can parse.')}
-    ${featureRow('📄', 'CV Builder', 'No resume yet? Build one from scratch — we guide every section, no blank page panic.')}
-    ${featureRow('✉️', 'Cover Letters', 'Generate a tailored cover letter in seconds — even with zero formal work experience.')}
+Paste your first job: ${SITE}/jobs
 
-    <!-- CTA -->
-    ${ctaButton('Analyse My First Job → ', 'https://rejectly.pro/analyze')}
+The scan and matching are free. Questions? Just reply: this inbox is read by the two people who built Rejectly.
 
-    <p style="margin: 28px 0 0 0; font-size: 13px; color: rgba(255,255,255,0.3); text-align: center; line-height: 1.6;">
-      Questions? Reply to this email — we read every message.
-    </p>
-  `;
-
-  try {
-    await resend.emails.send({
-      from: 'Rejectly Pro <onboarding@rejectly.pro>',
-      replyTo: CONTACT_EMAIL,
-      to: email,
-      subject: `You're in, ${firstName} — let's get past the robot filter 🤖`,
-      html: emailLayout(content),
-    });
-  } catch (error) {
-    console.error('Failed to send welcome email:', error);
-  }
+Ege and Alptekin`;
+  await send(email, hi ? `Your desk is ready, ${hi}` : 'Your desk is ready', html, text);
 };
 
-// ─── Report Ready Email ─────────────────────────────────────────
-export const sendReportReadyEmail = async (email: string, name: string, reportId: string, matchScore: number) => {
-  if (!resend) return;
-
-  const firstName = name.split(' ')[0];
-  const scoreColor = matchScore >= 80 ? '#6EE7B7' : matchScore >= 60 ? '#FCD34D' : '#F87171';
-
-  const content = `
-    <h1 style="margin: 0 0 8px 0; font-size: 26px; font-weight: 700; color: #fff; letter-spacing: -0.02em; text-align: center;">
-      Your Report is Ready 📋
-    </h1>
-    <p style="margin: 0 0 32px 0; font-size: 15px; color: rgba(255,255,255,0.5); line-height: 1.6; text-align: center;">
-      Hey ${firstName}, we've finished analyzing your resume. Here's your match score:
-    </p>
-
-    <!-- Score Badge -->
-    <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 0 auto 32px auto;">
-      <tr>
-        <td style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 24px 48px; text-align: center;">
-          <p style="margin: 0 0 4px 0; font-size: 48px; font-weight: 800; color: ${scoreColor}; letter-spacing: -0.02em;">${matchScore}%</p>
-          <p style="margin: 0; font-size: 13px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px;">Match Score</p>
-        </td>
-      </tr>
-    </table>
-
-    <p style="margin: 0 0 0 0; font-size: 14px; color: rgba(255,255,255,0.5); line-height: 1.6; text-align: center;">
-      View your full report to see your keyword gaps, ATS score, and the exact changes that will get your CV past the filter.
-    </p>
-
-    ${ctaButton('View Full Report →', 'https://rejectly.pro/reports/' + reportId)}
-  `;
-
-  try {
-    await resend.emails.send({
-      from: 'Rejectly Pro <reports@rejectly.pro>',
-      replyTo: CONTACT_EMAIL,
-      to: email,
-      subject: `Your resume scored ${matchScore}% — see the full breakdown`,
-      html: emailLayout(content),
-    });
-  } catch (error) {
-    console.error('Failed to send report ready email:', error);
-  }
-};
-
-// ─── Credits Purchased Email ────────────────────────────────────
-export const sendCreditsPurchasedEmail = async (email: string, name: string, credits: number, plan: string) => {
-  if (!resend) return;
-
-  const firstName = name.split(' ')[0];
-
-  const content = `
-    <h1 style="margin: 0 0 8px 0; font-size: 26px; font-weight: 700; color: #fff; letter-spacing: -0.02em; text-align: center;">
-      Payment Confirmed ✅
-    </h1>
-    <p style="margin: 0 0 28px 0; font-size: 15px; color: rgba(255,255,255,0.5); line-height: 1.6; text-align: center;">
-      Thanks ${firstName}! Your ${plan} plan has been activated.
-    </p>
-
-    <!-- Credits Badge -->
-    <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 0 auto 28px auto;">
-      <tr>
-        <td style="background: linear-gradient(135deg, rgba(53,162,159,0.15) 0%, rgba(11,102,106,0.15) 100%); border: 1px solid rgba(53,162,159,0.25); border-radius: 16px; padding: 20px 40px; text-align: center;">
-          <p style="margin: 0 0 4px 0; font-size: 40px; font-weight: 800; color: #35A29F; letter-spacing: -0.02em;">+${credits}</p>
-          <p style="margin: 0; font-size: 13px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px;">Credits Added</p>
-        </td>
-      </tr>
-    </table>
-
-    <p style="margin: 0; font-size: 14px; color: rgba(255,255,255,0.5); line-height: 1.6; text-align: center;">
-      You're all set. Each credit gets you one full analysis — job match score, ATS check, or cover letter. Start with the role you want most.
-    </p>
-
-    ${ctaButton('Analyse My Best-Match Job →', 'https://rejectly.pro/analyze')}
-  `;
-
-  try {
-    await resend.emails.send({
-      from: 'Rejectly Pro <billing@rejectly.pro>',
-      replyTo: CONTACT_EMAIL,
-      to: email,
-      subject: `🎉 ${credits} credits added to your account — ${plan} plan`,
-      html: emailLayout(content),
-    });
-  } catch (error) {
-    console.error('Failed to send credits purchased email:', error);
-  }
-};
-
-// ─── Subscription Purchased Email ──────────────────────────────
-export const sendSubscriptionPurchasedEmail = async (email: string, name: string, periodEnd: Date) => {
-  if (!resend) return;
-
-  const firstName = name.split(' ')[0];
-  const renewalDate = periodEnd.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-
-  const content = `
-    <h1 style="margin: 0 0 8px 0; font-size: 26px; font-weight: 700; color: #fff; letter-spacing: -0.02em; text-align: center;">
-      Welcome to Pro, ${firstName} 🚀
-    </h1>
-    <p style="margin: 0 0 28px 0; font-size: 15px; color: rgba(255,255,255,0.5); line-height: 1.6; text-align: center;">
-      Your Pro subscription is now active. Every tool is unlocked — let's turn your applications into interviews.
-    </p>
-
-    <!-- Pro Badge -->
-    <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 0 auto 28px auto;">
-      <tr>
-        <td style="background: linear-gradient(135deg, rgba(53,162,159,0.2) 0%, rgba(11,102,106,0.2) 100%); border: 1px solid rgba(53,162,159,0.35); border-radius: 16px; padding: 20px 40px; text-align: center;">
-          <p style="margin: 0 0 4px 0; font-size: 22px; font-weight: 800; color: #35A29F; letter-spacing: -0.01em;">⭐ PRO MEMBER</p>
-          <p style="margin: 0; font-size: 13px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px;">Renews on ${renewalDate}</p>
-        </td>
-      </tr>
-    </table>
-
-    <!-- What's unlocked -->
-    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin: 0 0 24px 0;">
-      <tr>
-        <td style="background: rgba(53,162,159,0.06); border: 1px solid rgba(53,162,159,0.15); border-radius: 12px; padding: 20px;">
-          <p style="margin: 0 0 12px 0; font-size: 13px; font-weight: 600; color: #35A29F; text-transform: uppercase; letter-spacing: 1px;">Everything Unlocked</p>
-          ${featureRow('🎯', '150 runs a month', 'Job Matches and ATS Optimizer runs, without using credits.')}
-          ${featureRow('⚡', 'ATS-Optimized Rewrites', 'Get a fully rewritten resume tailored to every role you apply for.')}
-          ${featureRow('✉️', 'Cover Letters & Outreach', 'Auto-generated cover letter and LinkedIn DM for each application.')}
-          ${featureRow('📊', 'Deep Section Analysis', 'Bullet-by-bullet breakdown with exact keyword and impact improvements.')}
-        </td>
-      </tr>
-    </table>
-
-    <p style="margin: 0; font-size: 14px; color: rgba(255,255,255,0.4); line-height: 1.6; text-align: center;">
-      Questions or feedback? Just reply to this email — we read every message.
-    </p>
-
-    ${ctaButton('Start Analyzing Jobs →', 'https://rejectly.pro/analyze')}
-  `;
-
-  try {
-    await resend.emails.send({
-      from: 'Rejectly Pro <billing@rejectly.pro>',
-      replyTo: CONTACT_EMAIL,
-      to: email,
-      subject: `🚀 You're now Pro, ${firstName} — every tool is unlocked`,
-      html: emailLayout(content),
-    });
-  } catch (error) {
-    console.error('Failed to send subscription purchased email:', error);
-  }
-};
-
-// ─── Free Report FOMO Upsell Email ─────────────────────────────
-export const sendFreeReportFOMOEmail = async (
-  email: string, 
-  name: string, 
-  score: number, 
-  reportId: string,
-  missingKeywords: string[]
+// ─── Credits bought ────────────────────────────────────────────
+export const sendCreditsPurchasedEmail = async (
+  email: string,
+  name: string,
+  credits: number,
+  opts: { amountCents: number; left: number; date?: Date }
 ) => {
-  if (!resend) return;
+  const hi = first(name);
+  const when = day(opts.date || new Date()).toUpperCase();
+  const pack = `${credits} ${credits === 1 ? 'credit' : 'credits'}`;
+  const left = `${opts.left} ${opts.left === 1 ? 'credit' : 'credits'}`;
+  const html = paper(
+    p(`Hi ${hi ? esc(hi) : 'there'},`) +
+      p('Thanks. Here’s your receipt.') +
+      receipt(`BOUGHT &middot; ${when}`, [[pack, money(opts.amountCents)]], ['LEFT', left]) +
+      p('Each credit tailors your resume to a job, or fixes the resume itself. Matching and letters are free. Credits never expire, and an untouched pack is refundable within 14 days: just reply to this email.') +
+      button('Back to your jobs', `${SITE}/jobs`),
+    'Rejectly is run by Bulbul Labs LLC. This is a receipt for a purchase on your account.'
+  );
+  const text = `Hi ${hi || 'there'},
 
-  const firstName = name.split(' ')[0];
-  const scoreColor = score >= 80 ? '#6EE7B7' : score >= 60 ? '#FCD34D' : '#F87171';
+Thanks. Here's your receipt.
 
-  // Dynamic messaging based on score tiers
-  let headline: string;
-  let subtext: string;
-  let urgencyMessage: string;
+BOUGHT · ${when}
+${pack}  ${money(opts.amountCents)}
+LEFT  ${left}
 
-  if (score < 50) {
-    headline = `Your resume scored ${score}% — here's why that's costing you interviews`;
-    subtext = `Most ATS systems auto-reject resumes below 60%. As a new grad, this is the #1 reason applications disappear — before any human sees your name.`;
-    urgencyMessage = `Every day with a ${score}% score is another missed opportunity. Companies are actively hiring entry-level candidates right now — but not seeing your application.`;
-  } else if (score < 70) {
-    headline = `You scored ${score}% — you're close, but the ATS still filtered you`;
-    subtext = `Your student resume is in the danger zone: good enough to feel confident, but missing the specific ATS keywords recruiters search for.`;
-    urgencyMessage = `The average successful entry-level candidate scores 80+. Closing that ${80 - score}-point gap could be the difference between silence and your first interview call.`;
-  } else if (score < 85) {
-    headline = `${score}% is solid — but your competition is optimizing harder`;
-    subtext = `You're ahead of most applicants, but top entry-level candidates are optimizing every detail. A few targeted keyword additions could put you at the front of the pile.`;
-    urgencyMessage = `You're ${100 - score} points away from a near-perfect score. At this level, small optimizations make the biggest impact on callback rates.`;
-  } else {
-    headline = `${score}% — your CV is ATS-ready. One final push to make it perfect.`;
-    subtext = `You're in the top tier of applicants. Your university background is translating well. A Pro report locks in every last detail to make your application stand out.`;
-    urgencyMessage = `Don't leave anything on the table. See exactly what hiring managers will focus on and make your first impression undeniable.`;
-  }
+Each credit tailors your resume to a job, or fixes the resume itself. Matching and letters are free. Credits never expire, and an untouched pack is refundable within 14 days: just reply to this email.
 
-  // Build missing keywords section
-  const keywordsSection = missingKeywords.length > 0 ? `
-    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin: 24px 0;">
-      <tr>
-        <td style="background: rgba(248,113,113,0.06); border: 1px solid rgba(248,113,113,0.15); border-radius: 12px; padding: 16px 20px;">
-          <p style="margin: 0 0 8px 0; font-size: 12px; font-weight: 600; color: #F87171; text-transform: uppercase; letter-spacing: 1px;">Missing Keywords Detected</p>
-          <p style="margin: 0; font-size: 14px; color: rgba(255,255,255,0.6); line-height: 1.6;">
-            ${missingKeywords.slice(0, 6).join(' · ')}${missingKeywords.length > 6 ? ` · +${missingKeywords.length - 6} more` : ''}
-          </p>
-        </td>
-      </tr>
-    </table>
-  ` : '';
+Your jobs: ${SITE}/jobs`;
+  await send(email, `${pack} added`, html, text);
+};
 
-  const content = `
-    <!-- Score Badge -->
-    <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 0 auto 24px auto;">
-      <tr>
-        <td style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 20px 40px; text-align: center;">
-          <p style="margin: 0 0 4px 0; font-size: 48px; font-weight: 800; color: ${scoreColor}; letter-spacing: -0.02em;">${score}%</p>
-          <p style="margin: 0; font-size: 13px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px;">Your Match Score</p>
-        </td>
-      </tr>
-    </table>
+// ─── Pro started ───────────────────────────────────────────────
+export const sendSubscriptionPurchasedEmail = async (email: string, name: string, periodEnd: Date, amountCents?: number) => {
+  const hi = first(name);
+  const when = day(new Date()).toUpperCase();
+  const runs = PRICING.PRO.runsPerPeriod;
+  const html = paper(
+    p(`Hi ${hi ? esc(hi) : 'there'},`) +
+      p('Thanks. Pro is on. Here’s your receipt.') +
+      receipt(`BOUGHT &middot; ${when}`, [['Pro, one month', money(amountCents ?? PRICING.PRO.price * 100)]], ['PAID THROUGH', day(periodEnd)]) +
+      p(`That’s ${runs} runs a month, without credits: each one tailors your resume to a job, or fixes the resume itself. Cancel anytime from your account page; Pro stays on until the date above.`) +
+      button('Back to your jobs', `${SITE}/jobs`),
+    'Rejectly is run by Bulbul Labs LLC. This is a receipt for a purchase on your account.'
+  );
+  const text = `Hi ${hi || 'there'},
 
-    <h1 style="margin: 0 0 12px 0; font-size: 22px; font-weight: 700; color: #fff; letter-spacing: -0.02em; text-align: center; line-height: 1.3;">
-      ${headline}
-    </h1>
-    <p style="margin: 0 0 0 0; font-size: 15px; color: rgba(255,255,255,0.5); line-height: 1.6; text-align: center;">
-      ${subtext}
-    </p>
+Thanks. Pro is on. Here's your receipt.
 
-    ${keywordsSection}
+BOUGHT · ${when}
+Pro, one month  ${money(amountCents ?? PRICING.PRO.price * 100)}
+PAID THROUGH  ${day(periodEnd)}
 
-    <!-- What Pro Unlocks -->
-    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin: 24px 0;">
-      <tr>
-        <td style="background: rgba(53,162,159,0.06); border: 1px solid rgba(53,162,159,0.15); border-radius: 12px; padding: 20px;">
-          <p style="margin: 0 0 12px 0; font-size: 13px; font-weight: 600; color: #35A29F; text-transform: uppercase; letter-spacing: 1px;">What Pro Unlocks</p>
-          ${featureRow('🎯', 'AI-Optimized Resume', 'Get a rewritten, keyword-optimized version tailored to the exact job posting.')}
-          ${featureRow('✉️', 'Tailored Cover Letter', 'Auto-generated cover letter that perfectly complements your resume.')}
-          ${featureRow('💬', 'Outreach Message', 'Ready-to-send LinkedIn message to the hiring manager.')}
-          ${featureRow('📊', 'Deep Analysis', 'Section-by-section breakdown with exact improvement suggestions.')}
-        </td>
-      </tr>
-    </table>
+That's ${runs} runs a month, without credits: each one tailors your resume to a job, or fixes the resume itself. Cancel anytime from your account page; Pro stays on until the date above.
 
-    <!-- Urgency -->
-    <p style="margin: 0 0 0 0; font-size: 14px; color: rgba(255,255,255,0.45); line-height: 1.6; text-align: center; font-style: italic;">
-      "${urgencyMessage}"
-    </p>
-
-    ${ctaButton('Upgrade to Pro Report →', 'https://rejectly.pro/reports/' + reportId)}
-
-    <p style="margin: 20px 0 0 0; font-size: 13px; color: rgba(255,255,255,0.3); text-align: center;">
-      Starting at just $2 · One-time payment · No subscription needed
-    </p>
-  `;
-
-  try {
-    await resend.emails.send({
-      from: 'Rejectly Pro <reports@rejectly.pro>',
-      replyTo: CONTACT_EMAIL,
-      to: email,
-      subject: headline,
-      html: emailLayout(content),
-    });
-  } catch (error) {
-    console.error('Failed to send FOMO upsell email:', error);
-  }
+Your jobs: ${SITE}/jobs`;
+  await send(email, 'Pro is on', html, text);
 };
 
 // ─── Contact form ──────────────────────────────────────────────
-const escapeHtml = (text: string) =>
-  text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
+const escapeHtml = esc;
 
 /** Delivers a /contact message to our inbox; hitting Reply answers the sender. Throws if it can't be sent. */
 export const sendContactMessage = async (from: string, topic: string, message: string) => {

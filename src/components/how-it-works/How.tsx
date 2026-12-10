@@ -190,9 +190,8 @@ export function How({ groups }: { groups: CheckGroup[] }) {
       <Root>
         <div className="hw-pg">
           <header className="hw-hero">
-            <span className="pb-k">How it works</span>
             <h1>
-              Nineteen checks, one page, no <em className="hl">secrets.</em>
+              Nineteen checks, one page, no secrets.
             </h1>
             <p>
               An applicant tracking system turns your resume into text before a person sees it. <b>Here is every check we run on that text,</b>{" "}
@@ -300,9 +299,8 @@ export function How({ groups }: { groups: CheckGroup[] }) {
 
           <section className="hw-match" ref={match} aria-labelledby="hw-match">
             <div className="hd2">
-              <span className="pb-k">Matching</span>
               <h2 id="hw-match">
-                Everything we show you is a <em className="hl">quote.</em>
+                Everything we show you is a quote.
               </h2>
               <p>
                 An AI reads the posting and your resume. Before anything reaches you, code checks both ends: the ask is in the posting, word
@@ -360,7 +358,6 @@ export function How({ groups }: { groups: CheckGroup[] }) {
           </section>
 
           <section className="hw-ai" aria-labelledby="hw-ai">
-            <span className="pb-k">Who does what</span>
             <h2 id="hw-ai">Code where it can be. AI where it helps. You decide.</h2>
             <p>Rejectly uses an AI model for reading and writing. Resumes you upload are sent to that model to do it.</p>
             <table>

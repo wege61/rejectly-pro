@@ -120,7 +120,6 @@ export function contextCopy(info: AuthContextInfo): {
     }
     case "scan":
       return {
-        kicker: "Save your scan",
         signup: { title: ["Keep your scan and its ", "fixes", "."], lead: "Your score and all 19 checks go to your desk. The scan stays free.", button: "Create account" },
         login: { title: ["Log in to keep your ", "scan", "."], lead: "Your score and all 19 checks go to your desk.", button: "Log in" },
       };
@@ -132,7 +131,6 @@ export function contextCopy(info: AuthContextInfo): {
       };
     default:
       return {
-        kicker: "Free account",
         signup: { title: ["See what an ATS ", "reads", "."], lead: "Free. No card. Credits never expire.", button: "Create account" },
         login: { title: ["Welcome ", "back", "."], lead: "Your resume and jobs are right where you left them.", button: "Log in" },
       };

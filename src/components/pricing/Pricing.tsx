@@ -98,7 +98,7 @@ export function Pricing() {
         <div className="pr-pg">
           <div className="pr-mg">
             <h1>
-              Pay for the jobs you <em className="hl">apply</em> to.
+              Pay for the jobs you apply to.
             </h1>
             <p className="s">
               Looking is free: the scan, matching and letters. <b>You pay when you tailor a resume to send.</b> Tell us how many, and the

@@ -965,8 +965,7 @@ button[aria-pressed="true"] > .dk-lpg { transform: translateY(-3px); box-shadow:
 .dk-auhd { transition: opacity .4s, transform .6s cubic-bezier(.6, 0, .2, 1); }
 .dk-auk { margin: 0 0 18px; font: 600 11.5px var(--ui); color: var(--ink-3); }
 .dk-auhd h1 { margin: 0; font: 700 56px/1.04 var(--ui); letter-spacing: -.04em; text-wrap: balance; }
-.dk-auhd h1 em { font-style: normal; background: linear-gradient(transparent 58%, var(--hl) 58%, var(--hl) 92%, transparent 92%) 0 0 / 0% 100% no-repeat; animation: dk-hlsweep .9s .35s cubic-bezier(.6, 0, .2, 1) forwards; }
-@keyframes dk-hlsweep { to { background-size: 100% 100%; } }
+.dk-auhd h1 em { font-style: normal; }
 .dk-auhd p { margin: 14px auto 0; max-width: 440px; font-size: 16px; line-height: 1.5; color: var(--ink-3); text-wrap: pretty; }
 .dk-auhd p b { color: var(--ink); font-weight: 600; }
 .dk-pill.dk-aupill { position: relative; left: auto; bottom: auto; width: 100%; margin-top: 36px; transform: translateY(0); padding: 6px 6px 6px 22px; transition: transform .7s cubic-bezier(.6, 0, .2, 1); }

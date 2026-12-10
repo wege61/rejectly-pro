@@ -201,14 +201,7 @@ export const PublicRoot = styled.div`
 }
 
 /* ---------- headlines ---------- */
-& .pb-k { display: block; margin-bottom: 14px; font: 600 12px var(--ui); color: var(--ink-3); }
-& .hl { font-style: normal; background: linear-gradient(transparent 58%, var(--hl) 58%, var(--hl) 92%, transparent 92%) 0 0 / 0% 100% no-repeat; animation: pb-hl .8s .3s cubic-bezier(.6, 0, .2, 1) forwards; }
-& .hl.still { animation: none; background-size: 100% 100%; }
 & .red { font-style: normal; color: var(--pen); }
-@keyframes pb-hl { to { background-size: 100% 100%; } }
-@media (prefers-reduced-motion: reduce) {
-  & .hl { animation: none; background-size: 100% 100%; }
-}
 
 /* ---------- paper ---------- */
 & .sheet {

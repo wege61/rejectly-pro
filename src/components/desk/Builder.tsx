@@ -408,7 +408,11 @@ export function Builder({ pub = false }: { pub?: boolean }) {
   /* a draft survives a refresh; an unsaved page asks before it's left */
   useEffect(() => {
     if (!cv || !dirty) return;
-    if (source.kind === "new") localStorage.setItem(pub ? PUBDRAFT : DRAFT, JSON.stringify(cv));
+    if (source.kind === "new") {
+      // A new resume is kept in this browser as you write: nothing to warn about.
+      localStorage.setItem(pub ? PUBDRAFT : DRAFT, JSON.stringify(cv));
+      return;
+    }
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);

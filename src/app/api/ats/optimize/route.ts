@@ -1,3 +1,4 @@
+import { nameFromResume } from "@/lib/nameFromResume";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { openai, AI_MODEL } from "@/lib/ai/client";
@@ -169,6 +170,7 @@ export async function POST(request: NextRequest) {
     // 6. Upload PDF to storage using admin client (bypasses RLS)
     // Create ATS-friendly filename: FirstName_LastName_CV.pdf
     const contactName = optimizedCV.contact?.name || "Resume";
+    await nameFromResume(supabase, user, optimizedCV.contact?.name);
     const sanitizedName = contactName
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')

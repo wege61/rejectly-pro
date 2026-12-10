@@ -19,7 +19,8 @@ const signupSchema = z.object({
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
       "Password must contain at least one uppercase letter, one lowercase letter, and one number"
     ),
-  name: z.string().min(1, "Name is required").max(100, "Name is too long"),
+  // Optional: sign up asks only for email and password; the name comes later.
+  name: z.string().trim().max(100, "Name is too long").optional().default(""),
   turnstileToken: z.string().nullish(),
 });
 

@@ -15,7 +15,9 @@ Every page is shown as an HTML simulation first, approved, then built.
 - [x] `/blog/[slug]` article page (reading bar with the yellow scan line, liquid-glass contents)
 - [x] `/faq`
 - [x] `/how-it-works`
-- [x] `/cv-builder`: paper redesign, live ATS score (same 19 checks, run on the PDF text), start empty, signup → auto-download
+- [x] `/cv-builder`: now the desk's page editor (`components/desk/Builder`, `pub` mode), opened on an
+      original example (Maya Chen; the Gordon Freeman sample and photo are gone). Live grade from the
+      19 checks, red pen per line, start empty, signup → auto-download
 - [x] `/about`: origin letter, red-pen promises, code vs AI, anonymous team
 - [x] `/contact`: letter form that really sends (/api/contact → hello@, Reply goes to the sender), topic hints, quick answers
 - [x] `/resume/[role]` pages, rebuilt as first-job guides (`lib/roleExamples`, `components/resume-role`)
@@ -30,9 +32,14 @@ Every page is shown as an HTML simulation first, approved, then built.
   - [x] Old `RoleClient.tsx` and `lib/resumeRoles` removed
 - [x] `/terms`, `/privacy`: rewritten with the owner (Bulbul Labs LLC, Wyoming law, no arbitration,
       liability cap, Pro fair use), "In short" summaries, shared `components/legal/LegalPage`
-- [x] `/login`, `/signup`, `/forgot-password`, `/reset-password`: one Name field, context from ?redirect
-      (builder draft, saved scan, pricing plan → billing checkout). Untested end to end: the
-      pricing → signup → Stripe checkout path needs a real login and test keys.
+- [x] `/login`, `/signup`, `/forgot-password`, `/reset-password`: one pill (`components/desk/AuthDesk`),
+      email then password, no name (read from the first resume). Context from ?redirect (builder
+      draft, saved scan, pricing plan). Untested end to end: pricing → signup → Stripe checkout
+      needs test keys. Sign up sends the welcome email.
+- [x] 404 (red pen circles the missing part of the address) and error pages (torn page), `components/desk/Torn`
+- [x] PDFs: the letter on the resume's letterhead, title/author set, `Name_Resume.pdf` /
+      `Name_Cover_Letter_Company.pdf`, no photo (`components/desk/download.ts`)
+- [x] Emails: white paper, receipt emails, welcome; FOMO cron and `/api/email/send` removed
 - [ ] The app ("desk", `components/desk`), paper design:
   - [x] Jobs wallet (`/jobs`)
   - [x] Job page (`/jobs/[id]`), design B "one sheet": the resume is the screen, asks in the
@@ -43,11 +50,14 @@ Every page is shown as an HTML simulation first, approved, then built.
   - [x] Matching: the summary is never proof (asks v3, `summaryOnly`)
   - [x] System font (SF) across the desk
   - [ ] Wait page (`/jobs/wait`) starts on the same sheet, so there's no layout jump after matching
-  - [ ] Letters page (`/cover-letters`) in the same language as the job page
-  - [ ] Resumes page, then Settings, Billing, CV builder sample, auth logo, `/reports/[id]` redirect
+  - [x] Letters page (`/cover-letters`), a folder of tabs
+  - [x] Resumes page (`/cv`): the fixed resume with its story, hold for the original
+  - [x] Account (`/account`, replaces Settings and Billing): the whole account is one receipt
+  - [x] Builder (`/cv/builder`): write on the page
+  - [ ] `/reports/[id]` redirect
   - [ ] Matching quality: the same posting can get different answers run to run (gpt-4o-mini);
         an ask answered only by a skills list is sometimes left unanswered
-- [ ] Merge `redesign/hero` into `main` after the preview is reviewed (ask first)
+- [x] Merged into `main` (2026-12-10, at the owners' request)
 
 ## 2. Decisions waiting
 

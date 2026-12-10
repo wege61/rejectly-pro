@@ -25,7 +25,7 @@ const QUICK = [
   { id: "free", q: "What's free?", a: "The ATS scan with all 19 checks, and the job match demo. No account, no card." },
   { id: "expire", q: "Do credits expire?", a: "Never." },
   { id: "refunds", q: "Can I get a refund?", a: "For an untouched credit pack, within 14 days." },
-  { id: "delete", q: "Can I delete everything?", a: "Yes, from Settings. It's permanent." },
+  { id: "delete", q: "Can I delete everything?", a: "Yes, from your account page. It's permanent." },
 ];
 
 const curve = "cubic-bezier(0.32, 0.72, 0, 1)";

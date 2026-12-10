@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { downloadResume } from "./download";
 import { useRouter } from "next/navigation";
 import {
   Fragment,
@@ -542,10 +543,7 @@ export function Builder({ pub = false }: { pub?: boolean }) {
   const download = async () => {
     if (!cv) return;
     setBusy("pdf");
-    const c = cleanCV(cv);
-    const { generateCVPDF } = await import("@/lib/pdf/cvGenerator");
-    const who = (c.contact.name || "Resume").replace(/[^\p{L}\p{N} ]/gu, "").trim().replace(/\s+/g, "_");
-    (await generateCVPDF({ ...c, themeColor: c.themeColor || INK })).save(`${who}_Resume.pdf`);
+    await downloadResume(cleanCV(cv));
     setBusy("");
     track("resume_downloaded", { from: "builder" });
   };

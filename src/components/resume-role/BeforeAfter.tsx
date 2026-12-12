@@ -73,7 +73,7 @@ const Frame = styled.div`
   .views > div[data-on="false"] { opacity: 0; transform: scale(0.985); filter: blur(4px); visibility: hidden; pointer-events: none; transition: opacity 0.45s ease, transform 0.55s ${ease}, filter 0.45s ease, visibility 0s 0.45s; }
   .views #cv-preview-paper { box-shadow: none; border-radius: 0; }
 
-  &::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; opacity: 0; pointer-events: none; background: #ffe14d; box-shadow: 0 0 14px 3px rgba(255, 225, 77, 0.6); }
+  &::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; opacity: 0; pointer-events: none; background: #2F7BFF; box-shadow: 0 0 14px 3px rgba(47, 123, 255, 0.35); }
   &.sweep::after { animation: ${sweep} 0.9s cubic-bezier(0.45, 0, 0.55, 1); }
 
   @media (prefers-reduced-motion: reduce) { .views > div { transition: none; } &::after { animation: none; } }
@@ -147,8 +147,8 @@ const PinBtn = styled.button<{ $pen: boolean; $on: boolean }>`
   transition: transform 0.2s;
   transform: scale(${({ $on }) => ($on ? 1.25 : 1)});
   color: ${({ $pen }) => ($pen ? "#fff" : "#0d0e10")};
-  background: ${({ $pen }) => ($pen ? "#e0352b" : "#ffe14d")};
-  box-shadow: 0 0 0 3px ${({ $pen }) => ($pen ? "rgba(224, 53, 43, 0.25)" : "rgba(255, 225, 77, 0.35)")}, 0 4px 10px rgba(0, 0, 0, 0.2);
+  background: ${({ $pen }) => ($pen ? "#e0352b" : "#2F7BFF")};
+  box-shadow: 0 0 0 3px ${({ $pen }) => ($pen ? "rgba(224, 53, 43, 0.25)" : "rgba(47, 123, 255, 0.1)")}, 0 4px 10px rgba(0, 0, 0, 0.2);
 
   &:focus-visible { outline: 2px solid var(--rj-ink); outline-offset: 2px; }
 `;

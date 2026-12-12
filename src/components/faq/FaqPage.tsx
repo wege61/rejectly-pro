@@ -220,7 +220,7 @@ const Item = styled.li<{ $open: boolean; $hit: boolean }>`
     $hit &&
     css`
       animation: ${glow} 1.6s ease-out;
-      &::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 2px; pointer-events: none; background: #ffe14d; box-shadow: 0 0 16px 3px rgba(255, 225, 77, 0.6); animation: ${scan} 1.1s cubic-bezier(0.45, 0, 0.55, 1) forwards; }
+      &::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 2px; pointer-events: none; background: #2F7BFF; box-shadow: 0 0 16px 3px rgba(47, 123, 255, 0.35); animation: ${scan} 1.1s cubic-bezier(0.45, 0, 0.55, 1) forwards; }
     `}
 
   @media (prefers-reduced-motion: reduce) {
@@ -380,7 +380,7 @@ export function FaqPage() {
         <Head>
           <div>
             <p className="eyebrow">FAQ</p>
-            <h1>Straight <mark>answers</mark>.</h1>
+            <h1>Straight answers.</h1>
             <p className="sub">Scanning, credits, your data, and what the AI will and won&apos;t do.</p>
           </div>
           <Search>

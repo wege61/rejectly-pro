@@ -172,8 +172,8 @@ const Drop = styled.label<{ $over: boolean }>`
       right: -8px;
       top: 34px;
       height: 2px;
-      background: #ffe14d;
-      box-shadow: 0 0 12px 3px rgba(255, 225, 77, 0.6);
+      background: #2F7BFF;
+      box-shadow: 0 0 12px 3px rgba(47, 123, 255, 0.35);
       animation: ${scanDoc} 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
       @media (prefers-reduced-motion: reduce) { animation: none; }
     }
@@ -298,8 +298,8 @@ const Text = styled.div`
     left: 0;
     right: 0;
     height: 2px;
-    background: #ffe14d;
-    box-shadow: 0 0 16px 3px rgba(255, 225, 77, 0.5);
+    background: #2F7BFF;
+    box-shadow: 0 0 16px 3px rgba(47, 123, 255, 0.35);
     transition: top 0.07s linear;
   }
 `;
@@ -485,8 +485,8 @@ const MiniLens = styled.div`
     left: var(--x);
     width: 2px;
     margin-left: -1px;
-    background: #ffe14d;
-    box-shadow: 0 0 18px 3px rgba(255, 225, 77, 0.45);
+    background: #2F7BFF;
+    box-shadow: 0 0 18px 3px rgba(47, 123, 255, 0.35);
   }
 
   .tag { position: absolute; top: 8px; padding: 4px 6px; border-radius: 5px; font: 600 9.5px/1 var(--rj-font); }

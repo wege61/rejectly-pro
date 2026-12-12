@@ -15,7 +15,8 @@ export const PublicRoot = styled.div`
   --line: rgba(13, 14, 16, .10);
   --pen: #E0352B;
   --pencil: #8A8E96;
-  --hl: #FFE14D;
+  --hl: #CFE1FF;
+  --hl-ink: #2F7BFF;
   --pass: #138A52;
   --btn: #0D0E10;
   --btn-ink: #FFFFFF;
@@ -102,8 +103,7 @@ export const PublicRoot = styled.div`
   height: 7px;
   margin-left: 2px;
   border-radius: 50%;
-  background: var(--hl);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08);
+  background: var(--hl-ink);
 }
 & .pb-index { display: flex; gap: 2px; padding: 4px; border-radius: 999px; font: 500 14px var(--ui); }
 & .pb-index a { color: var(--ink-2); text-decoration: none; padding: 7px 15px; border-radius: 999px; transition: color .15s; }
@@ -222,7 +222,7 @@ export const PublicRoot = styled.div`
 & .sheet ul { margin: 3px 0 0; padding-left: 18px; list-style: disc; }
 & .sheet li { margin: 2px 0; }
 & .sheet p { margin: 0; }
-& .sheet mark { color: inherit; background: linear-gradient(transparent 52%, rgba(255, 225, 77, .9) 52%, rgba(255, 225, 77, .9) 94%, transparent 94%); padding: 0 1px; }
+& .sheet mark { color: inherit; background: linear-gradient(transparent 52%, rgba(47, 123, 255, 0.27) 52%, rgba(47, 123, 255, 0.27) 94%, transparent 94%); padding: 0 1px; }
 & .pn { text-decoration: underline wavy var(--pen); text-decoration-thickness: 1.3px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
 
 /* the grade, circled in pen */

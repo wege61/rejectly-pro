@@ -242,7 +242,7 @@ const Credits = styled(Link)`
   white-space: nowrap;
   text-decoration: none;
 
-  i { width: 7px; height: 7px; border-radius: 50%; background: var(--rj-hl); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); }
+  i { width: 7px; height: 7px; border-radius: 50%; background: var(--rj-hl-dot); }
   &:hover { color: var(--rj-ink); box-shadow: inset 0 0 0 1px var(--rj-ink-3); }
   &:focus-visible { outline: 2px solid var(--rj-ink); outline-offset: 2px; }
 `;
@@ -434,8 +434,8 @@ const Pv = styled.div<{ $on: boolean }>`
     right: 0;
     top: 46px;
     height: 2px;
-    background: #ffe14d;
-    box-shadow: 0 0 14px 3px rgba(255, 225, 77, 0.45);
+    background: #2F7BFF;
+    box-shadow: 0 0 14px 3px rgba(47, 123, 255, 0.35);
     animation: ${({ $on }) => ($on ? "rj-nav-beam 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite" : "none")};
     @media (prefers-reduced-motion: reduce) { animation: none; }
   }
@@ -448,17 +448,17 @@ const Pv = styled.div<{ $on: boolean }>`
   .cap { font: 500 10.5px/1.4 var(--rj-font); color: #81858e; }
 
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chips span { padding: 5px 8px; border-radius: 6px; font: 500 11px/1 var(--rj-font); color: #0d0e10; background: #ffe14d; }
+  .chips span { padding: 5px 8px; border-radius: 6px; font: 500 11px/1 var(--rj-font); color: #0d0e10; background: #CFE1FF; }
   .chips span.miss { color: #ff7468; background: none; box-shadow: inset 0 0 0 1px rgba(255, 116, 104, 0.5); }
 
   ul { list-style: none; margin: 4px 0 0; padding: 12px 0 0; display: grid; gap: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); font: 500 11.5px/1.4 var(--rj-font); }
-  li::before { content: "+ "; color: #ffe14d; }
+  li::before { content: "+ "; color: #8DB8FF; }
 
   .doc { display: grid; gap: 7px; padding: 14px; border-radius: 10px; background: #fbfbf9; }
   .doc i { display: block; height: 5px; border-radius: 3px; background: #dadbd6; }
   .doc i.hd { width: 38%; height: 6px; margin-top: 4px; background: #9c9fa6; }
   .doc p { margin: 0; font: 500 10.5px/1.45 var(--rj-font); color: #22242a; }
-  .doc mark { padding: 0 2px; border-radius: 2px; color: #0d0e10; background: #ffe14d; }
+  .doc mark { padding: 0 2px; border-radius: 2px; color: #0d0e10; background: #CFE1FF; }
 `;
 
 /* ---------------------------------------------------------------- sheet */
@@ -546,7 +546,7 @@ const Big = styled(Link)<{ $ghost?: boolean }>`
 export const LogoMark = () => (
   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="#0D0E10" className="logo-tile" />
-    <path d="M7 12.5l3.2 3.2L17 8.8" stroke="#FFE14D" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M7 12.5l3.2 3.2L17 8.8" stroke="#2F7BFF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 

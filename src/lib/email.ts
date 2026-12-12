@@ -45,7 +45,7 @@ function paper(body: string, foot: string) {
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 32px -18px rgba(0,0,0,.25);">
           <tr>
             <td style="padding:44px 48px 8px;">
-              <span style="font:700 17px ${UI};letter-spacing:-.02em;color:${INK};">Rejectly</span><span style="display:inline-block;width:7px;height:7px;margin-left:2px;border-radius:50%;background:#FFE14D;"></span>
+              <span style="font:700 17px ${UI};letter-spacing:-.02em;color:${INK};">Rejectly</span><span style="display:inline-block;width:7px;height:7px;margin-left:2px;border-radius:50%;background:#2F7BFF;"></span>
             </td>
           </tr>
           <tr>

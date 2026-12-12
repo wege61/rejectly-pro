@@ -94,8 +94,8 @@ const Letter = styled.form<{ $state: "idle" | "sending" | "sent"; $gone: boolean
     height: 2px;
     opacity: 0;
     pointer-events: none;
-    background: #ffe14d;
-    box-shadow: 0 0 14px 3px rgba(255, 225, 77, 0.6);
+    background: #2F7BFF;
+    box-shadow: 0 0 14px 3px rgba(47, 123, 255, 0.35);
     ${({ $state }) => $state !== "idle" && css`animation: ${scan} 0.7s cubic-bezier(0.45, 0, 0.55, 1) forwards;`}
   }
 
@@ -312,7 +312,7 @@ export function ContactPage() {
       <In>
         <Hero>
           <p className="eyebrow">Contact</p>
-          <h1>Write to a <mark>person</mark>.</h1>
+          <h1>Write to a person.</h1>
           <p className="sub">A question, something that broke, a refund, an idea. Your message goes to the people who build Rejectly, and the reply comes from them.</p>
         </Hero>
 

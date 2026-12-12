@@ -76,8 +76,8 @@ const ReadingBar = styled.div<{ $on: boolean }>`
     bottom: -1px;
     height: 2px;
     width: var(--read, 0%);
-    background: var(--rj-hl);
-    box-shadow: 0 0 10px 1px rgba(255, 225, 77, 0.55);
+    background: var(--rj-hl-dot);
+    box-shadow: 0 0 10px 1px rgba(47, 123, 255, 0.35);
     opacity: 0;
     transition: opacity 0.25s;
   }
@@ -301,7 +301,7 @@ const Panel = styled.nav<{ $open: boolean }>`
       font-weight: 600;
       background: color-mix(in srgb, var(--rj-surface) 55%, transparent);
       box-shadow: inset 0 1px 0 var(--glass-rim-2);
-      &::before { background: var(--rj-hl); box-shadow: 0 0 8px 1px rgba(255, 225, 77, 0.6); }
+      &::before { background: var(--rj-hl-dot); box-shadow: 0 0 8px 1px rgba(47, 123, 255, 0.35); }
     }
   }
 `;
@@ -437,7 +437,7 @@ const Cta = styled.section`
   @media (min-width: 640px) { .in { padding: 36px 40px; } }
   .k { margin: 0; font: 600 11px/1 var(--rj-font); color: var(--rj-bridge-ink-2); }
   h2 { margin: 0; font-size: clamp(26px, 6vw, 38px); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; color: var(--rj-bridge-ink); text-wrap: balance; }
-  h2 span { color: #ffe14d; }
+  h2 span { color: #8DB8FF; }
   p { margin: 0; max-width: 34em; font-size: 16px; line-height: 1.55; color: var(--rj-bridge-ink-2); }
   a { justify-self: start; height: 50px; padding: 0 24px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; font-weight: 600; color: #0d0e10; background: #f2f2ef; text-decoration: none; }
   a svg { width: 15px; height: 15px; }

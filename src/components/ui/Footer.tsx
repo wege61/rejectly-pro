@@ -97,20 +97,6 @@ const Brand = styled.div`
     text-wrap: balance;
   }
 
-  .humans {
-    padding: 0 0.08em;
-    margin: 0 -0.04em;
-    border-radius: 0.08em;
-    color: var(--rj-hl-ink);
-    background: linear-gradient(transparent 12%, var(--rj-hl) 12%, var(--rj-hl) 92%, transparent 92%);
-  }
-
-  .bots {
-    font-family: var(--rj-font);
-    font-size: 0.86em;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
 `;
 
 const Columns = styled.nav`
@@ -264,7 +250,7 @@ export function Footer() {
             Rejectly<small>.pro</small>
           </Link>
           <p>
-            Written for <span className="humans">humans</span>. Readable by <span className="bots">bots</span>.
+            Written for humans. Readable by bots.
           </p>
         </Brand>
 

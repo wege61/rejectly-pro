@@ -16,7 +16,8 @@ export const DeskRoot = styled.div`
   --line: rgba(13, 14, 16, .10);
   --pen: #E0352B;
   --pencil: #8A8E96;
-  --hl: #FFE14D;
+  --hl: #CFE1FF;
+  --hl-ink: #2F7BFF;
   --pass: #138A52;
   --btn: #0D0E10;
   --btn-ink: #FFFFFF;
@@ -54,7 +55,7 @@ export const DeskRoot = styled.div`
 /* ---------- the top bar: wordmark, an index of what's on the desk, you ---------- */
 .dk-bar { flex: none; position: relative; z-index: 20; height: 60px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 28px; background: var(--desk); }
 .dk-mark { justify-self: start; font: 700 16px var(--ui); letter-spacing: -.02em; text-decoration: none; }
-.dk-mark i { display: inline-block; width: 7px; height: 7px; margin-left: 2px; border-radius: 50%; background: var(--hl); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
+.dk-mark i { display: inline-block; width: 7px; height: 7px; margin-left: 2px; border-radius: 50%; background: var(--hl-ink); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
 .dk-index { display: flex; gap: 26px; font: 500 14px var(--ui); }
 .dk-index a { color: var(--ink-3); text-decoration: none; transition: color .2s; }
 .dk-index a:hover { color: var(--ink); }
@@ -126,7 +127,7 @@ export const DeskRoot = styled.div`
 .dk-doc .dk-gap-entry { height: calc(3.5 * var(--mm)); }
 .dk-doc .dk-gap-education { height: calc(2.5 * var(--mm)); }
 .dk-doc .dk-gap-cert { height: calc(2 * var(--mm)); }
-.dk-doc mark { background: linear-gradient(transparent 10%, #FFE14D 10%, #FFE14D 92%, transparent 92%); color: inherit; padding: 0 2px; }
+.dk-doc mark { background: linear-gradient(transparent 10%, #CFE1FF 10%, #CFE1FF 92%, transparent 92%); color: inherit; padding: 0 2px; }
 /* a resume as it was uploaded: its own lines, in the same type */
 .dk-doc .dk-ln { white-space: pre-wrap; }
 .dk-doc .dk-ln.dk-lname { font-size: calc(22 * var(--pt)); font-weight: 700; line-height: calc(7 * var(--mm)); color: #111111; margin: calc(1.85 * var(--mm)) 0 calc(2.5 * var(--mm)); }
@@ -293,7 +294,7 @@ export const DeskRoot = styled.div`
 .dk-strip { position: relative; background: #FFFFFF; padding: 11px 16px 12px; border-radius: 1px; box-shadow: 0 1px 0 rgba(0, 0, 0, .04), 0 8px 18px -12px rgba(0, 0, 0, .35), 0 0 0 1px rgba(0, 0, 0, .05); font: 400 13.5px/1.5 var(--doc); color: #333333; transform: rotate(-.35deg); }
 .dk-ask:nth-child(odd) .dk-strip { transform: rotate(.3deg); }
 .dk-strip small { display: block; margin-bottom: 3px; font: 500 10.5px var(--ui); color: #9A9EA6; }
-.dk-strip mark { background: linear-gradient(transparent 8%, #FFE14D 8%, #FFE14D 94%, transparent 94%); color: inherit; padding: 0 2px; }
+.dk-strip mark { background: linear-gradient(transparent 8%, #CFE1FF 8%, #CFE1FF 94%, transparent 94%); color: inherit; padding: 0 2px; }
 .dk-gapline { height: 46px; border: 1.5px dashed var(--slot); border-radius: 2px; }
 .dk-ans .dk-pen, .dk-ans .dk-pencil { margin: 10px 0 0 2px; font: 500 14px/1.4 var(--ui); color: var(--pen); }
 .dk-ans .dk-pen em { font: 600 12px var(--ui); font-style: normal; margin-left: 8px; }
@@ -442,7 +443,7 @@ export const DeskRoot = styled.div`
 .dk-deck .dk-leaf .dk-band { position: relative; margin: -50px 0 0 -12px; }
 .dk-deck .dk-leaf .dk-slot { display: block; aspect-ratio: 210 / 297; }
 /* a marker stroke along the lower half of the line: yours, without shouting */
-.dk-lpage .dk-doc.dk-letter mark { background: linear-gradient(transparent 52%, rgba(255, 225, 77, .85) 52%, rgba(255, 225, 77, .85) 94%, transparent 94%); color: inherit; padding: 0 1px; }
+.dk-lpage .dk-doc.dk-letter mark { background: linear-gradient(transparent 52%, rgba(47, 123, 255, 0.26) 52%, rgba(47, 123, 255, 0.26) 94%, transparent 94%); color: inherit; padding: 0 1px; }
 .dk-red { text-decoration: underline wavy var(--pen); text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
 .dk-lmargin { padding-top: 0; }
 .dk-key { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 13px var(--ui); color: var(--ink-3); }
@@ -482,7 +483,7 @@ export const DeskRoot = styled.div`
 .dk-lpage.dk-editable:hover { box-shadow: var(--sheet-sh), 0 0 0 1px rgba(13, 14, 16, .12); }
 .dk-lpage.dk-editing p[data-edit] { outline: none; border-radius: 2px; transition: background .2s; }
 .dk-lpage.dk-editing p[data-edit]:hover { background: rgba(13, 14, 16, .025); }
-.dk-lpage.dk-editing p[data-edit]:focus { background: rgba(255, 225, 77, .12); box-shadow: -10px 0 0 rgba(255, 225, 77, .12), 10px 0 0 rgba(255, 225, 77, .12); }
+.dk-lpage.dk-editing p[data-edit]:focus { background: rgba(47, 123, 255, 0.04); box-shadow: -10px 0 0 rgba(47, 123, 255, 0.04), 10px 0 0 rgba(47, 123, 255, 0.04); }
 .dk-rows .dk-err { color: var(--pen); font-size: 12.5px; }
 @media (max-width: 640px) {
   .dk-reflow .dk-doc.dk-letter { padding: 24px 18px 30px; font-size: 15.5px; }
@@ -524,7 +525,7 @@ export const DeskRoot = styled.div`
 .dk-tied.dk-dim { opacity: .38; }
 .dk-tied .dk-nt2 { display: none; }
 .dk-tied.dk-hot .dk-nt2 { display: block; }
-.dk-doc .dk-hot { background: rgba(255, 225, 77, .26); box-shadow: 0 0 0 3px rgba(255, 225, 77, .26); border-radius: 2px; transition: background .25s; }
+.dk-doc .dk-hot { background: rgba(47, 123, 255, 0.08); box-shadow: 0 0 0 3px rgba(47, 123, 255, 0.08); border-radius: 2px; transition: background .25s; }
 /* narrow: what they ask sits just above the line that answers it */
 .dk-they { display: grid; gap: 4px; margin: calc(2 * var(--mm)) 0 calc(1 * var(--mm)); padding-left: 10px; border-left: 2px solid var(--hl); font: 400 13px/1.4 var(--ui); color: var(--ink-3); }
 .dk-they q { quotes: none; color: var(--ink); }
@@ -572,7 +573,7 @@ export const DeskRoot = styled.div`
 .dk-under2 .dk-doc { background: transparent; }
 .dk-see .dk-doc, .dk-see .dk-doc * { color: rgba(34, 34, 34, .13) !important; border-color: rgba(13, 14, 16, .04) !important; }
 .dk-see .dk-doc .dk-hot, .dk-see .dk-doc .dk-hot * { color: #111111 !important; }
-.dk-see .dk-doc .dk-hot { width: fit-content; max-width: 100%; background: linear-gradient(transparent 6%, #FFE14D 6%, #FFE14D 94%, transparent 94%) content-box; box-shadow: none; }
+.dk-see .dk-doc .dk-hot { width: fit-content; max-width: 100%; background: linear-gradient(transparent 6%, #CFE1FF 6%, #CFE1FF 94%, transparent 94%) content-box; box-shadow: none; }
 .dk-see .dk-doc .dk-chg::after { display: none; }
 .dk-chips { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 34px; }
 .dk-chips.dk-side { position: absolute; z-index: 3; left: calc(100% + 44px); top: 46px; flex-direction: column; align-items: flex-start; margin: 0; }
@@ -590,8 +591,8 @@ export const DeskRoot = styled.div`
 
 /* the letter: marks you can open, and the page that opens */
 .dk-lpage mark[data-m] { cursor: pointer; transition: background .25s; }
-.dk-lpage mark[data-m]:hover, .dk-lpage mark.dk-act { background: linear-gradient(transparent 52%, #FFE14D 52%, #FFE14D 94%, transparent 94%); }
-.dk-stk:has(.dk-slit) .dk-lpage mark:not(.dk-act) { background: linear-gradient(transparent 52%, rgba(255, 225, 77, .3) 52%, rgba(255, 225, 77, .3) 94%, transparent 94%); }
+.dk-lpage mark[data-m]:hover, .dk-lpage mark.dk-act { background: linear-gradient(transparent 52%, #CFE1FF 52%, #CFE1FF 94%, transparent 94%); }
+.dk-stk:has(.dk-slit) .dk-lpage mark:not(.dk-act) { background: linear-gradient(transparent 52%, rgba(47, 123, 255, 0.09) 52%, rgba(47, 123, 255, 0.09) 94%, transparent 94%); }
 .dk-lpage .dk-red[data-m] { cursor: pointer; }
 .dk-lpage .dk-red.dk-act { color: var(--pen); }
 /* the open line's pen stroke hangs below its line: only the upper half draws it */
@@ -670,7 +671,7 @@ export const DeskRoot = styled.div`
 /* shared words: a highlighter sweep, on both sides at once */
 .dk-post mark, .dk-unlit .dk-doc mark { color: inherit; padding: 0 1px; background-color: transparent; background-repeat: no-repeat; background-size: 0% 100%; transition: background-size .5s cubic-bezier(.2, .8, .2, 1); }
 .dk-post mark { background-image: linear-gradient(transparent 54%, var(--hl) 54%, var(--hl) 94%, transparent 94%); }
-.dk-unlit .dk-doc mark { background-image: linear-gradient(transparent 10%, #FFE14D 10%, #FFE14D 92%, transparent 92%); padding: 0 2px; }
+.dk-unlit .dk-doc mark { background-image: linear-gradient(transparent 10%, #CFE1FF 10%, #CFE1FF 92%, transparent 92%); padding: 0 2px; }
 .dk-post mark.dk-on, .dk-unlit .dk-doc mark.dk-on { background-size: 100% 100%; }
 /* the grade waits in pencil */
 .dk-grade.dk-pencil { color: var(--pencil); opacity: .6; }
@@ -679,7 +680,7 @@ export const DeskRoot = styled.div`
 /* the sheet: blank while the resume is fetched, an empty dashed page when there is none */
 .dk-page.dk-blank, .dk-page.dk-empty { aspect-ratio: 210 / 297; }
 .dk-page.dk-empty { display: grid; place-items: start center; padding-top: 250px; text-align: center; background: rgba(255, 255, 255, .5); box-shadow: none; outline: 2px dashed var(--slot); outline-offset: -2px; transition: background .3s, outline-color .3s, box-shadow .3s; }
-.dk-page.dk-empty.dk-over { background: #FFFFFF; outline: 2px solid rgba(13, 14, 16, .55); box-shadow: 0 0 0 8px rgba(255, 225, 77, .35); }
+.dk-page.dk-empty.dk-over { background: #FFFFFF; outline: 2px solid rgba(13, 14, 16, .55); box-shadow: 0 0 0 8px rgba(47, 123, 255, 0.1); }
 .dk-page.dk-empty.dk-no { animation: dk-shake .45s cubic-bezier(.2, .8, .2, 1); outline-color: var(--pen); }
 @keyframes dk-shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(6px); } }
 .dk-dropin { display: grid; justify-items: center; gap: 10px; padding: 0 30px; }
@@ -823,7 +824,7 @@ export const DeskRoot = styled.div`
 @keyframes dk-printr { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 .dk-rhd { margin-bottom: 18px; text-align: center; }
 .dk-rhd b { display: block; font: 700 17px var(--ui); letter-spacing: -.02em; color: #111; }
-.dk-rhd b i { display: inline-block; width: 6px; height: 6px; margin-left: 2px; border-radius: 50%; background: var(--hl); }
+.dk-rhd b i { display: inline-block; width: 6px; height: 6px; margin-left: 2px; border-radius: 50%; background: var(--hl-ink); }
 .dk-rhd span { font-size: 12.5px; color: #777; }
 .dk-rr { display: flex; gap: 8px; align-items: baseline; }
 .dk-rr > span:first-child { flex: none; width: 52px; color: #888; }
@@ -841,7 +842,7 @@ export const DeskRoot = styled.div`
 .dk-ed:disabled { opacity: .5; cursor: default; }
 .dk-blank { display: block; flex: 1; min-width: 0; width: 100%; margin: 2px 0 10px; padding: 6px 0 4px; border: 0; border-bottom: 1.5px solid #111; border-radius: 0; background: transparent; font: 400 14px var(--print); color: #111; outline: none; }
 .dk-blank::placeholder { color: #AAA; }
-.dk-blank:focus { background: rgba(255, 225, 77, .25); }
+.dk-blank:focus { background: rgba(47, 123, 255, 0.07); }
 .dk-pwbox { padding: 6px 0 2px 94px; }
 .dk-ract { display: flex; gap: 14px; justify-content: flex-end; margin-bottom: 6px; }
 .dk-rlab { margin: 2px 0 6px; font-size: 12.5px; color: #888; }
@@ -892,13 +893,13 @@ export const DeskRoot = styled.div`
 /* ================= BUILDER: write on the page ================= */
 .dk-bdoc .dk-e { outline: none; border-radius: 2px; cursor: text; transition: background .2s, box-shadow .2s; font: inherit; color: inherit; }
 .dk-bdoc .dk-e:hover { background: rgba(13, 14, 16, .03); box-shadow: 0 0 0 3px rgba(13, 14, 16, .03); }
-.dk-bdoc .dk-e:focus { background: rgba(255, 225, 77, .18); box-shadow: 0 0 0 3px rgba(255, 225, 77, .18); }
+.dk-bdoc .dk-e:focus { background: rgba(47, 123, 255, 0.05); box-shadow: 0 0 0 3px rgba(47, 123, 255, 0.05); }
 .dk-bdoc .dk-e.dk-eb { display: block; }
 .dk-bdoc .dk-e:empty { display: inline-block; min-width: 110px; min-height: 2em; vertical-align: bottom; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.6 C 30 2.4, 60 4.4, 100 3.2 S 170 2.6, 199 3.8' fill='none' stroke='%23A9ADB4' stroke-width='1.3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 100% / 100% 6px no-repeat; }
 .dk-bdoc .dk-e.dk-eb:empty { display: block; width: 100%; }
 .dk-bdoc .dk-e:empty::before { content: attr(data-ph); display: block; padding: .55em 0 .35em; font: 400 calc(8 * var(--pt)) / 1.25 var(--ui); letter-spacing: .02em; color: #9A9EA6; white-space: nowrap; pointer-events: none; }
 .dk-bdoc .dk-e.dk-eb:empty::before { white-space: normal; }
-.dk-bdoc .dk-e:empty:focus { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.6 C 30 2.4, 60 4.4, 100 3.2 S 170 2.6, 199 3.8' fill='none' stroke='%230D0E10' stroke-width='1.3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 100% / 100% 6px no-repeat, rgba(255, 225, 77, .18); }
+.dk-bdoc .dk-e:empty:focus { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.6 C 30 2.4, 60 4.4, 100 3.2 S 170 2.6, 199 3.8' fill='none' stroke='%230D0E10' stroke-width='1.3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 100% / 100% 6px no-repeat, rgba(47, 123, 255, 0.05); }
 .dk-bdoc .dk-nm .dk-e:empty { min-width: 55%; min-height: calc(10 * var(--mm)); }
 .dk-bdoc .dk-nm .dk-e:empty::before { padding-top: calc(4.5 * var(--mm)); font-size: calc(9 * var(--pt)); }
 .dk-bdoc .dk-row b .dk-e, .dk-bdoc .dk-row span .dk-e { flex: none; font-size: inherit; color: inherit; }

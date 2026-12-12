@@ -182,8 +182,9 @@ export default function RootLayout({
                 --rj-ink-2: #4A4D55;
                 --rj-ink-3: #767A83;
                 --rj-line: rgba(13, 14, 16, 0.10);
-                --rj-hl: #FFE14D;
+                --rj-hl: #CFE1FF;
                 --rj-hl-ink: #0D0E10;
+                --rj-hl-dot: #2F7BFF;
                 --rj-pen: #E0352B;
                 --rj-pass: #138A52;
                 --rj-btn: #0D0E10;

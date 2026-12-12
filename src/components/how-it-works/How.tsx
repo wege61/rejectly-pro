@@ -433,7 +433,7 @@ const Root = styled.div`
 & .ck i { display: grid; place-items: center; width: 20px; height: 20px; border: 1.2px solid var(--pencil); border-radius: 50%; font: 600 11px var(--ui); font-style: normal; color: var(--pencil); }
 & .ck .p { font: 500 12px var(--ui); color: var(--ink-3); }
 & .ck small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink-3); }
-& .ck:hover, & .ck.on { background: rgba(255, 225, 77, .35); color: var(--ink); }
+& .ck:hover, & .ck.on { background: rgba(47, 123, 255, 0.1); color: var(--ink); }
 & .ck.on i, & .ck:hover i { border-color: var(--ink); color: var(--ink); }
 & .ck.on small { color: var(--ink-2); }
 & .hw-mk { position: relative; padding: 64px 66px 60px 58px; }
@@ -442,8 +442,8 @@ const Root = styled.div`
 & .dim .m:not(.on) { opacity: .3; }
 & .br { position: absolute; z-index: 2; width: 10px; border: 1.3px solid var(--pencil); border-right: 0; border-radius: 6px 0 0 6px; transition: border-color .2s; }
 & .br.on { border-color: var(--ink); }
-& .zone { position: absolute; z-index: 1; border-radius: 3px; background: rgba(255, 225, 77, 0); pointer-events: none; transition: background .2s; }
-& .zone.on { background: rgba(255, 225, 77, .38); }
+& .zone { position: absolute; z-index: 1; border-radius: 3px; background: rgba(47, 123, 255, 0); pointer-events: none; transition: background .2s; }
+& .zone.on { background: rgba(47, 123, 255, 0.11); }
 & .hw-mk > *:not(.zone):not(.m):not(.br) { position: relative; z-index: 2; }
 
 /* matching */
@@ -457,8 +457,8 @@ const Root = styled.div`
 & .doc.post .lb { color: rgba(255, 255, 255, .45); }
 & .doc ul { margin: 0; padding-left: 18px; list-style: disc; }
 & .doc li { margin: 4px 0; }
-& .doc .q { background: linear-gradient(transparent 52%, rgba(255, 225, 77, .9) 52%, rgba(255, 225, 77, .9) 94%, transparent 94%); color: #111; }
-& .doc.post .q { background: rgba(255, 225, 77, .22); color: #fff; box-shadow: inset 0 -2px 0 var(--hl); }
+& .doc .q { background: linear-gradient(transparent 52%, rgba(47, 123, 255, 0.27) 52%, rgba(47, 123, 255, 0.27) 94%, transparent 94%); color: #111; }
+& .doc.post .q { background: rgba(47, 123, 255, 0.07); color: #fff; box-shadow: inset 0 -2px 0 var(--hl); }
 & .doc .sumline { color: #aaa; }
 & .doc .sumline s { text-decoration-color: var(--pen); }
 & .doc .tag-s { font: 500 11.5px var(--ui); color: var(--pen); }

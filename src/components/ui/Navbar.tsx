@@ -119,7 +119,6 @@ const Bar = styled.div`
 
   /* A guide's reading bar takes over this row while you read (see GuideArticle). */
   transition: opacity 0.25s, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-  html[data-reading="1"] & { opacity: 0; transform: translateY(8px); pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { transition: none; }
 `;
 
@@ -696,7 +695,7 @@ export function Navbar() {
   const balanceLabel = balance ? (balance.pro ? "Pro" : `${balance.credits} ${balance.credits === 1 ? "credit" : "credits"}`) : null;
   const themeLabel = mode === "dark" ? "Switch to light theme" : "Switch to dark theme";
 
-  if (OWN_BAR.has(pathname ?? "") || (pathname ?? "").startsWith("/resume/")) return null;
+  if (OWN_BAR.has(pathname ?? "") || (pathname ?? "").startsWith("/resume/") || pathname === ROUTES.PUBLIC.BLOG || (pathname ?? "").startsWith(`${ROUTES.PUBLIC.BLOG}/`)) return null;
 
   return (
     <>

@@ -3,7 +3,6 @@ import { getBlogPosts, getAllCategories, getAllTags } from "@/lib/blog";
 import { BlogListSchema } from "@/components/seo/StructuredData";
 import { GuidesIndex } from "@/components/blog/GuidesIndex";
 import type { GuideListItem } from "@/components/blog/topics";
-import { Footer } from "@/components/ui/Footer";
 
 export const metadata: Metadata = {
   title: { absolute: "Guides: Resumes, ATS and the Job Search | Rejectly.pro" },
@@ -15,7 +14,7 @@ export const metadata: Metadata = {
 export const revalidate = 60;
 
 interface BlogPageProps {
-  searchParams: Promise<{ category?: string; tag?: string }>;
+  searchParams: Promise<{ category?: string; tag?: string; stuck?: string }>;
 }
 
 export default async function BlogPage({ searchParams }: BlogPageProps) {
@@ -44,10 +43,11 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
     date: p.published_at
       ? new Date(p.published_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })
       : "",
+    minutes: p.reading_time_minutes || null,
   }));
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--rj-paper)", overflowX: "clip" }}>
+    <>
       <BlogListSchema
         posts={posts.map((p) => ({
           title: p.title,
@@ -56,8 +56,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
           datePublished: p.published_at || p.created_at,
         }))}
       />
-      <GuidesIndex guides={guides} filterLabel={filterLabel} />
-      <Footer />
-    </div>
+      <GuidesIndex guides={guides} stuck={params.stuck} filterLabel={filterLabel} />
+    </>
   );
 }

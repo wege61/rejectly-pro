@@ -13,7 +13,6 @@ import {
 import { GuideArticle } from "@/components/blog/GuideArticle";
 import type { GuideListItem } from "@/components/blog/topics";
 import { prepareArticle } from "@/lib/blogArticle";
-import { Footer } from "@/components/ui/Footer";
 import type { BlogPostWithRelations } from "@/types/blog";
 
 // Kept out of "Keep reading" until its content rewrite (see TODO.md, section 3).
@@ -30,6 +29,7 @@ const toListItem = (p: BlogPostWithRelations): GuideListItem => ({
   imageAlt: p.featured_image_alt,
   category: p.category?.name ?? null,
   date: dateLabel(p.published_at),
+  minutes: p.reading_time_minutes || null,
 });
 
 // ISR: Revalidate every 60 seconds for fresh content while keeping pages static
@@ -183,7 +183,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           category: post.category?.name ?? null,
           date: dateLabel(post.published_at),
           isoDate: post.published_at || post.created_at,
-          readingMinutes: Math.max(1, Math.round(wordCount / 230)),
+          readingMinutes: post.reading_time_minutes || Math.max(1, Math.round(wordCount / 230)),
           image: post.featured_image,
           imageAlt: post.featured_image_alt,
           author: post.author_name,
@@ -191,7 +191,6 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         }}
         related={relatedPosts.map(toListItem)}
       />
-      <Footer />
     </>
   );
 }

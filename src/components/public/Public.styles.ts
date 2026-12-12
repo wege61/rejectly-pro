@@ -294,4 +294,9 @@ export const PublicRoot = styled.div`
 & .pb-foot .pb-roles a { color: var(--ink-3); }
 
 & .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media print {
+  & .pb-bar, & .pb-edge, & .pb-pill, & .pb-sheet, & .pb-foot { display: none; }
+  & { background: #fff; }
+}
 `;

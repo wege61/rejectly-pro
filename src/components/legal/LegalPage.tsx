@@ -1,13 +1,17 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import styled, { keyframes } from "styled-components";
+import Link from "next/link";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import styled from "styled-components";
+import { ROUTES } from "@/lib/constants";
+import { PublicFoot, PublicShell } from "@/components/public/Public";
 
 /*
- * The layout for /terms and /privacy: one reading column, a contents list that
- * follows you (a disclosure on phones), and a one-line "In short" at the top of
- * each section. The summaries help people read; the page says they aren't part
- * of the text that applies. Each heading links to itself (/terms#refunds).
+ * /privacy and /terms: a formal document. The real title, the date it was last
+ * updated, one plain paragraph, then numbered sections. Each section opens with a
+ * one-line summary; the page says the text after it is what applies.
+ * Desktop: the two documents and a contents list stay beside the text.
+ * Tablet and phone: the documents are two tabs, the contents open from the pill.
  */
 
 export interface LegalSection {
@@ -17,127 +21,147 @@ export interface LegalSection {
   body: ReactNode;
 }
 
-const flash = keyframes`0%, 30% { background: color-mix(in srgb, var(--rj-hl) 22%, transparent); } 100% { background: transparent; }`;
+type Doc = "privacy" | "terms";
 
-const Root = styled.div`
-  background: var(--rj-paper);
-  color: var(--rj-ink);
-  font-family: var(--rj-font);
-  -webkit-font-smoothing: antialiased;
-  padding-top: calc(60px + env(safe-area-inset-top, 0px));
+const DOCS: { key: Doc; label: string; href: string }[] = [
+  { key: "privacy", label: "Privacy Policy", href: ROUTES.PUBLIC.PRIVACY },
+  { key: "terms", label: "Terms of Service", href: ROUTES.PUBLIC.TERMS },
+];
 
-  .eyebrow { margin: 0; font: 500 11.5px/1.3 var(--rj-font); color: var(--rj-ink-2); }
+const INTRO: Record<Doc, string> = {
+  privacy:
+    "This Privacy Policy explains how Bulbul Labs LLC (“Rejectly”, “we”, “us”) collects, uses and shares personal data when you use rejectly.pro (the “Service”), and the choices you have. Each section begins with a short summary; the text that follows it is the policy.",
+  terms:
+    "These Terms of Service govern your use of rejectly.pro (the “Service”), operated by Bulbul Labs LLC. Please read them carefully. Each section begins with a short summary; the text that follows it is binding.",
+};
+
+const MAIL: Record<Doc, string> = { privacy: "privacy@rejectly.pro", terms: "legal@rejectly.pro" };
+
+const Page = styled.div`
+  padding: calc(112px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 120px max(20px, env(safe-area-inset-left, 0px));
+
+  .lg-w { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 72px; align-items: start; }
+  .lg-nav { position: sticky; top: 92px; max-height: calc(100vh - 120px); overflow: auto; scrollbar-width: none; font-size: 14px; line-height: 1.4; }
+  .lg-docs { display: grid; gap: 2px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .lg-docs a { padding: 5px 0; font-size: 15px; color: var(--ink-3); text-decoration: none; }
+  .lg-docs a[aria-current] { font-weight: 600; color: var(--ink); }
+  .lg-docs a:hover { color: var(--ink); }
+
+  .lg-toc h2 { margin: 0 0 8px; font: 600 13px var(--ui); color: var(--ink-3); }
+  .lg-toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+  .lg-toc a { display: grid; grid-template-columns: 24px 1fr; padding: 5px 0 5px 10px; margin-left: -10px; border-left: 2px solid transparent; color: var(--ink-3); text-decoration: none; }
+  .lg-toc a span { color: #9a9da4; }
+  .lg-toc a:hover { color: var(--ink); }
+  .lg-toc a[aria-current] { color: var(--ink); border-left-color: var(--ink); }
+
+  .lg-doc { max-width: 700px; min-width: 0; }
+  .lg-doc h1 { margin: 0; font: 700 44px/1.08 var(--ui); letter-spacing: -0.025em; color: var(--ink); }
+  .lg-date { margin: 12px 0 0; font-size: 15px; color: var(--ink-3); }
+  .lg-intro { margin: 26px 0 0; font-size: 17px; line-height: 1.65; color: var(--ink-2); }
+
+  .lg-sec { margin-top: 34px; padding: 34px 0 6px; border-top: 1px solid var(--line); scroll-margin-top: 92px; }
+  .lg-sec h2 { margin: 0 0 12px; font: 600 22px/1.3 var(--ui); letter-spacing: -0.012em; color: var(--ink); }
+  .lg-sec h2 a { color: inherit; text-decoration: none; }
+  .lg-sum { margin: 0 0 16px; padding: 12px 16px; border-radius: 10px; font-size: 15.5px; line-height: 1.55; color: var(--ink-2); background: rgba(13, 14, 16, 0.035); }
+  .lg-sum b { font-weight: 600; color: var(--ink); }
+
+  .lg-body { font-size: 16px; line-height: 1.7; color: var(--ink-2); }
+  .lg-body p { margin: 0 0 14px; }
+  .lg-body p.caps { font-size: 14px; line-height: 1.65; text-transform: uppercase; }
+  .lg-body ul { margin: 0 0 14px; padding-left: 20px; list-style: disc; }
+  .lg-body li { margin: 4px 0; }
+  .lg-body li::marker { color: var(--ink-3); }
+  .lg-body a { color: var(--ink); text-decoration: underline; text-decoration-color: rgba(13, 14, 16, 0.3); text-underline-offset: 3px; }
+  .lg-body a:hover { text-decoration-color: var(--ink); }
+  .lg-body dl { margin: 0 0 14px; }
+  .lg-body dl div { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 10px 0; border-top: 1px solid rgba(13, 14, 16, 0.08); }
+  .lg-body dt { font-weight: 600; color: var(--ink); }
+  .lg-body dd { margin: 0; }
+  .lg-body table { width: 100%; margin: 6px 0 16px; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+  .lg-body th { padding: 8px 12px 8px 0; text-align: left; font-weight: 600; color: var(--ink); border-bottom: 1px solid rgba(13, 14, 16, 0.2); }
+  .lg-body td { padding: 10px 12px 10px 0; vertical-align: top; border-bottom: 1px solid rgba(13, 14, 16, 0.08); }
+  .lg-body td:first-child { font-weight: 600; color: var(--ink); white-space: nowrap; }
+
+  .lg-foot { margin: 40px 0 0; padding-top: 22px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-3); }
+  .lg-foot a { color: inherit; }
+
+  .lg-tabs { display: none; }
+
+  @media (max-width: 999px) {
+    .lg-w { display: block; max-width: 680px; }
+    .lg-nav { display: none; }
+    .lg-tabs { display: flex; gap: 6px; margin-bottom: 26px; }
+    .lg-tabs a { padding: 7px 13px; border-radius: 999px; font-size: 14px; color: var(--ink-3); text-decoration: none; background: rgba(13, 14, 16, 0.05); }
+    .lg-tabs a[aria-current] { color: #fff; background: var(--ink); }
+  }
+
+  @media (max-width: 560px) {
+    padding-top: calc(88px + env(safe-area-inset-top, 0px));
+    .lg-doc h1 { font-size: 34px; }
+    .lg-intro { font-size: 16px; }
+    .lg-sec { margin-top: 28px; padding-top: 28px; }
+    .lg-sec h2 { font-size: 19px; }
+    .lg-body { font-size: 15.5px; }
+    .lg-body dl div { grid-template-columns: 1fr; gap: 2px; }
+    .lg-body td:first-child { white-space: normal; }
+    .lg-body table, .lg-body tbody, .lg-body tr, .lg-body td { display: block; }
+    .lg-body thead { display: none; }
+    .lg-body tr { padding: 10px 0; border-bottom: 1px solid rgba(13, 14, 16, 0.08); }
+    .lg-body td { padding: 2px 0; border: 0; }
+  }
+
+  @media print {
+    padding: 0;
+    .lg-w { display: block; }
+    .lg-nav, .lg-tabs { display: none; }
+    .lg-sec { break-inside: avoid-page; }
+  }
 `;
 
-const In = styled.div`
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0 max(20px, env(safe-area-inset-right, 0px)) 72px max(20px, env(safe-area-inset-left, 0px));
-
-  @media (min-width: 640px) { padding: 0 40px 96px; }
+/* Print on desktop, Contents on tablets and phones. */
+const Pane = styled.div`
+  .lg-contents { display: none; }
+  @media (max-width: 999px) {
+    .lg-print { display: none; }
+    .lg-contents { display: inline-flex; }
+  }
 `;
 
-const Hero = styled.header`
-  max-width: 760px;
-  padding-top: 48px;
+/* The contents, opened from the pill on tablets and phones. */
+const Sheet = styled.div`
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(22px, env(safe-area-inset-bottom)) + 74px);
+  z-index: 49;
+  width: min(640px, calc(100% - 28px));
+  max-height: min(64vh, 560px);
+  overflow: auto;
+  padding: 18px 20px 12px;
+  border-radius: 22px;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 24px 60px -20px rgba(0, 0, 0, 0.4);
+  animation: lg-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  @keyframes lg-up { from { opacity: 0; transform: translate(-50%, 10px); } }
+  @media (prefers-reduced-motion: reduce) { animation: none; }
 
-  @media (min-width: 640px) { padding-top: 72px; }
-
-  h1 { margin: 12px 0 0; font-size: clamp(40px, 9vw, 68px); font-weight: 700; line-height: 1.02; letter-spacing: -0.05em; color: var(--rj-ink); }
-  .meta { margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font: 500 12.5px var(--rj-font); color: var(--rj-ink-3); }
-  .note { margin: 24px 0 0; padding: 14px 16px; border-radius: 14px; display: flex; gap: 12px; align-items: flex-start; background: var(--rj-surface); box-shadow: inset 0 0 0 1px var(--rj-line); font-size: 15px; line-height: 1.5; color: var(--rj-ink-2); }
-  .note b { font-weight: 600; color: var(--rj-ink); }
-  .note i { flex: none; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font: 700 12px var(--rj-font); font-style: normal; color: #0d0e10; background: var(--rj-hl); }
+  h2 { margin: 0 0 6px; font: 600 13px var(--ui); color: var(--ink-3); }
+  ol { list-style: none; margin: 0; padding: 0; }
+  a { display: grid; grid-template-columns: 26px 1fr; padding: 10px 0; border-top: 1px solid rgba(13, 14, 16, 0.06); font-size: 15.5px; color: var(--ink-2); text-decoration: none; }
+  a span { color: #9a9da4; }
+  a[aria-current] { font-weight: 600; color: var(--ink); }
 `;
 
-const Body = styled.div`
-  margin-top: 40px;
-  display: grid;
-  gap: 24px;
-
-  @media (min-width: 1000px) { grid-template-columns: 240px minmax(0, 720px); gap: 72px; margin-top: 64px; }
-`;
-
-const Toc = styled.nav`
-  display: none;
-
-  @media (min-width: 1000px) { display: block; position: sticky; top: 84px; align-self: start; max-height: calc(100vh - 100px); overflow: auto; scrollbar-width: none; }
-
-  ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 1px; }
-  a { display: grid; grid-template-columns: 22px 1fr; gap: 6px; padding: 6px 10px 6px 8px; border-radius: 9px; font-size: 13.5px; line-height: 1.35; color: var(--rj-ink-2); text-decoration: none; }
-  a span { font: 500 11px/1.6 var(--rj-font); color: var(--rj-ink-3); }
-  a:hover { color: var(--rj-ink); background: color-mix(in srgb, var(--rj-ink) 4%, transparent); }
-  a[aria-current="true"] { font-weight: 600; color: var(--rj-ink); background: color-mix(in srgb, var(--rj-ink) 6%, transparent); }
-  a:focus-visible { outline: 2px solid var(--rj-ink); outline-offset: 1px; }
-`;
-
-const MobileToc = styled.details`
-  margin-bottom: 12px;
-  border-radius: 14px;
-  background: var(--rj-surface);
-  box-shadow: inset 0 0 0 1px var(--rj-line);
-
-  @media (min-width: 1000px) { display: none; }
-
-  summary { list-style: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; font: 600 15px var(--rj-font); color: var(--rj-ink); cursor: pointer; }
-  summary::-webkit-details-marker { display: none; }
-  summary small { font: 500 12px var(--rj-font); color: var(--rj-ink-3); }
-  summary:focus-visible { outline: 2px solid var(--rj-ink); outline-offset: 2px; border-radius: 14px; }
-  ol { list-style: none; margin: 0; padding: 0 8px 10px; display: grid; }
-  a { display: grid; grid-template-columns: 26px 1fr; padding: 9px 8px; border-top: 1px solid var(--rj-line); font-size: 15px; color: var(--rj-ink); text-decoration: none; }
-  a span { font: 500 12px/1.6 var(--rj-font); color: var(--rj-ink-3); }
-`;
-
-const Section = styled.section`
-  position: relative;
-  padding: 28px 0;
-  border-top: 1px solid var(--rj-line);
-  scroll-margin-top: 84px;
-
-  &:first-of-type { border-top: 0; }
-  @media (min-width: 1000px) { &:first-of-type { padding-top: 0; } }
-  &.hit { animation: ${flash} 1.6s ease; }
-  @media (prefers-reduced-motion: reduce) { &.hit { animation: none; } }
-
-  h2 { margin: 0; display: flex; align-items: baseline; gap: 12px; font-size: clamp(22px, 4.6vw, 26px); font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; color: var(--rj-ink); }
-  h2 .n { flex: none; font: 500 13px var(--rj-font); letter-spacing: 0; color: var(--rj-ink-3); }
-  h2 .anc { margin-left: auto; flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: var(--rj-ink-3); opacity: 0; transition: opacity 0.15s; }
-  &:hover h2 .anc, h2 .anc:focus-visible { opacity: 1; }
-  h2 .anc:hover { color: var(--rj-ink); background: color-mix(in srgb, var(--rj-ink) 6%, transparent); }
-  h2 .anc:focus-visible { outline: 2px solid var(--rj-ink); outline-offset: 1px; }
-  @media (hover: none) { h2 .anc { display: none; } }
-
-  .short { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; font-size: 15px; line-height: 1.5; color: var(--rj-ink); background: color-mix(in srgb, var(--rj-ink) 4%, transparent); }
-  .short::before { content: "In short"; display: block; margin-bottom: 2px; font: 600 10px/1.4 var(--rj-font); color: var(--rj-ink-3); }
-  p { margin: 14px 0 0; font-size: 16.5px; line-height: 1.7; color: var(--rj-ink-2); }
-  p.caps { font-size: 14.5px; line-height: 1.65; letter-spacing: 0.01em; text-transform: uppercase; }
-  ul { list-style: disc; margin: 14px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 16.5px; line-height: 1.6; color: var(--rj-ink-2); }
-  li::marker { color: var(--rj-ink-3); }
-  dl { margin: 14px 0 0; display: grid; gap: 14px; }
-  dt { font-size: 15px; font-weight: 600; color: var(--rj-ink); }
-  dd { margin: 3px 0 0; font-size: 16.5px; line-height: 1.65; color: var(--rj-ink-2); }
-  a:not(.anc) { color: var(--rj-ink); text-decoration: underline; text-decoration-color: var(--rj-line); text-underline-offset: 3px; }
-  a:not(.anc):hover { color: var(--rj-ink); text-decoration-color: var(--rj-ink); }
-  table { width: 100%; margin: 14px 0 0; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
-  th, td { padding: 10px 12px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rj-line); color: var(--rj-ink-2); }
-  th { font: 600 11px var(--rj-font); color: var(--rj-ink-3); }
-  td:first-child { font-weight: 600; color: var(--rj-ink); white-space: nowrap; }
-  @media (max-width: 639px) { table, tbody, tr, td { display: block; } thead { display: none; } tr { padding: 10px 0; border-bottom: 1px solid var(--rj-line); } td { padding: 2px 0; border: 0; } td:first-child { white-space: normal; } }
-`;
-
-const LinkIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
-    <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
-  </svg>
-);
-
-const pad = (i: number) => String(i + 1);
-
-export function LegalPage({ title, updated, sections }: { title: string; updated: string; sections: LegalSection[] }) {
+export function LegalPage({ doc, updated, sections }: { doc: Doc; updated: string; sections: LegalSection[] }) {
+  const title = DOCS.find((d) => d.key === doc)!.label;
   const [current, setCurrent] = useState(sections[0]?.id);
+  const [sheet, setSheet] = useState(false);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const sheetBtn = useRef<HTMLButtonElement>(null);
 
-  // Highlight the section in the upper third of the screen.
+  // The section in the upper third of the screen is the current one.
   useEffect(() => {
     const els = sections.map((s) => document.getElementById(s.id)).filter((el): el is HTMLElement => !!el);
     const onScroll = () => {
@@ -151,61 +175,105 @@ export function LegalPage({ title, updated, sections }: { title: string; updated
     return () => window.removeEventListener("scroll", onScroll);
   }, [sections]);
 
-  // Arriving at /terms#refunds, or following a contents link: flash the section once.
   useEffect(() => {
-    const hit = () => {
-      const el = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
-      if (!el || el.tagName !== "SECTION") return;
-      el.classList.remove("hit");
-      void el.offsetWidth;
-      el.classList.add("hit");
+    if (!sheet) return;
+    const close = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (!sheetRef.current?.contains(t) && !sheetBtn.current?.contains(t)) setSheet(false);
     };
-    hit();
-    window.addEventListener("hashchange", hit);
-    return () => window.removeEventListener("hashchange", hit);
-  }, []);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setSheet(false);
+      sheetBtn.current?.focus();
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [sheet]);
 
   const list = sections.map((s, i) => (
-    <li key={s.id}><a href={`#${s.id}`} aria-current={current === s.id ? "true" : undefined}><span>{pad(i)}</span>{s.title}</a></li>
+    <li key={s.id}>
+      <a href={`#${s.id}`} aria-current={current === s.id ? "true" : undefined} onClick={() => setSheet(false)}>
+        <span>{i + 1}.</span>
+        {s.title}
+      </a>
+    </li>
   ));
 
+  const docLinks = DOCS.map((d) => (
+    <Link key={d.key} href={d.href} aria-current={d.key === doc ? "page" : undefined}>
+      {d.label}
+    </Link>
+  ));
+
+  const pill = (
+    <Pane className="pb-pane">
+      <span className="pb-tx">
+        <b>{title}</b>
+        <small>Last updated {updated}</small>
+      </span>
+      <button type="button" className="pb-btn two lg-print" onClick={() => window.print()}>
+        Print
+      </button>
+      <button
+        ref={sheetBtn}
+        type="button"
+        className="pb-btn two lg-contents"
+        aria-expanded={sheet}
+        aria-controls="lg-sheet"
+        onClick={() => setSheet((s) => !s)}
+      >
+        Contents
+      </button>
+    </Pane>
+  );
+
   return (
-    <Root>
-      <In>
-        <Hero>
-          <p className="eyebrow">Legal</p>
-          <h1>{title}</h1>
-          <p className="meta"><span>Last updated {updated}</span><span>Bulbul Labs LLC</span></p>
-          <p className="note">
-            <i aria-hidden="true">i</i>
-            <span>Each section starts with a <b>short summary</b> to help you read. The summaries aren&apos;t part of the {title}; the full text is what applies.</span>
-          </p>
-        </Hero>
-        <Body>
-          <Toc aria-label="Contents">
-            <p className="eyebrow">Contents</p>
-            <ol>{list}</ol>
-          </Toc>
-          <div>
-            <MobileToc onClick={(e) => { if ((e.target as HTMLElement).closest("a")) e.currentTarget.open = false; }}>
-              <summary>Contents <small>{sections.length} sections</small></summary>
+    <PublicShell current="home" pill={pill}>
+      <Page>
+        <div className="lg-w">
+          <nav className="lg-nav" aria-label="Legal documents and contents">
+            <div className="lg-docs">{docLinks}</div>
+            <div className="lg-toc">
+              <h2>On this page</h2>
               <ol>{list}</ol>
-            </MobileToc>
+            </div>
+          </nav>
+          <article className="lg-doc">
+            <div className="lg-tabs">{docLinks}</div>
+            <h1>{title}</h1>
+            <p className="lg-date">Last updated {updated}</p>
+            <p className="lg-intro">{INTRO[doc]}</p>
             {sections.map((s, i) => (
-              <Section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`}>
-                <h2 id={`${s.id}-title`}>
-                  <span className="n">{pad(i)}</span>
-                  <span>{s.title}</span>
-                  <a className="anc" href={`#${s.id}`} aria-label={`Link to “${s.title}”`}><LinkIcon /></a>
+              <section key={s.id} id={s.id} className="lg-sec" aria-labelledby={`${s.id}-t`}>
+                <h2 id={`${s.id}-t`}>
+                  <a href={`#${s.id}`}>
+                    {i + 1}. {s.title}
+                  </a>
                 </h2>
-                <p className="short">{s.short}</p>
-                {s.body}
-              </Section>
+                <p className="lg-sum">
+                  <b>Summary.</b> {s.short}
+                </p>
+                <div className="lg-body">{s.body}</div>
+              </section>
             ))}
-          </div>
-        </Body>
-      </In>
-    </Root>
+            <p className="lg-foot">
+              Bulbul Labs LLC · <a href={`mailto:${MAIL[doc]}`}>{MAIL[doc]}</a>
+            </p>
+          </article>
+        </div>
+      </Page>
+      {sheet && (
+        <Sheet id="lg-sheet" ref={sheetRef} role="dialog" aria-label="Contents">
+          <h2>On this page</h2>
+          <ol>{list}</ol>
+        </Sheet>
+      )}
+      <PublicFoot />
+    </PublicShell>
   );
 }
 

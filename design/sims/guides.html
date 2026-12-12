@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rejectly · Rehberler</title>
-<meta name="claude:search" content="Simulation of a resume guides blog where every guide has a cover drawn as one object on a desk showing the lesson (a light splitting a resume into what an ATS reads and what you made, a thread from a job post keyword to a resume line). The index pairs answer-first rows with one large cover; articles open on their cover; the cover is also the link preview. Laptop, tablet and phone views.">
+<meta name="claude:search" content="Simulation of the Rejectly resume guides blog built from the real published posts and their featured images: an 'I'm stuck on…' question, answer-first list with one large picture of the post you hover, articles that open on their picture with the real post text, and the featured image as link preview. Laptop, tablet and phone views.">
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="public.css">
 <style>
 
@@ -14,7 +14,7 @@
 .cv .chd { font: 700 1.5cqw/1 var(--font-ui); letter-spacing: .02em; color: #2a2c30; margin-top: 2.4cqw; }
 .cv .cnm { font: 700 2.8cqw/1 var(--font-ui); letter-spacing: -.02em; }
 .cv .cct { font: 400 1.7cqw/1.6 var(--font-ui); color: #2c2f34; }
-.cv .chl { background: linear-gradient(transparent 55%, rgba(255,225,77,.95) 55%, rgba(255,225,77,.95) 95%, transparent 95%); }
+.cv .chl { background: linear-gradient(transparent 55%, rgba(47,123,255,0.28) 55%, rgba(47,123,255,0.28) 95%, transparent 95%); }
 .cv .pen { color: var(--pen); }
 .cv svg.cvth { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; overflow: visible; }
 .cv .ring { position: absolute; z-index: 6; border-radius: 50%; display: grid; place-items: center; font: 700 3.4cqw/1 var(--font-ui); letter-spacing: -.03em; background: rgba(255,255,255,.9); }
@@ -22,7 +22,7 @@
 .cv .note { position: absolute; z-index: 6; font: 600 2.15cqw/1.22 var(--font-ui); letter-spacing: -.01em; color: #4A4D55; }
 .cv .note.cred { color: var(--pen); }
 /* xray: the beam */
-.cv .beam { position: absolute; left: 0; right: 0; height: .5cqw; background: #FFE14D; z-index: 4; box-shadow: 0 0 1.2cqw .6cqw rgba(255,225,77,.55), 0 0 5cqw 2cqw rgba(255,225,77,.25); }
+.cv .beam { position: absolute; left: 0; right: 0; height: .5cqw; background: #B8D3FF; z-index: 4; box-shadow: 0 0 1.2cqw .6cqw rgba(47,123,255,0.17), 0 0 5cqw 2cqw rgba(47,123,255,0.07); }
 .cv .side { position: absolute; left: 0; top: 0; bottom: 0; width: 32%; background: #3b2c5a; }
 .cv .pie { position: absolute; border-radius: 50%; background: conic-gradient(#F5B335 0 38%, #E8664A 0 64%, #8FC6E8 0 82%, #C8B5E6 0); }
 /* envelope */
@@ -43,7 +43,7 @@
 .sugs a:hover, .sugs a.on { color: var(--ink); text-decoration: underline; text-decoration-color: var(--hl); text-decoration-thickness: 4px; text-underline-offset: 6px; }
 .short3 { margin-top: 30px; max-width: 520px; font: 600 25px/1.32 var(--font-ui); letter-spacing: -.02em; animation: rise .5s var(--ease) both; }
 .short3 small { display: block; margin-bottom: 8px; font: 500 15px var(--font-ui); letter-spacing: 0; color: var(--ink-3); }
-.short3 span { background: linear-gradient(transparent 62%, rgba(255,225,77,.9) 62%, rgba(255,225,77,.9) 94%, transparent 94%); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.short3 span { background: linear-gradient(transparent 62%, rgba(47,123,255,0.27) 62%, rgba(47,123,255,0.27) 94%, transparent 94%); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .hero3 { position: relative; animation: rise .55s var(--ease) both; }
 .hero3 .cv { border-radius: 18px; box-shadow: 0 30px 60px -40px rgba(0,0,0,.35); }
 .cap3 { margin-top: 14px; display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
@@ -75,7 +75,7 @@
 .paper .dek { margin: 16px 0 0; font: 400 20px/1.5 var(--font-ui); color: var(--ink-2); }
 .paper h2 { margin: 42px 0 0; font: 700 26px/1.2 var(--font-ui); letter-spacing: -.02em; }
 .paper p { margin: 14px 0 0; font: 400 18px/1.7 var(--font-ui); color: #26282C; }
-.paper .ans { margin: 34px 0 0; padding: 20px 24px; background: rgba(255,225,77,.24); border-radius: 4px; }
+.paper .ans { margin: 34px 0 0; padding: 20px 24px; background: rgba(47,123,255,0.07); border-radius: 4px; }
 .paper .ans small { display: block; font: 600 14px var(--font-ui); color: var(--ink-2); margin-bottom: 4px; }
 .paper .ans p { margin: 0; font: 500 18px/1.55 var(--font-ui); color: var(--ink); }
 .ex2 { margin: 26px -30px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -129,10 +129,24 @@
 .app[data-dev="iphone"] .next3 { grid-template-columns: 110px minmax(0,1fr); gap: 14px; } .app[data-dev="iphone"] .next3 b { font-size: 17px; }
 .app[data-dev="iphone"] .chat { width: 100%; }
 
+/* round 4: the real posts and their real pictures. Fewer highlights: none on this page. */
+.cv.ph { background: #E8E8E4; }
+.cv.ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.sugs a:hover, .sugs a.on { text-decoration-color: var(--ink); text-decoration-thickness: 2px; }
+.short3 span { background: none; }
+.paper .ans { background: rgba(13,14,16,.04); }
+.ar3 b { color: var(--ink); }
+.ar3 span { color: var(--ink-3); }
+.cap3 { display: block; } .cap3 b { display: block; } .cap3 p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-3); }
+.cap3 span { display: block; margin-top: 8px; }
+.paper h3 { margin: 28px 0 0; font: 600 20px/1.3 var(--font-ui); letter-spacing: -.01em; }
+.paper strong { font-weight: 600; color: var(--ink); }
+.rnm { display: inline-block; margin-left: 6px; font-size: 12px; color: var(--pen); font-weight: 500; }
+
 </style></head>
 <body><div class="wrap">
   <header class="studio">
-    <h1>Rejectly · Rehberler <span>tur 3 · her rehberin bir kapağı var, kapak dersin kendisi</span></h1>
+    <h1>Rejectly · Rehberler <span>tur 4 · gerçek yazılar ve görselleri, vurgu yok</span></h1>
     <div class="controls">
       <a class="nav prev" href="index.html#gece3" style="text-decoration:none">‹ Rapor</a>
       <button class="nav prev" id="prev" type="button">‹ Geri</button><span class="dots" id="dots"></span><button class="nav" id="next" type="button">İleri ›</button>
@@ -158,13 +172,13 @@
   </div></div></div>
   <section class="notes">
 
-    <h2>Tur 3 <small>her rehberin bir kapağı var, kapak dersin kendisi</small></h2>
+    <h2>Tur 4 <small>gerçek yazılar, gerçek görseller</small></h2>
     <ol>
-      <li><b>İstek:</b> rehberler aynı zamanda blog; yazıların görseli olmalı.</li>
-      <li><b>Bugünkü görseller:</b> 31 yazının hepsinde Unsplash stok fotoğrafı (dizüstü, el sıkışma, masa). Aynı fotoğraf beş yazıda tekrar ediyor. Hiçbiri yazının ne anlattığını göstermiyor.</li>
-      <li><b>Tur 3:</b> her kapak masada tek bir nesneye yakından bakış, Apple'ın ürün fotoğrafları gibi: tek nesne, tek iz. Kırmızı kalem sorun, sarı eşleşme, kurşun kalem not, yeşil geçti. Kapak dersi anlatır: "How an ATS reads" kapağında sarı ışık CV'yi ikiye böler; "Keywords" kapağında ilandaki kelimeden CV'ye bir iplik uzanır.</li>
-      <li><b>Kart ızgarası yok:</b> listede solda cevaplar, sağda tek bir büyük kapak (üstünde durduğun rehberinki). Telefonda kapak satırın yanında küçük resim.</li>
-      <li><b>Bir sistem:</b> kapaklar kodla çizilir (HTML/CSS), yazı başına bir "kapak türü" seçilir; aynı kapak açılış resmi, liste resmi ve 1200×630 paylaşım görseli olur. Fotoğraf gereken yazılar (maaş, uzaktan çalışma) masada bir fotoğraf baskısı olarak aynı aileye girer.</li>
+      <li><b>Sahiplerden:</b> tur 3'ün kodla çizilmiş kapakları yapay zekâ üretimi yer tutucu gibi duruyordu. Rehberler blogun kendisi; görseller yazıların kendi görselleri olmalı.</li>
+      <li><b>Şimdi:</b> başlık, kategori, okuma süresi, özet ve görsel canlı Supabase'deki 31 yayımlanmış yazıdan. Görseller yazıların featured_image'ları (Unsplash, 800px'e küçültülmüş kopyalar).</li>
+      <li><b>Yazı sayfası:</b> "How ATS Parses Your Resume" yazısının gerçek metni. Eklenen tek şey Maya örneği ve en üstte önerilen "short answer" alanı.</li>
+      <li><b>Vurgu azaldı:</b> bu sayfada hiç vurgu rengi yok.</li>
+      <li><b>Bulgular:</b> dört başlık kendi kuralımıza aykırı ("Bypassing ATS Bots", "Beat ATS", iki kez "Get Past ATS"); burada yeniden adlandırılmış gösteriliyor. Bir fotoğraf beş yazıda tekrar ediyor. "First job" yazısının görseli yapay zekâ üretimi neon bir "ATS BOT" resmi; değişmeli. Yazıda kaynaksız "98% of Fortune 500" iddiası var.</li>
     </ol>
 
   </section>
@@ -172,93 +186,37 @@
 <script src="simkit.js"></script>
 <script>
 
-function L(n,cls){ var h=''; for(var i=0;i<n;i++) h+='<div class="cl'+(cls?' '+cls[i%cls.length]:'')+'"></div>'; return h; }
-function O(st,inner){ return '<div class="co" style="'+st+'">'+inner+'</div>'; }
-var WV='text-decoration:underline wavy var(--pen);text-underline-offset:.35cqw;text-decoration-thickness:.16cqw';
-var COVER={
- xray:function(){ return O('left:20%;top:7%;width:56%;height:132%',
-   '<div style="position:absolute;inset:0;clip-path:inset(0 0 63% 0);padding:4.6cqw 4.4cqw;background:#fff"><div class="cct" style="font-size:1.95cqw;line-height:1.62;color:#3a3d42">Maya Chen ◆ Student<br><span class="pen" style="'+WV+'">Contact Me Profile (555) 014-2290</span><br><span class="pen" style="'+WV+'">Economics student maya.chen@mail.com</span><br>who loves working with data. Lakeside, CA</div></div>'+
-   '<div style="position:absolute;inset:0;clip-path:inset(37% 0 0 0)"><div class="side"></div><div class="pie" style="left:6%;top:44%;width:20%;aspect-ratio:1"></div><div style="position:absolute;left:38%;top:39%;right:8%"><div class="cnm" style="color:#3b2c5a;font-size:3cqw">Maya Chen</div><div class="chd" style="color:#3b2c5a">EXPERIENCE</div>'+L(3,['m','','s'])+'<div class="chd" style="color:#3b2c5a">PROJECTS</div>'+L(2,['','s'])+'</div></div>')+
-   '<div class="beam" style="top:55%"></div><div class="note" style="left:79%;top:32%;width:18%">What an ATS reads</div><div class="note" style="left:79%;top:64%;width:18%;color:#6E727B">What you made</div>'; },
- format:function(){ return O('left:5%;top:12%;width:41%;height:110%;transform:rotate(-4deg)','<div class="side"></div><div class="pie" style="left:6%;top:30%;width:20%;aspect-ratio:1"></div><div style="position:absolute;left:38%;top:9%;right:8%"><div class="cnm" style="color:#3b2c5a">Maya Chen</div>'+L(9,['m','','s'])+'</div>')+
-   O('left:52%;top:8%;width:41%;height:112%;transform:rotate(2.5deg);padding:4cqw 3.8cqw','<div class="cnm">Maya Chen</div><div class="cl s d" style="margin-top:1cqw"></div><div class="chd">EXPERIENCE</div>'+L(4,['m','','s',''])+'<div class="chd">PROJECTS</div>'+L(2,['','s'])+'<div class="chd">SKILLS</div>'+L(1,['m']))+
-   '<div class="ring rr" style="left:35%;top:5%;width:11cqw;height:11cqw">63</div><div class="ring rg" style="left:83%;top:3%;width:11cqw;height:11cqw">92</div>'; },
- keywords:function(){ return O('left:4%;top:7%;width:48%;height:66%;transform:rotate(-3deg);padding:3.6cqw;background:#FCFBF7','<div class="cct" style="font-weight:700;font-size:2.2cqw;letter-spacing:-.01em">Data Analyst, Brightline Health</div><div class="chd">REQUIREMENTS</div><div class="cct" style="margin-top:.8cqw;font-size:1.9cqw">• Experience with <span class="chl wa">SQL</span> and Tableau<br>• Dashboards people actually read<br>• Clean, reliable CRM data</div>')+
-   O('left:50%;top:28%;width:46%;height:100%;transform:rotate(2deg);padding:3.8cqw','<div class="cnm">Maya Chen</div><div class="chd">SKILLS</div><div class="cct" style="margin-top:.8cqw;font-size:1.9cqw"><span class="chl wb">SQL</span>, Python, pandas, Excel, Tableau</div><div class="chd">EXPERIENCE</div>'+L(4,['m','','s','']))+'<svg class="cvth"></svg>'; },
- post:function(){ var U=function(w){ return '<u style="text-decoration:underline .26cqw #6E727B;text-underline-offset:.45cqw">'+w+'</u>'; };
-   return O('left:8%;top:10%;width:62%;height:86%;transform:rotate(-2deg);padding:4.4cqw 4.8cqw;background:#FCFBF7','<div class="cct" style="font-weight:700;font-size:2.8cqw;letter-spacing:-.02em">Junior Data Analyst</div><div class="cct" style="color:#888;font-size:1.8cqw">Northwind · Remote</div><div class="cct" style="margin-top:2cqw;font-size:2.35cqw;line-height:1.8;color:#222">You will build '+U('dashboards')+' in '+U('Tableau')+', write '+U('SQL')+' against our warehouse and present findings to '+U('stakeholders')+' every week.</div>')+
-   '<div class="note" style="left:74%;top:36%;width:22%">The nouns are what a search looks for.</div>'; },
- stuff:function(){ return O('left:12%;top:10%;width:54%;height:110%;transform:rotate(1.5deg);padding:4.4cqw','<div class="cnm">Maya Chen</div><div class="chd">SKILLS</div><div class="cct" style="margin-top:.8cqw;font-size:1.9cqw">SQL, Python, Tableau</div><div class="cct" style="margin-top:1.4cqw;color:#D3D3CD;font-size:1.6cqw;line-height:1.5;position:relative">python sql excel leadership synergy tableau python sql data driven team player python sql excel<svg viewBox="0 0 100 30" preserveAspectRatio="none" style="position:absolute;left:-3%;top:-6%;width:106%;height:120%;overflow:visible"><path d="M2 18 C 20 4, 30 28, 48 12 S 80 26, 98 8" fill="none" stroke="#E0352B" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke-width:3px"/></svg></div><div class="chd">EXPERIENCE</div>'+L(4,['m','','s','']))+
-   '<div class="note cred" style="left:71%;top:36%;width:24%">Hidden keywords in white text. A person sees them.</div>'; },
- tailor:function(){ var p=function(r,x,y,k){ var ls=['m','','s','','m','']; var h='<div class="cnm" style="font-size:2.3cqw">Maya Chen</div><div class="chd">EXPERIENCE</div>'; for(var i=0;i<6;i++) h+=i===k?'<div class="cl '+ls[i]+'" style="background:rgba(255,225,77,.95);height:.95cqw"></div>':'<div class="cl '+ls[i]+'"></div>'; h+='<div class="chd">SKILLS</div>'+L(2,['m','s']); return O('left:'+x+'%;top:'+y+'%;width:34%;height:104%;transform:rotate('+r+'deg);padding:3.4cqw',h); };
-   return p(-9,10,16,1)+p(-1,33,9,3)+p(8,56,14,0); },
- noexp:function(){ return O('left:16%;top:7%;width:56%;height:122%;transform:rotate(-1.5deg);padding:4.4cqw','<div class="cnm">Maya Chen</div><div class="cl s d" style="margin-top:1cqw"></div><div class="chd">EXPERIENCE</div><div class="wb" style="margin-top:1.2cqw;height:8.5cqw;border:.22cqw dashed #C9C9C3;border-radius:.6cqw"></div><div class="chd">PROJECTS</div><div class="cct" style="margin-top:.6cqw;font-size:1.9cqw"><span class="wa">Customer churn prediction · Python</span></div>'+L(3,['m','','s']))+
-   '<svg class="cvth" data-mode="loop"></svg><div class="note" style="left:77%;top:40%;width:20%">This counts. Move it up.</div>'; },
- replies:function(){ return '<div class="env3" style="left:6%;top:42%;width:42%;height:58%;transform:rotate(-6deg)"></div><div class="env3" style="left:12%;top:33%;width:42%;height:58%;transform:rotate(3deg)"><div class="pm3" style="right:6%;top:9%;width:8cqw;height:8cqw">SENT<br>NOV 2<br>2026</div></div>'+
-   O('left:56%;top:10%;width:38%;height:110%;transform:rotate(4deg);padding:3cqw','<div class="side" style="width:30%"></div><div class="pie" style="left:5%;top:32%;width:20%;aspect-ratio:1"></div><div style="position:absolute;left:36%;top:9%;right:8%"><div class="cnm" style="color:#3b2c5a;font-size:2.3cqw">Maya Chen</div>'+L(8,['m','','s'])+'</div>')+
-   '<div class="ring rr" style="left:83%;top:4%;width:10.5cqw;height:10.5cqw">54</div><div class="note" style="left:6%;top:9%;width:36%">Twelve sent, no replies. The reason is on the page.</div>'; },
- interview:function(){ return O('left:50%;top:14%;width:44%;height:100%;transform:rotate(3deg);padding:3.8cqw','<div class="cnm" style="font-size:2.4cqw">Maya Chen</div><div class="chd">PROJECTS</div><div class="cct" style="margin-top:.8cqw;font-size:1.9cqw"><span class="chl wb">Built a model in Python to flag customers likely to cancel</span></div>'+L(5,['m','','s']))+
-   '<div class="card3" style="left:5%;top:20%;width:44%;height:56%;transform:rotate(-5deg);padding:3.6cqw 3.4cqw"><div class="cct wa" style="font-size:2.5cqw;line-height:1.32;font-weight:600;margin-top:3.2cqw;color:#222;display:inline-block">“Tell me about a project you’re proud of.”</div></div><svg class="cvth"></svg>'; },
- letter:function(){ return O('left:6%;top:7%;width:48%;height:112%;transform:rotate(-2.5deg);padding:4.2cqw;background:#FFFEFB','<div class="cct" style="font-family:var(--font-doc);font-size:2cqw">Dear Brightline Health hiring team,</div><div class="cct" style="font-family:var(--font-doc);font-size:1.85cqw;margin-top:1.2cqw">Your posting asks for dashboards people read. At Halden Analytics I <span class="chl wa">helped build weekly sales reports in Tableau for a team of 8</span>.</div>'+L(4,['m','','s']))+
-   O('left:60%;top:20%;width:36%;height:96%;transform:rotate(3deg);padding:3.2cqw','<div class="cnm" style="font-size:2.2cqw">Maya Chen</div><div class="chd">EXPERIENCE</div><div class="cl m wb" style="background:rgba(255,225,77,.95);height:.95cqw"></div>'+L(5,['','s','m']))+'<svg class="cvth"></svg>'; },
- photo:function(){ return '<div class="print" style="left:22%;top:8%;width:46%;height:94%;transform:rotate(-3deg)"><i></i></div>'+O('left:60%;top:42%;width:28%;height:48%;transform:rotate(6deg);padding:2.8cqw','<div class="cct" style="font-weight:700;font-size:2.1cqw">Offer</div><div class="cct" style="font-size:1.9cqw">Range: $62–68k</div>'+L(3,['m','','s'])); }
-};
-function cover(k,id){ return '<div class="cv"'+(id?' id="'+id+'"':'')+' data-k="'+k+'">'+COVER[k]()+'</div>'; }
-// draw each cover's thread from its real word positions
-function wire(root){ (root||document).querySelectorAll('.cv svg.cvth').forEach(function(sv){ var cv=sv.parentNode, a=cv.querySelector('.wa'), b=cv.querySelector('.wb'); if(!a||!b) return;
-  var R=cv.getBoundingClientRect(); if(!R.width) return; var ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect(), k=1;
-  sv.setAttribute('viewBox','0 0 '+R.width+' '+R.height); var w=Math.max(1.2,R.width/520), d;
-  if(sv.dataset.mode==='loop'){ var x1=ra.right-R.left+8, y1=ra.top+ra.height/2-R.top, x2=rb.right-R.left+8, y2=rb.top+rb.height/2-R.top, bx=Math.max(x1,x2)+R.width*.07;
-    d='M '+x1+' '+y1+' C '+bx+' '+y1+', '+bx+' '+y2+', '+(x2+4)+' '+y2; sv.innerHTML='<path d="'+d+'" fill="none" stroke="#6E727B" stroke-width="'+w+'"/><path d="M '+(x2+4+R.width*.012)+' '+(y2-R.width*.01)+' L '+(x2+4)+' '+y2+' L '+(x2+4+R.width*.012)+' '+(y2+R.width*.01)+'" fill="none" stroke="#6E727B" stroke-width="'+w+'"/>'; return; }
-  var x1=ra.right-R.left, y1=ra.top+ra.height/2-R.top, x2=rb.left-R.left, y2=rb.top+rb.height/2-R.top;
-  if(x2<x1+10){ x1=ra.left+ra.width/2-R.left; y1=ra.bottom-R.top; }
-  var mx=(x1+x2)/2; d='M '+x1+' '+y1+' C '+(mx)+' '+(y1+R.height*.18)+', '+(mx)+' '+(y2-R.height*.12)+', '+x2+' '+y2;
-  sv.innerHTML='<path d="'+d+'" fill="none" stroke="#6E727B" stroke-width="'+w+'"/><circle cx="'+x1+'" cy="'+y1+'" r="'+(w*2)+'" fill="#6E727B"/><circle cx="'+x2+'" cy="'+y2+'" r="'+(w*2)+'" fill="#6E727B"/>'; }); }
-
-var SUG=[['my format','format'],['having no experience','no'],['keywords','kw'],['getting no replies','rep'],['interviews','int']];
-var ALL=[['xray','An ATS turns your file into text first. Columns, tables and icons are where it goes wrong.','How an ATS reads your resume, line by line','8 min'],
- ['format','One column, standard headings, a common font. Then make it yours.','The resume format that reads cleanly','6 min'],
- ['noexp','Projects, coursework and part-time jobs count. Here is how to write them.','How to get a job without experience','9 min'],
- ['replies','Usually it’s one of four things, and three of them are on the page.','Why you’re not getting interviews','6 min'],
- ['interview','Seven questions you’ll almost certainly get, answered from your resume.','Your first interview','10 min'],
- ['letter','Every sentence should point at a line on your resume.','A cover letter in five sentences','7 min'],
- ['photo','Write down the range before the call. Ask once, politely.','Negotiating your first offer','7 min']];
-var KW={ans:'Use the words the post uses, but only where you really did the thing.',rows:[
- ['keywords','Underline the nouns in the post. Those are the words a search looks for.','Read a job post like a checklist','7 min'],
- ['stuff','Say what you did in the post’s words. A hidden list of keywords hurts you with people.','Keyword stuffing vs. matching the post','5 min'],
- ['post','Hard skills, tools and job titles count most. Soft skills, much less.','Resume keywords, a field guide','8 min'],
- ['tailor','Keep one base resume. Change the skills and the first bullets for each job.','Should you change your resume for every job?','5 min']]};
-function rows(L,on){ return L.map(function(r,i){ return '<a class="ar3'+(i===on?' on':'')+'" data-i="'+i+'" style="animation-delay:'+(i*.04)+'s"><b>'+r[1]+'</b><span>'+r[2]+' · '+r[3]+'</span><i>→</i><div class="th">'+cover(r[0])+'</div></a>'; }).join(''); }
-function peek(r){ return cover(r[0])+'<div class="cap3"><b>'+r[2]+'</b><span>'+r[3]+'</span></div>'; }
+var DATA={"": {"ghost": "my resume.", "top": {"s": "how-ats-parses-your-resume", "t": "How ATS Parses Your Resume (Step-by-Step Breakdown)", "c": "ATS Optimization", "m": "7 min", "x": "Most people treat ATS as a mysterious black box. It isn't. Here's exactly what happens to your resume — file parsing, data extraction, keyword scoring, ranking — and where the process quietly breaks for most applicants.", "i": "photo-1551288049-bebda4e38f71.jpg", "a": "Data dashboard with charts and filtering interface", "rn": false}, "rows": [{"s": "ats-resume-format-template-2026", "t": "ATS Resume Format: The Only Template You Need in 2026", "c": "Resume Tips", "m": "9 min", "x": "Stop guessing about resume formatting. Here's the exact format that passes every major ATS system — Workday, Greenhouse, Taleo, and Lever — with a downloadable template and section-by-section breakdown.", "i": "photo-1554224155-6726b3ff858f.jpg", "a": "ATS-friendly resume template format example", "rn": false}, {"s": "why-not-getting-interviews", "t": "Why You're Not Getting Interviews (Even If You're Qualified)", "c": "Career Advice", "m": "7 min", "x": "Being qualified for a role and being seen as qualified for it are two different things. The gap between them is almost always identifiable — and fixable. Here's where the process is most likely breaking down.", "i": "photo-1543269664-56d93c1b41a6.jpg", "a": "Person sitting at a desk staring at laptop screen, thoughtful", "rn": false}, {"s": "how-to-get-a-job-without-experience", "t": "How to Get a Job Without Experience (Proven Strategies)", "c": "Career Advice", "m": "7 min", "x": "The experience paradox is real — but it's not unbeatable. Here's how to reframe what experience actually means, build credibility from scratch, and land interviews even when your resume feels thin.", "i": "photo-1521737711867-e3b97375f902.jpg", "a": "Two people in a collaborative work conversation", "rn": false}, {"s": "resume-sections-that-matter", "t": "Resume Sections That Matter (And What to Cut)", "c": "Resume Tips", "m": "7 min", "x": "Most resumes have too much on them. The sections that actually move the needle are fewer than people think — and several standard inclusions are actively hurting applications. Here's what to keep, what to add situationally, and what to delete entirely.", "i": "photo-1434030216411-0b793f4b4173.jpg", "a": "Person reviewing and editing documents at a warmly lit desk", "rn": false}, {"s": "should-you-customize-resume-every-job", "t": "Should You Customize Your Resume for Every Job? (The Data Says Yes)", "c": "Career Advice", "m": "8 min", "x": "Sending the same resume to every job is the biggest mistake job seekers make. Here's the data behind why customization matters — and how to do it without spending hours on each application.", "i": "photo-1507003211169-0a1dd7228f2d.jpg", "a": "Person customizing resume for different job applications", "rn": false}, {"s": "how-to-recover-after-bad-interview-answer", "t": "How to Recover After a Bad Interview Answer", "c": "Interview Prep", "m": "7 min", "x": "You said the wrong thing, froze up, or watched an answer fall completely flat. What you do next — in the room and after you leave — matters more than the answer itself.", "i": "photo-1573496359142-b8d87734a5a2.jpg", "a": "Two people in a professional interview setting", "rn": false}, {"s": "harsh-truth-entry-level-jobs-2026", "t": "The Harsh Truth About Entry-Level Jobs in 2026", "c": "Industry Insights", "m": "8 min", "x": "The entry-level job market has changed structurally — not temporarily. Understanding why it's harder than it used to be is the first step to navigating it more effectively than most people who are competing alongside you.", "i": "photo-1517048676732-d65bc937f952.jpg", "a": "Group of young professionals in a modern workspace", "rn": false}]}, "kw": {"word": "keywords.", "ans": "Use the words the job post uses, but only where you really did the thing.", "top": {"s": "ats-resume-keywords-guide", "t": "ATS Resume Keywords: How to Find and Use Them (2026 Guide)", "c": "ATS Optimization", "m": "6 min", "x": "Learn how to find the right ATS keywords, where to place them on your resume, and avoid common mistakes that get you filtered out before a recruiter ever sees your application.", "i": "photo-1586281380349-632531db7ed4.jpg", "a": "Person reviewing resume keywords on laptop screen", "rn": false}, "rows": [{"s": "resume-keyword-stuffing-vs-optimization", "t": "Resume Keyword Stuffing vs. Smart Optimization (What Actually Works?)", "c": "ATS Optimization", "m": "7 min", "x": "Cramming your resume with keywords feels logical — more matches, higher score, better odds. The reality is more nuanced, and getting it wrong in either direction costs you interviews.", "i": "photo-1516321497487-e288fb19713f.jpg", "a": "Person highlighting text in a document with a marker", "rn": false}, {"s": "resume-keywords-by-industry-ats", "t": "Resume keywords by industry", "c": "ATS Optimization", "m": "10 min", "x": "The exact keywords Applicant Tracking Systems scan for in Software Engineering, Marketing, Finance, Healthcare, and more. Copy-paste ready lists with context on how to use them.", "i": "photo-1516321318423-f06f85e504b3.jpg", "a": "Resume keyword optimization for ATS systems", "rn": true}, {"s": "how-to-reverse-engineer-job-descriptions", "t": "How Job Descriptions Are Written (And How to Reverse-Engineer Them)", "c": "Career Advice", "m": "7 min", "x": "Job descriptions aren't neutral documents. They're written by specific people, under specific pressures, using specific shortcuts — and once you understand the process, you can extract information most applicants completely miss.", "i": "photo-1450101499163-c8848c66ca85.jpg", "a": "Person reading and annotating a document at a desk", "rn": false}]}}, P1="<h2>Step 1 — File Parsing: The Format Problem</h2>\n<p>Before any content is read, the ATS has to extract text from your file. This is where a surprising number of resumes fail silently — not because of what they say, but because of how they're built.</p>\n<h3>What ATS Can and Can't Read</h3>\n<p>A plain .docx file is the most universally parseable format. The text is structured, the reading order is unambiguous, and virtually every ATS handles it correctly. Clean, text-based PDFs work well too — when the file was created digitally (exported from Word or Google Docs), the text layer is intact and readable.</p>\n<p>The problems start with design-heavy formats. <span id=\"m1\">Multi-column layouts look clean to a human eye, but most ATS parsers read documents linearly</span> — left to right, top to bottom — treating the entire page as a single text stream. A two-column resume where your job title is on the left and your dates are on the right often gets read as a scrambled string of text with no coherent structure. Tables and text boxes are frequently skipped entirely. Graphics, icons, and skill bars register as nothing — just whitespace in the extracted text.</p>__EX__\n<h3>The Scanned PDF Problem</h3>\n<p>A scanned PDF — a physical document photographed or photocopied and saved as a PDF — is essentially an image file. There's no text layer to extract. Some ATS systems run OCR (optical character recognition) on these, but the results are inconsistent and error-prone. If your resume was designed in Canva, exported as an image-heavy PDF, or passed through a scanner at any point, the parsed version may be unrecognizable. When in doubt: export as .docx, or generate a clean PDF from a text-based source.</p>\n", P2="<h2>Step 2 — Data Extraction: Sections and Fields</h2>\n<p>Once text is extracted, the ATS tries to sort it into structured fields: name, contact information, work experience, education, skills. This is where resume formatting choices have outsized consequences.</p>\n<h3 id=\"m3\">How ATS Systems Identify Sections</h3>\n<p>Section detection relies on header recognition. The parser looks for known keywords — \"Experience,\" \"Work History,\" \"Education,\" \"Skills,\" \"Certifications\" — and uses them as anchors to categorize everything that follows. Standard headers work reliably. Creative alternatives often don't.</p>\n<p>\"Where I've Been\" instead of \"Experience.\" \"My Toolkit\" instead of \"Skills.\" \"Academic Background\" where most parsers expect \"Education.\" These feel distinctive and human in person. In a parser, they frequently cause the content beneath them to be miscategorized or dropped into an unstructured overflow field that recruiters rarely see.</p>", INTRO="\n<p>Your resume disappears into a portal and you wait. What's actually happening on the other side of that button is a multi-step automated process that happens in seconds — and that process determines whether a recruiter ever sees your name.</p>\n<p>Applicant Tracking Systems are used by <strong>98% of Fortune 500 companies</strong> and the majority of mid-sized employers. The most common platforms — Workday, Greenhouse, Lever, iCIMS, Taleo — each have slightly different parsing engines, but they all follow roughly the same pipeline. Understanding that pipeline is the difference between a resume that clears the filter and one that doesn't.</p>\n", NEXT={"s": "ats-resume-format-template-2026", "t": "ATS Resume Format: The Only Template You Need in 2026", "c": "Resume Tips", "m": "9 min", "x": "Stop guessing about resume formatting. Here's the exact format that passes every major ATS system — Workday, Greenhouse, Taleo, and Lever — with a downloadable template and section-by-section breakdown.", "i": "photo-1554224155-6726b3ff858f.jpg", "a": "ATS-friendly resume template format example", "rn": false}, ART={"s": "how-ats-parses-your-resume", "t": "How ATS Parses Your Resume (Step-by-Step Breakdown)", "c": "ATS Optimization", "m": "7 min", "x": "Most people treat ATS as a mysterious black box. It isn't. Here's exactly what happens to your resume — file parsing, data extraction, keyword scoring, ranking — and where the process quietly breaks for most applicants.", "i": "photo-1551288049-bebda4e38f71.jpg", "a": "Data dashboard with charts and filtering interface", "rn": false};
+var SUG=[['my resume',''],['keywords','kw'],['the ATS','ats'],['getting no replies','rep'],['interviews','int'],['the job market','mkt']];
+function cover(r){ return '<div class="cv ph"><img src="img/blog/'+r.i+'" alt="'+r.a.replace(/"/g,'&quot;')+'" loading="lazy"></div>'; }
+function rows(L,on){ return L.map(function(r,i){ return '<a class="ar3'+(i===on?' on':'')+'" data-i="'+i+'" style="animation-delay:'+(i*.04)+'s"><b>'+r.t+'</b><span>'+r.c+' · '+r.m+'</span><i>→</i><div class="th">'+cover(r)+'</div></a>'; }).join(''); }
+function peek(r){ return cover(r)+'<div class="cap3"><b>'+r.t+'</b><p>'+r.x+'</p><span>'+r.c+' · '+r.m+' read</span></div>'; }
 function idx(k,on){
-  var kw=k==='kw', L=kw?KW.rows.slice(1):ALL.slice(1), top=kw?KW.rows[0]:ALL[0];
-  return '<div class="gi"><div><h1 class="ask1">I’m stuck on '+(kw?'keywords.':'<i class="car"></i><span class="ghost">my format.</span>')+'</h1>'+
+  var T=DATA[k==='kw'?'kw':''], kw=k==='kw', L=T.rows, top=T.top;
+  return '<div class="gi"><div><h1 class="ask1">I’m stuck on '+(kw?'keywords.':'<i class="car"></i><span class="ghost">my resume.</span>')+'</h1>'+
     '<div class="sugs">'+SUG.map(function(s){ return '<a class="'+(s[1]===k?'on':'')+'">'+s[0]+'</a>'; }).join('')+'</div>'+
-    (kw?'<div class="short3"><small>The short answer</small><span>'+KW.ans+'</span></div>':'')+'</div>'+
-    '<div class="hero3">'+cover(top[0])+'<div class="cap3"><b>'+(kw?'Start here: ':'')+top[2]+'</b><span>'+top[3]+'</span></div></div></div>'+
+    (kw?'<div class="short3"><small>The short answer</small><span>'+T.ans+'</span></div>':'')+'</div>'+
+    '<div class="hero3">'+cover(top)+'<div class="cap3"><b>'+(kw?'Start here: ':'')+top.t+'</b><span>'+top.c+' · '+top.m+' read</span></div></div></div>'+
     '<div class="gl"><div><h3>'+(kw?'Three more on keywords':'Or start with these')+'</h3>'+rows(L,on)+'</div><aside class="peek" id="peek">'+peek(L[on<0?0:on])+'</aside></div>'+'<footer class="foot"><b>Rejectly</b><a>ATS scan</a><a>Job match</a><a>Resume builder</a><a>Pricing</a><a>Guides</a><a>Questions</a><a>About</a><a>Privacy</a><a>Terms</a><span>© 2026 Bulbul Labs LLC</span></footer>';
 }
 function art(part){
-  var top='<span class="meta">My format · 8 min read</span><h1>How an ATS reads your resume, line by line</h1><p class="dek">Before a person reads your resume, software turns it into plain text. Most problems start there.</p>'+
-   '<div class="ans"><small>The short answer</small><p>It reads left to right, top to bottom, as text. Anything that isn’t text, or isn’t in that order, gets lost or scrambled.</p></div>'+
-   '<h2>It turns your file into text</h2><p>An applicant tracking system doesn’t look at your resume the way you do. It pulls the text out of your PDF or Word file <span id="m1">in the order it finds it, line by line across the page.</span> A two-column layout is read across both columns at once.</p>';
-  var mid='<div class="ex2" id="m2"><div><small>What Maya made</small><div class="made"><div>Contact Me<br>(555) 014-2290<br>maya.chen@mail.com</div><div><b>Profile</b><br>Economics student who loves data.</div></div></div><div><small>What an ATS reads</small><div class="read"><u>Contact Me Profile (555) 014-2290 Economics student maya.chen@mail.com who loves data.</u></div></div></div>'+
-   '<div class="whose"><span>Showing Maya’s resume.</span><button class="btn two" type="button">Show it on mine</button></div>'+
-   '<p>Pictures carry no text. <span id="m3">A skills chart, an icon for your phone, a logo for your school:</span> none of them reach the ATS. Write them out.</p>'+
-   '<h2>It looks for headings it knows</h2><p>Next it looks for Experience, Education and Skills. A creative heading like “Where I’ve been” may not be recognised, so the jobs under it may not be read as jobs.</p>';
-  var end='<h2>What to do</h2><p>Use one column and standard headings, and write everything as text. Then check what an ATS actually pulls out of your file. It takes a few seconds.</p><div class="next3">'+cover('format')+'<div><small>Next in My format</small><b>The resume format that reads cleanly →</b></div></div>';
-  return '<div class="art3">'+cover('xray')+'<div class="row3"><article class="paper" id="pp">'+top+mid+(part===3?end:'')+'</article><aside class="mg2" id="mg"><div class="pn" data-to="m1"><b>Like reading a newspaper straight across.</b>Both columns, one line at a time.</div><div class="pn" data-to="m3"><b>The free scan shows you this text</b>for your own file.</div></aside></div></div><svg class="threads" id="th"></svg>';
+  var ex='<div class="ex2" id="m2"><div><small>What Maya made</small><div class="made"><div>Contact Me<br>(555) 014-2290<br>maya.chen@mail.com</div><div><b>Profile</b><br>Economics student who loves data.</div></div></div><div><small>What an ATS reads</small><div class="read"><u>Contact Me Profile (555) 014-2290 Economics student maya.chen@mail.com who loves data.</u></div></div></div>'+
+   '<div class="whose"><span>Showing Maya’s resume.</span><button class="btn two" type="button">Show it on mine</button></div>';
+  var top='<span class="meta">'+ART.c+' · '+ART.m+' read</span><h1>'+ART.t+'</h1><p class="dek">'+ART.x+'</p>'+
+   '<div class="ans"><small>The short answer</small><p>It pulls the text out of your file, sorts it under the headings it knows, then lets a recruiter search it. Columns, tables, headers and pictures are where it goes wrong.</p></div>'+INTRO;
+  var end='<div class="next3">'+cover(NEXT)+'<div><small>Next</small><b>'+NEXT.t+' →</b></div></div>';
+  return '<div class="art3">'+cover(ART)+'<div class="row3"><article class="paper" id="pp">'+top+P1.replace('__EX__',ex)+(part>=2?P2:'')+(part===3?end:'')+'</article><aside class="mg2" id="mg"><div class="pn" data-to="m1"><b>Like reading a newspaper straight across.</b>Both columns, one line at a time.</div>'+(part>=2?'<div class="pn" data-to="m3"><b>The free scan shows the headings it found</b>in your own file.</div>':'')+'</aside></div></div><svg class="threads" id="th"></svg>';
 }
-function share(){ return '<div class="share"><div><div class="chat"><div class="bub">this is why nobody calls me back 😭</div><div class="lp">'+cover('xray')+'<div class="t"><b>How an ATS reads your resume, line by line</b><span>rejectly.pro</span></div></div><div class="bub in">wait the chart just disappears??</div></div><p class="shnote">Shared, a guide arrives as its cover. The same picture is the link preview everywhere.</p></div></div>'; }
+function share(){ return '<div class="share"><div><div class="chat"><div class="bub">this is why nobody calls me back 😭</div><div class="lp">'+cover(ART)+'<div class="t"><b>'+ART.t+'</b><span>rejectly.pro</span></div></div><div class="bub in">wait the chart just disappears??</div></div><p class="shnote">Shared, a guide arrives with its picture and title. The preview is the post’s own featured image.</p></div></div>'; }
 SIM({
   steps:[
-    {a:'1 · Kapak, ders',url:'rejectly.pro/blog',v:'idx',k:'',on:-1,h:'Cümle aynı: "I\'m stuck on |my format." Yanında artık kocaman bir kapak var: Maya\'nın CV\'si, ortasından geçen sarı bir ışık. Üstte ATS\'nin okuduğu metin, altta Maya\'nın tasarladığı.',p:'Stok fotoğraf yok. Her rehberin kapağı, anlattığı dersin kendisi: masada tek bir nesne ve tek bir iz. Kırmızı kalem sorun, sarı eşleşme, kurşun kalem not demek. Kapaklara bakarak bile bir şey öğrenirsin.',t:'İleri: listeyi gez.'},
-    {a:'2 · Üstüne gelince',url:'rejectly.pro/blog',v:'idx',k:'',on:1,scroll:true,h:'Liste solda, önce cevap. Sağda tek bir büyük kapak, o an üstünde durduğun rehberinki. "Projects count" satırındasın: boş Experience kutusu ve "This counts. Move it up."',p:'Kart ızgarası yok. Kapak tek ve büyük, liste sade kalır. Telefonda kapaklar satırın yanında küçük resim olur.',t:'İleri: bir dert seç.'},
-    {a:'3 · Önce cevap',url:'rejectly.pro/blog?stuck=keywords',v:'idx',k:'kw',on:-1,h:'"I\'m stuck on keywords." Önce sarıyla kısa cevap, yanında konunun kapağı: ilandaki "SQL" ile CV\'deki "SQL" arasında bir iplik.',p:'Kapak cevabı gösterir: ilandaki kelime, senin satırın. Rejectly\'nin eşleştirmesi tam olarak budur.',t:'İleri: bir rehber.'},
-    {a:'4 · Rehber',url:'rejectly.pro/blog/how-ats-parses-your-resume',v:'art',part:1,r:'12%',left:'7 min left',h:'Rehber kapakla açılır; kâğıt, kapağın alt kenarına kayar.',p:'Kapak açılış resmi, kâğıt okuma alanı. Kısa cevap en üstte sarı kutuda, hap kalan süreyi söyler.',t:'İleri: kendi CV\'n.'},
-    {a:'5 · Kendi CV\'nde gör',url:'rejectly.pro/blog/how-ats-parses-your-resume',v:'art',part:2,r:'45%',left:'4 min left',h:'Örnekler gerçek CV şeritleri. "Show it on mine" ile senin CV\'nden gösterilir.',p:'Ücretsiz taramayı kaydettiysen örnekler senin CV\'nden gösterilir. Kenardaki kurşun kalem notlar kâğıda iple bağlı.',t:'İleri: sonu.'},
-    {a:'6 · Sonu',url:'rejectly.pro/blog/how-ats-parses-your-resume',v:'art',part:3,r:'96%',left:'Done',h:'Sonda tek bir sonraki rehber, kendi kapağıyla: 63 ve 92 halkalarıyla iki CV.',p:'"İlgili yazılar" ızgarası yok. Bir sonraki adım tek ve görsel.',t:'İleri: paylaşınca.'},
-    {a:'7 · Paylaşınca',url:'rejectly.pro/blog/how-ats-parses-your-resume',v:'share',h:'Rehber paylaşılınca bağlantı önizlemesi aynı kapak olur.',p:'Kapaklar 1200×630 paylaşım görseli olarak da üretilir. Bir arkadaş linki görünce dersi daha tıklamadan görür: grafik kayboluyor.',t:'Bitti.'}
+    {a:'1 · Gerçek yazılar',url:'rejectly.pro/blog',v:'idx',k:'',on:-1,h:'Aynı tasarım, gerçek içerik: "I\'m stuck on my resume." Yanında en çok işe yarayan yazının gerçek görseli ve başlığı.',p:'Görseller ve başlıklar canlı blogdaki 31 yazıdan. Yapay kapaklar tamamen kalktı. Sayfada vurgu rengi hiç yok: konu seçimi siyah bir alt çizgi, kısa cevap düz kalın yazı.',t:'İleri: listeyi gez.'},
+    {a:'2 · Üstüne gelince',url:'rejectly.pro/blog',v:'idx',k:'',on:2,scroll:true,h:'Solda başlıklar, sağda üstünde durduğun yazının büyük görseli ve özeti.',p:'Kart ızgarası yok. Görsel tek ve büyük, liste sade. Telefonda görseller satırın yanında küçük resim olur.',t:'İleri: bir dert seç.'},
+    {a:'3 · Önce cevap',url:'rejectly.pro/blog?stuck=keywords',v:'idx',k:'kw',on:-1,h:'"I\'m stuck on keywords." Önce kısa cevap, ardından o konudaki dört gerçek yazı.',p:'"Resume Keywords That Get You Past ATS" başlığı kendi kuralımıza aykırı; burada "Resume keywords by industry" olarak gösteriliyor. Raporda yeniden adlandırılacak dört başlık listelendi.',t:'İleri: bir yazı.'},
+    {a:'4 · Yazı',url:'rejectly.pro/blog/how-ats-parses-your-resume',v:'art',part:1,r:'12%',left:'6 min left',h:'Yazı kendi görseliyle açılır; kâğıt görselin alt kenarına kayar. Metin canlıdaki yazının metni.',p:'En üstteki "The short answer" kutusu öneri: yazılara tek cümlelik bir cevap alanı eklenmeli. Bugün yalnız özet (excerpt) var ve o bir cevap değil, bir giriş.',t:'İleri: kendi CV\'n.'},
+    {a:'5 · Kendi CV\'nde gör',url:'rejectly.pro/blog/how-ats-parses-your-resume',v:'art',part:2,r:'45%',left:'4 min left',h:'Yazının "iki sütun" paragrafının hemen altına Maya örneği girer: tasarladığı ve ATS\'nin okuduğu.',p:'"Show it on mine" kaydedilmiş ücretsiz taramadan senin CV\'ni gösterir. Kenardaki kurşun kalem notlar paragrafa iple bağlı.',t:'İleri: sonu.'},
+    {a:'6 · Sonu',url:'rejectly.pro/blog/how-ats-parses-your-resume',v:'art',part:3,r:'96%',left:'Done',h:'Sonda tek bir sonraki yazı, kendi görseliyle.',p:'"İlgili yazılar" ızgarası yok.',t:'İleri: paylaşınca.'},
+    {a:'7 · Paylaşınca',url:'rejectly.pro/blog/how-ats-parses-your-resume',v:'share',h:'Paylaşılınca bağlantı önizlemesi yazının kendi görseli ve başlığı.',p:'Bugünkü og:image zaten bu görsel; değişen bir şey yok, yalnız tutarlı.',t:'Bitti.'}
   ],
   render:function(st){ return st.v==='idx'?idx(st.k,st.on):st.v==='art'?art(st.part):share(); },
   pill:function(st){
@@ -268,14 +226,14 @@ SIM({
   after:function(st,c){
     if(st.v==='idx'){
       if(st.scroll) c.desk.scrollTop=430;
-      var L=st.k==='kw'?KW.rows.slice(1):ALL.slice(1), pk=c.$('peek'); wire(c.desk);
-      c.desk.querySelectorAll('.ar3').forEach(function(a){ a.addEventListener('mouseenter',function(){ c.desk.querySelectorAll('.ar3').forEach(function(x){ x.classList.remove('on'); }); a.classList.add('on'); if(pk){ pk.innerHTML=peek(L[+a.dataset.i]); wire(pk); } }); });
+      var L=DATA[st.k==='kw'?'kw':''].rows, pk=c.$('peek');
+      c.desk.querySelectorAll('.ar3').forEach(function(a){ a.addEventListener('mouseenter',function(){ c.desk.querySelectorAll('.ar3').forEach(function(x){ x.classList.remove('on'); }); a.classList.add('on'); if(pk){ pk.innerHTML=peek(L[+a.dataset.i]); } }); });
       return;
     }
-    wire(c.desk); if(st.v!=='art') return;
-    if(st.part===2) c.desk.scrollTop=720; if(st.part===3) c.desk.scrollTop=9999;
+    if(st.v!=='art') return;
+    if(st.part===2) c.desk.scrollTop=1500; if(st.part===3) c.desk.scrollTop=99999;
     var mg=c.$('mg'); if(!mg||c.narrow()) return; var last=150;
-    mg.querySelectorAll('.pn').forEach(function(n){ var r=c.rel(c.$(n.dataset.to),mg); var y=Math.max(r.y,last); n.style.top=y+'px'; last=y+n.offsetHeight+30; });
+    mg.querySelectorAll('.pn').forEach(function(n){ var t=c.$(n.dataset.to); if(!t) return; var r=c.rel(t,mg); var y=Math.max(r.y,last); n.style.top=y+'px'; last=y+n.offsetHeight+30; });
     c.threads('th','.pn[data-to]');
   }
 });

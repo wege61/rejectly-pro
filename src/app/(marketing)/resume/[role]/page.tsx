@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { RolePage } from "@/components/resume-role/RolePage";
-import { Footer } from "@/components/ui/Footer";
-import { ROLE_EXAMPLES, ROLE_SLUGS, getRoleExample } from "@/lib/roleExamples";
-import { scoreExample } from "@/lib/roleExamples/score";
+import { ROLE_SLUGS, getRoleExample } from "@/lib/roleExamples";
+import { STORIES } from "@/lib/roleExamples/stories";
+import { storyScores } from "@/lib/roleExamples/stories/score";
 
 const BASE_URL = "https://rejectly.pro";
 
@@ -33,7 +33,9 @@ export default async function RoleResumePage({ params }: { params: Promise<{ rol
   const example = getRoleExample(slug);
   if (!example) notFound();
 
-  const others = ROLE_SLUGS.filter((s) => s !== slug).map((s) => ({ slug: s, title: ROLE_EXAMPLES[s].title }));
+  const story = STORIES[slug];
+  if (!story) notFound();
+  const menu = ROLE_SLUGS.filter((s) => STORIES[s]).map((s) => ({ slug: s, label: STORIES[s].role }));
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -46,8 +48,7 @@ export default async function RoleResumePage({ params }: { params: Promise<{ rol
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-      <RolePage example={example} scores={scoreExample(example)} others={others} />
-      <Footer />
+      <RolePage slug={slug} example={example} story={story} scores={storyScores(story)} menu={menu} />
     </>
   );
 }

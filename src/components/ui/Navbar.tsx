@@ -696,7 +696,7 @@ export function Navbar() {
   const balanceLabel = balance ? (balance.pro ? "Pro" : `${balance.credits} ${balance.credits === 1 ? "credit" : "credits"}`) : null;
   const themeLabel = mode === "dark" ? "Switch to light theme" : "Switch to dark theme";
 
-  if (OWN_BAR.has(pathname ?? "")) return null;
+  if (OWN_BAR.has(pathname ?? "") || (pathname ?? "").startsWith("/resume/")) return null;
 
   return (
     <>

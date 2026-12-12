@@ -2,14 +2,15 @@
 
 import { AtsCheck } from "@/components/ats-check/AtsCheck";
 import { AtsCheckInfo } from "@/components/ats-check/AtsCheckInfo";
-import { Footer } from "@/components/ui/Footer";
+import { PublicFoot } from "@/components/public/Public";
 
 export default function ATSCheckClient() {
   return (
-    <div style={{ minHeight: "100vh", background: "var(--rj-paper)", overflowX: "clip" }}>
-      <AtsCheck />
+    <AtsCheck>
       <AtsCheckInfo />
-      <Footer />
-    </div>
+      <div style={{ padding: "48px 20px 140px" }}>
+        <PublicFoot />
+      </div>
+    </AtsCheck>
   );
 }

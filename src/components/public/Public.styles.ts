@@ -157,6 +157,7 @@ export const PublicRoot = styled.div`
   border-radius: 30px;
   transform: translateX(-50%);
 }
+& .pb-pill:has(.pb-big) { border-radius: 26px; padding: 16px 16px 14px 22px; }
 & .pb-pane { display: flex; align-items: center; gap: 8px; min-height: 48px; }
 & .pb-tx { flex: 1; min-width: 0; font-size: 15px; line-height: 1.35; color: var(--ink-2); }
 & .pb-tx b { color: var(--ink); font-weight: 600; }

@@ -4,66 +4,180 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rejectly · Log in</title>
-<meta name="claude:search" content="Rejectly log in and sign up simulation: Google or email, with a switch between the two.">
+<meta name="claude:search" content="Rejectly log in and sign up simulation: no form, the glass pill in the middle of the screen is the form, with the edges of your resume and jobs peeking up from the bottom. Logging in drops the pill to its place and your desk rises.">
 <link rel="stylesheet" href="kit.css">
 <style>
-.lg { min-height: 100vh; max-width: 1100px; margin: 0 auto; padding: 120px 32px 140px; display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 80px; align-items: center; }
-.lg .lede { max-width: 440px; }
-.card { padding: 40px 40px 34px; background: #fff; box-shadow: var(--sheet-sh); }
-.card h2 { margin: 0 0 22px; font: 700 26px/1.1 var(--ui); letter-spacing: -.025em; }
-.g { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 50px; border: 0; border-radius: 999px; font: 600 15.5px var(--ui); color: var(--ink); background: #fff; box-shadow: inset 0 0 0 1px rgba(13,14,16,.18); cursor: pointer; }
-.g svg { width: 18px; height: 18px; }
-.or { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; margin: 22px 0; font-size: 13px; color: var(--ink-3); }
-.or::before, .or::after { content: ""; height: 1px; background: rgba(13,14,16,.12); }
-label { display: block; margin-bottom: 16px; font-size: 14px; color: var(--ink-2); }
-label input { display: block; width: 100%; margin-top: 6px; padding: 12px 0 10px; border: 0; border-bottom: 1.5px solid #D3D4D8; outline: 0; font: 400 17px var(--ui); background: none; }
-label input:focus { border-color: var(--ink); }
-.row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 14px; }
-.row a { color: var(--ink-3); }
-.card .btn { width: 100%; margin-top: 20px; }
-.sw { margin-top: 20px; text-align: center; font-size: 15px; color: var(--ink-3); }
-.sw a { color: var(--ink); font-weight: 600; cursor: pointer; }
+/* no form: the pill is the form, in the middle; your desk waits at the bottom edge; once you're in, the pill drops to where it lives */
+html, body { height: 100%; }
+body { overflow: hidden; }
+body.in { overflow: auto; }
+.bar .index, .bar .rt a { transition: opacity .4s; }
+body:not(.in) .bar .index { opacity: 0; pointer-events: none; }
+body:not(.in) .bar .rt a:not(.aux) { display: none; }
+.bar .rt { justify-self: end; }
+.bar .rt a.aux { white-space: nowrap; font: 500 14.5px var(--ui); color: var(--ink-2); text-decoration: none; padding: 9px 16px; border-radius: 999px; }
+.bar .rt a.aux:hover { color: var(--ink); }
+body.in .bar .rt a.aux, body.in .bar .rt a.login { display: none; }
+
+#pill { transition: bottom .8s cubic-bezier(.6, 0, .2, 1), width .5s var(--ease); }
+#pill.mid { bottom: calc(50% - 32px); width: min(520px, calc(100% - 28px)); }
+#pill input { flex: 1; min-width: 0; height: 48px; border: 0; background: transparent; font: 400 17px var(--ui); color: var(--ink); outline: none; }
+#pill input::placeholder { color: #A3A6AD; }
+#pill .who { flex: none; display: inline-flex; align-items: center; height: 34px; max-width: 46%; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(13,14,16,.06); font: 500 13.5px var(--ui); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; animation: k-in .4s var(--ease) both; }
+#pill .show { flex: none; border: 0; background: none; padding: 0 6px; font: 500 13.5px var(--ui); color: var(--ink-3); cursor: pointer; }
+#pill .btn:disabled { opacity: .35; cursor: default; }
+@keyframes k-in { from { opacity: 0; transform: translateX(10px); } }
+
+.ahd { position: fixed; left: 24px; right: 24px; bottom: calc(50% + 62px); text-align: center; transition: opacity .45s, transform .7s var(--ease); }
+.ahd h1 { margin: 0; font: 700 clamp(46px, 6vw, 76px)/1.02 var(--ui); letter-spacing: -.045em; }
+.ahd h1 .w { position: relative; display: inline-block; }
+.ahd p { margin: 14px auto 0; max-width: 460px; font-size: 18px; line-height: 1.5; color: var(--ink-3); }
+.afoot { position: fixed; left: 24px; right: 24px; top: calc(50% + 58px); display: grid; justify-items: center; gap: 16px; font-size: 15px; color: var(--ink-3); transition: opacity .4s; }
+.afoot .or { font-size: 13px; color: var(--pencil); }
+.afoot .g { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; border: 0; border-radius: 999px; font: 600 15px var(--ui); color: var(--ink); cursor: pointer; }
+.afoot .g svg { width: 18px; height: 18px; }
+.afoot a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: rgba(13,14,16,.25); text-underline-offset: 4px; cursor: pointer; }
+.afoot .leg { margin-top: 4px; font-size: 12.5px; color: var(--pencil); }
+.afoot .leg a { color: inherit; font-weight: 400; text-decoration: none; margin: 0 6px; }
+
+/* your desk, peeking up from the bottom edge: the resume, a job, a letter */
+.peek { position: fixed; left: 50%; bottom: 0; width: 600px; height: 130px; transform: translateX(-50%); pointer-events: none; transition: transform 1s cubic-bezier(.6, 0, .2, 1), opacity .6s .3s; }
+.peek i { position: absolute; left: 50%; bottom: -330px; width: 420px; height: 440px; margin-left: -210px; background: #fff; box-shadow: 0 -1px 0 rgba(0,0,0,.04), 0 -10px 30px -18px rgba(0,0,0,.35); }
+.peek i:nth-child(1) { transform: translate(-160px, 34px) rotate(-5deg); }
+.peek i:nth-child(2) { transform: translate(160px, 30px) rotate(4deg); bottom: -14px; width: 300px; height: 64px; margin-left: -150px; border-radius: 10px 10px 0 0; background: var(--ink); }
+.peek i:nth-child(3) { transform: rotate(-.6deg); }
+.peek i:nth-child(1)::after { content: ""; position: absolute; left: 30px; right: 30px; top: 28px; height: 60px; background: linear-gradient(#e4e4e4,#e4e4e4) 0 0/60% 7px no-repeat, linear-gradient(#eee,#eee) 0 20px/90% 5px no-repeat, linear-gradient(#eee,#eee) 0 34px/80% 5px no-repeat; }
+.peek i:nth-child(2)::before { content: ""; position: absolute; left: 18px; top: 18px; width: 120px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.55); }
+.peek i:nth-child(2)::after { content: ""; position: absolute; left: 18px; top: 32px; width: 70px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.3); }
+.peek i:nth-child(3)::after { content: ""; position: absolute; left: 34px; right: 34px; top: 30px; height: 70px; background: linear-gradient(#ccc,#ccc) 0 0/45% 10px no-repeat, linear-gradient(#e6e6e6,#e6e6e6) 0 22px/70% 5px no-repeat, linear-gradient(#111,#111) 0 42px/100% 1.5px no-repeat, linear-gradient(#eee,#eee) 0 58px/85% 5px no-repeat; }
+
+/* in: the words go up, the pill goes down, the desk comes up */
+body.in .ahd { opacity: 0; transform: translateY(-40px); pointer-events: none; }
+body.in .afoot { opacity: 0; pointer-events: none; }
+body.in .peek { transform: translate(-50%, -300px); opacity: 0; }
+.landed { max-width: 1100px; margin: 0 auto; padding: 18vh 32px 160px; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 64px; align-items: start; opacity: 0; transform: translateY(60px); transition: opacity .7s .5s, transform .9s .5s var(--ease); pointer-events: none; }
+body.in .landed { opacity: 1; transform: none; pointer-events: auto; }
+.landed h2 { margin: 0; font: 700 40px/1.05 var(--ui); letter-spacing: -.035em; }
+.landed p { margin: 12px 0 0; color: var(--ink-2); }
+.landed .jobs { margin: 28px 0 0; padding: 0; list-style: none; }
+.landed .jobs li { padding: 14px 0; border-top: 1px solid rgba(13,14,16,.1); }
+.landed .jobs b { display: block; font-weight: 600; }
+.landed .jobs span { font-size: 14px; color: var(--ink-3); }
+.landed .out { display: inline-block; margin-top: 24px; font-size: 14px; color: var(--ink-3); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.sheet { padding: 48px 54px; min-height: 640px; font: 400 12.5px/1.5 var(--doc); color: #1b1c1f; }
+.sheet .nm { font-size: 28px; font-weight: 700; line-height: 1.1; }
+.sheet .hd { font-size: 14px; color: #333; }
+.sheet .ct { margin-top: 3px; color: #555; }
+.sheet h4 { margin: 16px 0 6px; padding-bottom: 2px; border-bottom: .8px solid #1b1c1f; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.sheet .rw { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; }
+.sheet .rw span { font-weight: 400; white-space: nowrap; }
+.sheet .sb { color: #555; }
+.sheet .li { position: relative; padding-left: 14px; margin: 2px 0; }
+.sheet .li::before { content: "•"; position: absolute; left: 2px; }
+.sheet p { margin: 2px 0 4px; }
+
 @media (max-width: 999px) {
-  .lg { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 110px 20px 140px; align-items: start; }
-  .lg .h1 { font-size: 48px; }
-  .card { padding: 28px 22px; }
+  .peek { width: 100%; }
+  .peek i { width: 300px; margin-left: -150px; }
+  .peek i:nth-child(1) { transform: translate(-90px, 34px) rotate(-5deg); }
+  .peek i:nth-child(2) { width: 220px; margin-left: -110px; transform: translate(80px, 30px) rotate(4deg); }
+  .ahd { bottom: calc(50% + 56px); }
+  .ahd p { font-size: 16px; }
+  .landed { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 14vh 20px 160px; }
+  .sheet { padding: 30px 24px; min-height: 0; }
+}
+@media (max-width: 600px) {
+  #pill .show { display: none; }
 }
 </style>
 </head>
 <body>
-<main class="lg">
-  <div>
-    <h1 class="h1" id="h">Welcome back.</h1>
-    <p class="lede" id="l">Your scans, matches and letters are where you left them.</p>
-  </div>
-  <form class="card" id="f" onsubmit="return false">
-    <h2 id="t">Log in</h2>
-    <button class="g" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
-    <div class="or">or with email</div>
-    <label>Email<input type="email" autocomplete="email"></label>
-    <label>Password<input type="password" autocomplete="current-password"></label>
-    <div class="row" id="fg"><span></span><a href="#">Forgot password?</a></div>
-    <button class="btn" type="submit" id="b">Log in</button>
-    <div class="sw" id="sw">New here? <a id="tg">Make an account</a></div>
-  </form>
-</main>
-<footer class="foot"></footer>
+
+<div class="ahd" id="ahd"><h1 id="h"></h1><p id="sub"></p></div>
+<div class="afoot" id="afoot"></div>
+<div class="peek" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="landed" id="landed"></main>
+
 <script src="kit.js"></script>
+<script src="role-data.js"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
-  let up = new URLSearchParams(location.search).get('m') === 'signup';
-  function set() {
-    $('h').textContent = up ? 'Start with the free scan.' : 'Welcome back.';
-    $('l').textContent = up ? 'An account keeps your scans, matches and letters in one place. If you saved a scan, it comes with you.' : 'Your scans, matches and letters are where you left them.';
-    $('t').textContent = up ? 'Make an account' : 'Log in'; $('b').textContent = up ? 'Make my account' : 'Log in';
-    $('fg').style.display = up ? 'none' : '';
-    $('sw').innerHTML = up ? 'Have an account? <a id="tg">Log in</a>' : 'New here? <a id="tg">Make an account</a>';
-    $('tg').onclick = () => { up = !up; set(); };
-    Kit.pill('m' + up, up ? '<span class="tx"><b>No account needed to scan.</b><small>19 checks, free.</small></span><a class="btn two" href="ats.html">Scan first</a>' : '<span class="tx"><b>Not signed up yet?</b><small>The scan is free without an account.</small></span><a class="btn two" href="ats.html">Scan free</a>');
-  }
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+  let mode = location.hash === '#signup' ? 'signup' : 'email', email = '';
+
+  // the bar: only the way to the other door, until you're in
   Kit.chrome('');
-  set();
+  const aux = document.createElement('a'); aux.className = 'aux'; $('bar').querySelector('.rt').prepend(aux);
+  aux.onclick = (e) => { e.preventDefault(); go(mode === 'signup' ? 'email' : 'signup'); };
+
+  // a pencil line under the last word, drawn each time the words change
+  function underline() {
+    const w = $('h').querySelector('.w'); if (!w) return;
+    const t0 = performance.now();
+    Kit.mark(w, 'under', { cls: 'pencil', w: 3, off: -4, seed: mode.length + 3, when: () => Kit.out(Kit.clamp((performance.now() - t0 - 350) / 600, 0, 1)) });
+    Kit.layout();
+  }
+  function head(h, last, p) {
+    $('h').innerHTML = esc(h) + ' <span class="w">' + esc(last) + '</span>';
+    $('sub').textContent = p;
+    underline();
+  }
+  function foot(f) {
+    $('afoot').innerHTML = '<span class="or">or</span><button class="g glass" type="button">' + G + 'Continue with Google</button><span>' + f + '</span><span class="leg"><a href="legal.html#terms">Terms</a><a href="legal.html#privacy">Privacy</a></span>';
+    const sw = $('afoot').querySelector('[data-go]'); if (sw) sw.onclick = () => go(sw.dataset.go);
+  }
+  function pillHTML(html) { Kit.pill(mode + Math.random(), html); $('pill').classList.add('mid'); }
+
+  function go(m) {
+    mode = m;
+    try { history.replaceState(null, '', m === 'signup' ? '#signup' : '#login'); } catch (e) {}
+    document.title = m === 'signup' ? 'Rejectly · Create an account' : 'Rejectly · Log in';
+    aux.textContent = m === 'signup' ? 'Log in' : 'Create an account';
+    if (m === 'email') {
+      head('Welcome', 'back.', 'Your resume and jobs are right where you left them.');
+      foot('New here? <a data-go="signup">Create a free account</a>');
+      pillHTML('<input id="em" type="email" placeholder="you@school.edu" autocomplete="email" aria-label="Email" value="' + esc(email) + '"><button class="btn" type="button" id="ok">Continue</button>');
+      bind('em', () => { email = $('em').value.trim(); if (/.+@.+\..+/.test(email)) go('pass'); });
+    } else if (m === 'pass') {
+      foot('Forgot it? <a>We’ll email you a link</a>');
+      pillHTML('<button class="who" type="button" id="who" title="Change email">' + esc(email) + '</button><input id="pw" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password"><button class="show" type="button" id="show">Show</button><button class="btn" type="button" id="ok">Log in</button>');
+      $('who').onclick = () => go('email');
+      $('show').onclick = () => { const p = $('pw'); p.type = p.type === 'password' ? 'text' : 'password'; $('show').textContent = p.type === 'password' ? 'Show' : 'Hide'; p.focus(); };
+      bind('pw', () => { if ($('pw').value) land(); });
+    } else if (m === 'signup') {
+      head('See what an ATS', 'reads.', 'Free. No card. Credits never expire.');
+      foot('Have an account? <a data-go="email">Log in</a>');
+      pillHTML('<input id="em" type="email" placeholder="you@school.edu" autocomplete="email" aria-label="Email"><button class="btn" type="button" id="ok">Create account</button>');
+      bind('em', () => { email = $('em').value.trim(); if (/.+@.+\..+/.test(email)) land(true); });
+    }
+  }
+  function bind(id, fn) {
+    const i = $(id), ok = $('ok');
+    const chk = () => { ok.disabled = !i.value.trim(); };
+    i.addEventListener('input', chk); chk();
+    i.addEventListener('keydown', (e) => { if (e.key === 'Enter') fn(); });
+    ok.onclick = fn;
+    setTimeout(() => i.focus({ preventScroll: true }), 60);
+  }
+
+  // in: the pill drops to the bottom, where you'll work with it; the desk comes up from where it was peeking
+  function land(isNew) {
+    const S = R['data-analyst'];
+    const page = S.docs[2].map((b) => b.t === 'name' ? '<div class="nm">' + esc(b.s) + '</div>' : b.t === 'head' ? '<div class="hd">' + esc(b.s) + '</div>' : b.t === 'ctc' ? '<div class="ct">' + esc(b.s) + '</div>' : b.t === 'h' ? '<h4>' + esc(b.s) + '</h4>' : b.t === 'row' ? '<div class="rw">' + esc(b.l) + '<span>' + esc(b.r) + '</span></div>' : b.t === 'sub' ? '<div class="sb">' + esc(b.s) + '</div>' : b.t === 'li' ? '<div class="li">' + esc(b.s) + '</div>' : b.t === 'sk' ? '<p><b>' + esc(b.l) + '</b>  ' + esc(b.s) + '</p>' : '<p>' + esc(b.s) + '</p>').join('');
+    $('landed').innerHTML = isNew
+      ? '<div><h2>Your desk is ready.</h2><p>Drop your resume and we’ll read it the way an ATS does. Then paste a job.</p><span class="out" id="out">Log out</span></div><article class="sheet" style="display:grid;place-content:center;text-align:center;color:var(--ink-3);border:2px dashed rgba(13,14,16,.18);background:none;box-shadow:none">Drop your resume here<br>PDF or Word</article>'
+      : '<div><h2>Welcome back, Maya.</h2><p>Your resume and three jobs are where you left them.</p><ul class="jobs"><li><b>Data Analyst, Brightline Health</b><span>Matched, a letter ready</span></li><li><b>Reporting Analyst, Halden Group</b><span>Matched</span></li><li><b>BI Analyst, Northgate</b><span>Pasted, not matched yet</span></li></ul><span class="out" id="out">Log out</span></div><article class="sheet">' + page + '</article>';
+    $('out').onclick = () => { document.body.classList.remove('in'); scrollTo(0, 0); go('email'); };
+    document.body.classList.add('in');
+    $('pill').classList.remove('mid');
+    Kit.pill('in' + isNew, isNew
+      ? '<span class="tx"><b>Drop your resume.</b><small>About ten seconds. Then paste a job.</small></span><a class="btn" href="ats.html">Choose a file</a>'
+      : '<span class="tx"><b>Paste a job.</b><small>We’ll match it with your resume.</small></span><button class="btn" type="button">Paste</button>');
+  }
+
+  go(mode === 'signup' ? 'signup' : 'email');
   Kit.start();
 }
 </script>

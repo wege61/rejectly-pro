@@ -71,7 +71,7 @@ const P = [
   ['contact.html', 'Contact', '', 'Çizgili bir mektup. Yazdıkça bizde cevabı olan soru yanda belirir. Gönderince zarfa girer.', '<b>“This might answer it.” kurşun kalem notu</b>, mektuba elle çizilmiş okla bağlı. <b>Zarftaki adres elle yazılı</b>, damga yok.'],
   ['legal.html', 'Privacy ve Terms', '', 'Resmî: gerçek başlık, tarih, yapışkan içindekiler, numaralı bölümler, her biri tek cümlelik özetle başlar.', '<b class="no">El yazısı yok.</b> Yasal metin ciddi kalmalı.'],
   ['login.html', 'Giriş ve kayıt', '', 'Google ve e-posta. “Welcome back.” / “Start with the free scan.” arasında geçiş.', '<b class="no">El yazısı yok.</b>'],
-  ['404.html', '404', '', 'Geri dönen bir mektup: adres üstü çizili, “RETURNED” damgası, üç çıkış yolu.', '<b>Adresin üstü kırmızı kalemle çizilir</b>, yanında el yazısı “moved?”.']
+  ['404.html', '404', '', 'Geri dönen bir mektup, yanında raptiyeyle tutturulmuş bir dedektif kartı (“NO SUCH PAGE?!?!”), kırmızı iple adrese bağlı. Altında üç çıkış yolu.', '<b>Adresin üstü kırmızı kalemle çizilir</b>; kartta el yazısı ipuçları ve daire içinde “not yours.”']
 ];
 document.getElementById('pgs').innerHTML = P.map((p) => '<a class="pg" href="' + p[0] + '"><h3>' + p[1] + '<small>' + p[0] + '</small></h3><p>' + p[3] + '</p><p class="sk">' + p[4] + '</p></a>').join('');
 Kit.chrome('');

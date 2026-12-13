@@ -26,8 +26,6 @@
     "dompurify": "^3.3.3",
     "framer-motion": "^12.23.25",
     "html2canvas": "^1.4.1",
-    "isomorphic-dompurify": "^3.0.0",
-    "jsdom": "^28.1.0",
     "jspdf": "^4.2.1",
     "jszip": "^3.10.1",
     "lru-cache": "^11.2.6",

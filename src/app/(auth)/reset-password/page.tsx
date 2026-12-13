@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { ROUTES } from '@/lib/constants';
-import { AuthDesk, AuthLegal, useLeave } from '@/components/desk/AuthDesk';
+import { AuthDesk, AuthLegal, useLeave } from '@/components/r5/auth/AuthDesk';
 
 /** What the password still needs, in words; empty when it's good. */
 function needs(pw: string) {
@@ -59,8 +59,8 @@ export default function ResetPasswordPage() {
       pill={
         <>
           <input type={show ? 'text' : 'password'} autoComplete="new-password" placeholder="New password" aria-label="New password" value={password} onChange={(e) => { setPassword(e.target.value); setError(null); }} />
-          <button type="button" className="dk-aushow" onClick={() => setShow(!show)} aria-pressed={show}>{show ? 'Hide' : 'Show'}</button>
-          <button type="submit" className="dk-btn" disabled={busy || leaving}>{busy ? 'Saving…' : 'Save it'}</button>
+          <button type="button" className="show" onClick={() => setShow(!show)} aria-pressed={show}>{show ? 'Hide' : 'Show'}</button>
+          <button type="submit" className="btn" disabled={busy || leaving}>{busy ? 'Saving…' : 'Save it'}</button>
         </>
       }
       foot={

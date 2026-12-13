@@ -9,7 +9,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { ROUTES } from '@/lib/constants';
 import { Turnstile, type TurnstileRef } from '@/components/ui/Turnstile';
 import { contextCopy, useAuthContext } from '@/components/auth/context';
-import { AuthDesk, GoogleMark, useLeave } from '@/components/desk/AuthDesk';
+import { AuthDesk, GoogleMark, useLeave } from '@/components/r5/auth/AuthDesk';
 
 const needsCaptcha = () => !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && process.env.NODE_ENV !== 'development';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -77,17 +77,17 @@ export default function SignupPage() {
     step === 'email' ? (
       <>
         <input type="email" inputMode="email" autoComplete="email" placeholder="you@school.edu" aria-label="Email" value={email} onChange={(e) => { setEmail(e.target.value); setError(null); }} />
-        <button type="submit" className="dk-btn">Continue</button>
+        <button type="submit" className="btn">Continue</button>
       </>
     ) : (
       <>
         <input type="email" autoComplete="username" value={email} readOnly hidden />
-        <button type="button" className="dk-auchip" onClick={() => { setStep('email'); setError(null); }} title="Change the email">
+        <button type="button" className="who" onClick={() => { setStep('email'); setError(null); }} title="Change the email">
           {email.trim()}
         </button>
         <input type={show ? 'text' : 'password'} autoComplete="new-password" placeholder="Choose a password" aria-label="Password" value={password} onChange={(e) => { setPassword(e.target.value); setError(null); }} />
-        <button type="button" className="dk-aushow" onClick={() => setShow(!show)} aria-pressed={show}>{show ? 'Hide' : 'Show'}</button>
-        <button type="submit" className="dk-btn" disabled={busy || leaving}>{busy ? 'Making it…' : <><span className="dk-hideP">Create account</span><span className="dk-showP">Create</span></>}</button>
+        <button type="button" className="show" onClick={() => setShow(!show)} aria-pressed={show}>{show ? 'Hide' : 'Show'}</button>
+        <button type="submit" className="btn" disabled={busy || leaving}>{busy ? 'Making it…' : <><span className="hp">Create account</span><span className="sp">Create</span></>}</button>
       </>
     );
 
@@ -111,15 +111,15 @@ export default function SignupPage() {
         <>
           {step === 'email' ? (
             <>
-              <span className="dk-auor">or</span>
-              <button type="button" className="dk-aug" disabled={googleBusy} onClick={() => { setGoogleBusy(true); signInWithGoogle(info.redirect); }}>
+              <span className="or">or</span>
+              <button type="button" className="g glass" disabled={googleBusy} onClick={() => { setGoogleBusy(true); signInWithGoogle(info.redirect); }}>
                 <GoogleMark />
                 {googleBusy ? 'Opening Google…' : 'Continue with Google'}
               </button>
               <span>Have an account? <Link href={loginHref}>Log in</Link></span>
             </>
           ) : (
-            <span className={needs(password) ? '' : 'dk-ok'}>{password ? needs(password) || 'Good.' : 'At least 8 characters, with a capital and a number.'}</span>
+            <span className={needs(password) ? '' : 'ok'}>{password ? needs(password) || 'Good.' : 'At least 8 characters, with a capital and a number.'}</span>
           )}
           <Turnstile ref={turnstile} theme="light" onVerify={setToken} onError={() => setToken(null)} onExpire={() => setToken(null)} />
           <small>

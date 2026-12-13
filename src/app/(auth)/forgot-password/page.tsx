@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { resetPassword } from '@/lib/auth';
 import { ROUTES } from '@/lib/constants';
 import { Turnstile, type TurnstileRef } from '@/components/ui/Turnstile';
-import { AuthDesk, AuthLegal } from '@/components/desk/AuthDesk';
+import { AuthDesk, AuthLegal } from '@/components/r5/auth/AuthDesk';
 
 const needsCaptcha = () => !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && process.env.NODE_ENV !== 'development';
 
@@ -63,13 +63,13 @@ export default function ForgotPasswordPage() {
       pill={
         sent ? (
           <>
-            <span className="dk-tx"><b>Link sent.</b><small>Didn’t come? Send it again.</small></span>
-            <button type="submit" className="dk-btn dk-two">Send it again</button>
+            <span className="tx"><b>Link sent.</b><small>Didn’t come? Send it again.</small></span>
+            <button type="submit" className="btn two">Send it again</button>
           </>
         ) : (
           <>
             <input type="email" inputMode="email" autoComplete="email" placeholder="you@school.edu" aria-label="Email" value={email} onChange={(e) => { setEmail(e.target.value); setError(''); }} />
-            <button type="submit" className="dk-btn" disabled={busy}>{busy ? 'Sending…' : 'Send the link'}</button>
+            <button type="submit" className="btn" disabled={busy}>{busy ? 'Sending…' : 'Send the link'}</button>
           </>
         )
       }

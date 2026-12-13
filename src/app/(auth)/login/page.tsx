@@ -8,7 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { ROUTES } from '@/lib/constants';
 import { Turnstile, type TurnstileRef } from '@/components/ui/Turnstile';
 import { contextCopy, useAuthContext } from '@/components/auth/context';
-import { AuthDesk, AuthLegal, GoogleMark, useLeave } from '@/components/desk/AuthDesk';
+import { AuthDesk, AuthLegal, GoogleMark, useLeave } from '@/components/r5/auth/AuthDesk';
 
 const needsCaptcha = () => !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && process.env.NODE_ENV !== 'development';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -61,17 +61,17 @@ function LogIn() {
     step === 'email' ? (
       <>
         <input type="email" inputMode="email" autoComplete="username" placeholder="you@school.edu" aria-label="Email" value={email} onChange={(e) => { setEmail(e.target.value); setError(''); }} />
-        <button type="submit" className="dk-btn">Continue</button>
+        <button type="submit" className="btn">Continue</button>
       </>
     ) : (
       <>
         <input type="email" autoComplete="username" value={email} readOnly hidden />
-        <button type="button" className="dk-auchip" onClick={() => { setStep('email'); setPassword(''); setError(''); }} title="Change the email">
+        <button type="button" className="who" onClick={() => { setStep('email'); setPassword(''); setError(''); }} title="Change the email">
           {email.trim()}
         </button>
         <input type={show ? 'text' : 'password'} autoComplete="current-password" placeholder="Password" aria-label="Password" value={password} onChange={(e) => { setPassword(e.target.value); setError(''); }} />
-        <button type="button" className="dk-aushow" onClick={() => setShow(!show)} aria-pressed={show}>{show ? 'Hide' : 'Show'}</button>
-        <button type="submit" className="dk-btn" disabled={busy || leaving}>{busy ? 'Logging in…' : copy.login.button}</button>
+        <button type="button" className="show" onClick={() => setShow(!show)} aria-pressed={show}>{show ? 'Hide' : 'Show'}</button>
+        <button type="submit" className="btn" disabled={busy || leaving}>{busy ? 'Logging in…' : copy.login.button}</button>
       </>
     );
 
@@ -90,8 +90,8 @@ function LogIn() {
         <>
           {step === 'email' ? (
             <>
-              <span className="dk-auor">or</span>
-              <button type="button" className="dk-aug" disabled={googleBusy} onClick={() => { setGoogleBusy(true); signInWithGoogle(info.redirect); }}>
+              <span className="or">or</span>
+              <button type="button" className="g glass" disabled={googleBusy} onClick={() => { setGoogleBusy(true); signInWithGoogle(info.redirect); }}>
                 <GoogleMark />
                 {googleBusy ? 'Opening Google…' : 'Continue with Google'}
               </button>

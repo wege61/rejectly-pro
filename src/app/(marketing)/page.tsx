@@ -1,4 +1,4 @@
-import { Home } from "@/components/home/Home";
+import { Home } from "@/components/r5/home/Home";
 
 /*
  * Homepage: the page is the pitch. One resume goes through the product as you scroll.

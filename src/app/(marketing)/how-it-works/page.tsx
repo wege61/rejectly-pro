@@ -1,4 +1,4 @@
-import { How, type CheckGroup } from "@/components/how-it-works/How";
+import { How, type CheckGroup } from "@/components/r5/how/How";
 import { BEFORE_TEXT } from "@/components/marketing/hero/parserLensRows";
 import { calculateDeterministicScore } from "@/lib/ats/deterministicScoring";
 

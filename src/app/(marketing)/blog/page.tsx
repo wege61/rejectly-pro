@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getBlogPosts, getAllCategories, getAllTags } from "@/lib/blog";
 import { BlogListSchema } from "@/components/seo/StructuredData";
-import { GuidesIndex } from "@/components/blog/GuidesIndex";
+import { Guides } from "@/components/r5/guides/Guides";
 import type { GuideListItem } from "@/components/blog/topics";
 
 export const metadata: Metadata = {
@@ -56,7 +56,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
           datePublished: p.published_at || p.created_at,
         }))}
       />
-      <GuidesIndex guides={guides} stuck={params.stuck} filterLabel={filterLabel} />
+      <Guides guides={guides} stuck={params.stuck} filterLabel={filterLabel} />
     </>
   );
 }

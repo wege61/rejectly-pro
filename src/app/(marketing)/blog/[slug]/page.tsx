@@ -10,7 +10,7 @@ import {
   BlogPostingSchema,
   BreadcrumbSchema,
 } from "@/components/seo/StructuredData";
-import { GuideArticle } from "@/components/blog/GuideArticle";
+import { Article } from "@/components/r5/guides/Article";
 import type { GuideListItem } from "@/components/blog/topics";
 import { prepareArticle } from "@/lib/blogArticle";
 import type { BlogPostWithRelations } from "@/types/blog";
@@ -175,7 +175,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           { name: post.title, url: `https://rejectly.pro/blog/${slug}` },
         ]}
       />
-      <GuideArticle
+      <Article
         article={{
           slug: post.slug,
           title: post.title,

@@ -29,7 +29,7 @@ const nextConfig = {
       exclude: ['error', 'warn'],
     } : false,
   },
-  serverExternalPackages: ['pdfjs-dist', 'jsdom', 'isomorphic-dompurify', 'dompurify'],
+  serverExternalPackages: ['pdfjs-dist', 'dompurify'],
   poweredByHeader: false,
 
   // Security Headers

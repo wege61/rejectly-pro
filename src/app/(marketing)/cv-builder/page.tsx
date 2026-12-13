@@ -1,12 +1,11 @@
 "use client";
 
-import { Builder } from "@/components/desk/Builder";
+import { Builder } from "@/components/r5/builder/Builder";
 
 /*
- * The free resume builder: the same page as the app's, opened on an example (Maya Chen, an
- * original person). Type over it or start empty; it saves in this browser. The PDF needs a free
- * account: signup brings the visitor back here and the download starts.
+ * The free resume builder: an empty page with Maya's resume in grey on every line. It saves in
+ * this browser; the PDF is free with no account. Fitting it to a job is the paid step.
  */
 export default function CVBuilderPage() {
-  return <Builder pub />;
+  return <Builder />;
 }

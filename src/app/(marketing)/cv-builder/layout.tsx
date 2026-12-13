@@ -1,8 +1,8 @@
 import { Metadata } from "next";
 
-const TITLE = "Free Resume Builder with a Live ATS Score";
+const TITLE = "Free Resume Builder: PDF with No Account, No Watermark";
 const DESCRIPTION =
-  "Build a one-column resume an ATS can read, with a live score from the same 19 checks as our free ATS scan. Start without an account; a free account saves it and downloads the PDF.";
+  "Write a one-page, one-column resume an ATS can read. Type over the example, or drop in your old resume to fill the page. An ATS check marks every line it would trip on. The PDF is free: no account, no watermark.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -45,9 +45,10 @@ const jsonLd = {
   description: DESCRIPTION,
   featureList: [
     "One-column layout with standard section headings",
-    "Live ATS score from 19 rule-based checks",
-    "Accent colors",
-    "PDF download with a free account",
+    "Always fits one page",
+    "Import an existing PDF or Word resume",
+    "Line-by-line notes on what an ATS would trip on",
+    "Free PDF download with no account and no watermark",
   ],
 };
 

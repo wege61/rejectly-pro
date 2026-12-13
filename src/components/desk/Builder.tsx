@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   Fragment,
   useCallback,
-  useDeferredValue,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -20,31 +19,21 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { track } from "@/lib/analytics";
 import { ROUTES } from "@/lib/constants";
-import { calculateDeterministicScore } from "@/lib/ats/deterministicScoring";
 import { INK, cvLocale, formatDateRange, parseDateForSort, ruleColor } from "@/lib/pdf/cvLayout";
-import { resumeText } from "@/lib/match/resumeText";
 import type { GeneratedCV } from "@/types/cv";
 import { Shell } from "./Shell";
-import { DeskRoot } from "./Desk.styles";
-import { PaperFonts } from "@/components/paper/PaperFix.styles";
-import { Grade, PASS } from "./Paper";
 import { useDeskFit } from "./MatchingView";
 
 /*
  * The builder: no form, no steps. A resume page with pencil lines that say what goes where.
  * Click and type; what you see is the PDF. An ATS reads it as you write: when a line would trip
  * it, a red-pen note appears in the margin, tied to the line, once you've finished the line.
- * Fix it and the note is crossed out; the grade in the corner is re-circled.
+ * Fix it and the note is crossed out. No grade: a page laid out here is always readable, so a
+ * number would only flatter; the notes say what to fix.
  * The same page starts a resume from scratch (/cv/builder), edits one you built (?id=) and
  * edits your fixed resume (?fix=).
  */
 
-type Look = "classic" | "modern" | "compact";
-const LOOKS: { id: Look; label: string; theme: string }[] = [
-  { id: "classic", label: "Classic", theme: INK },
-  { id: "modern", label: "Modern", theme: "#1F4FD8" },
-  { id: "compact", label: "Compact", theme: INK },
-];
 const DRAFT = "rj-builder-draft";
 type Kind = "experience" | "projects" | "leadership" | "education" | "certifications";
 
@@ -62,34 +51,6 @@ export const blankCV = (): GeneratedCV => ({
   themeColor: INK,
   language: "en",
 });
-
-/** The public builder opens on an example: an original person, not anyone real. */
-const SAMPLE: GeneratedCV = {
-  ...blankCV(),
-  contact: { name: "Maya Chen", email: "maya.chen@mail.com", phone: "(555) 014-2290", location: "Lakeside, CA", linkedin: "linkedin.com/in/mayachen" },
-  summary: "Economics graduate who helped build weekly sales reports in Tableau and cleaned 12,000 CRM records. Works in SQL, Python and Excel, and explains numbers to people who don't live in spreadsheets.",
-  education: [{ degree: "B.S. Economics", institution: "Lakeside University", graduationDate: "May 2026", startDate: "" }],
-  experience: [
-    {
-      title: "Data Analyst Intern",
-      company: "Halden Analytics",
-      location: "Lakeside, CA",
-      startDate: "June 2026",
-      endDate: "August 2026",
-      bullets: ["Helped build weekly sales reports in Tableau for a team of 8", "Handled data entry for 12,000 CRM records and flagged duplicates for the sales team"],
-    },
-    {
-      title: "Marketing Society Volunteer",
-      company: "Lakeside University",
-      location: "Lakeside, CA",
-      startDate: "September 2024",
-      endDate: "May 2026",
-      bullets: ["Ran the society's social media accounts and planned the posting calendar"],
-    },
-  ],
-  skills: { technical: ["SQL", "Python", "Tableau", "Excel"], soft: [] },
-};
-const PUBDRAFT = "rj-builder-public";
 
 /** Start and end from one typed field: "June 2026 – August 2026", "2024 to Present", "May 2026". */
 function splitDates(s: string): [string, string] {
@@ -239,22 +200,10 @@ function Ed({
 
 type Source = { kind: "new" } | { kind: "built"; docId: string } | { kind: "fix"; fixId: string };
 
-function useStart(pub: boolean): { cv: GeneratedCV | null; source: Source; missing: boolean; sample: boolean } {
+function useStart(): { cv: GeneratedCV | null; source: Source; missing: boolean } {
   const { user } = useAuth();
-  const [state, setState] = useState<{ cv: GeneratedCV | null; source: Source; missing: boolean; sample: boolean }>({ cv: null, source: { kind: "new" }, missing: false, sample: false });
+  const [state, setState] = useState<{ cv: GeneratedCV | null; source: Source; missing: boolean }>({ cv: null, source: { kind: "new" }, missing: false });
   useEffect(() => {
-    if (pub) {
-      // The free builder: your draft in this browser, or the example.
-      let draft: GeneratedCV | null = null;
-      try {
-        const v = JSON.parse(localStorage.getItem(PUBDRAFT) || "null");
-        draft = v && v.contact ? v : null;
-      } catch {
-        draft = null;
-      }
-      setState({ cv: fill(draft || SAMPLE), source: { kind: "new" }, missing: false, sample: !draft });
-      return;
-    }
     if (!user) return;
     const q = new URLSearchParams(window.location.search);
     const id = q.get("id");
@@ -272,7 +221,7 @@ function useStart(pub: boolean): { cv: GeneratedCV | null; source: Source; missi
       if (fix) {
         const { data } = await supabase.from("optimized_cvs").select("text").eq("id", fix).eq("user_id", user.id).maybeSingle();
         const cv = parse(data?.text);
-        return setState({ cv: cv ? fill(cv) : blankCV(), source: cv ? { kind: "fix", fixId: fix } : { kind: "new" }, missing: !cv, sample: false });
+        return setState({ cv: cv ? fill(cv) : blankCV(), source: cv ? { kind: "fix", fixId: fix } : { kind: "new" }, missing: !cv });
       }
       if (id) {
         const [{ data: doc }, { data: built }] = await Promise.all([
@@ -281,12 +230,12 @@ function useStart(pub: boolean): { cv: GeneratedCV | null; source: Source; missi
         ]);
         // Resumes built before keep their structure in the document itself.
         const cv = parse(built?.text) || parse(doc?.text);
-        return setState({ cv: cv ? fill(cv) : blankCV(), source: cv ? { kind: "built", docId: id } : { kind: "new" }, missing: !cv, sample: false });
+        return setState({ cv: cv ? fill(cv) : blankCV(), source: cv ? { kind: "built", docId: id } : { kind: "new" }, missing: !cv });
       }
       const draft = parse(localStorage.getItem(DRAFT));
-      setState({ cv: draft ? fill(draft) : blankCV(), source: { kind: "new" }, missing: false, sample: false });
+      setState({ cv: draft ? fill(draft) : blankCV(), source: { kind: "new" }, missing: false });
     })();
-  }, [user, pub]);
+  }, [user]);
   return state;
 }
 
@@ -309,41 +258,9 @@ function fill(cv: GeneratedCV): GeneratedCV {
 
 /* ---------------- the page ---------------- */
 
-/** The free builder's frame: the desk without the app around it. */
-function PublicShell({ narrow, pill, children }: { narrow: boolean; pill: ReactNode; children: ReactNode }) {
-  const { user } = useAuth();
-  return (
-    <DeskRoot className={`${narrow ? "dk-narrow" : ""} dk-jobdesk dk-onejob dk-builder dk-pub`}>
-      <PaperFonts />
-      <header className="dk-bar">
-        <Link className="dk-mark" href="/">
-          Rejectly<i aria-hidden="true" />
-        </Link>
-        <span className="dk-pubt">Resume builder · Free</span>
-        <span className="dk-me">
-          {user ? (
-            <Link className="dk-cr" href={ROUTES.APP.DASHBOARD}>
-              Your desk ›
-            </Link>
-          ) : (
-            <Link className="dk-cr" href={`${ROUTES.AUTH.LOGIN}?redirect=${encodeURIComponent(ROUTES.PUBLIC.CV_BUILDER)}`}>
-              Sign in
-            </Link>
-          )}
-        </span>
-      </header>
-      <main className="dk-desk" id="dk-desk">
-        {children}
-      </main>
-      {pill}
-    </DeskRoot>
-  );
-}
-
-export function Builder({ pub = false }: { pub?: boolean }) {
+export function Builder() {
   const router = useRouter();
-  const { user, loading } = useAuth();
-  const start = useStart(pub);
+  const start = useStart();
   const { narrow, pz } = useDeskFit();
   const [cv, setCv] = useState<GeneratedCV | null>(null);
   const [done, setDone] = useState<GeneratedCV | null>(null);
@@ -353,7 +270,6 @@ export function Builder({ pub = false }: { pub?: boolean }) {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
   const [focusNext, setFocusNext] = useState<string | null>(null);
-  const [again, setAgain] = useState(0);
   const [adding, setAdding] = useState(false);
   const workRef = useRef<HTMLDivElement>(null);
   const margRef = useRef<HTMLElement>(null);
@@ -367,17 +283,7 @@ export function Builder({ pub = false }: { pub?: boolean }) {
     }
   }, [start.cv, cv]);
 
-  /* the grade follows every keystroke; the red pen waits for the line to be finished */
-  const live = useDeferredValue(cv);
-  const score = useMemo(() => {
-    if (!live || !live.contact.name.trim()) return null;
-    return calculateDeterministicScore(resumeText(cleanCV(live))).overallScore;
-  }, [live]);
-  const lastScore = useRef<number | null>(null);
-  useEffect(() => {
-    if (score != null && lastScore.current != null && score !== lastScore.current) setAgain((n) => n + 1);
-    lastScore.current = score;
-  }, [score]);
+  /* the red pen waits for the line to be finished */
   const notes = useMemo(() => (done ? notesFor(done) : []), [done]);
   const prevNotes = useRef<Note[]>([]);
   useEffect(() => {
@@ -411,13 +317,13 @@ export function Builder({ pub = false }: { pub?: boolean }) {
     if (!cv || !dirty) return;
     if (source.kind === "new") {
       // A new resume is kept in this browser as you write: nothing to warn about.
-      localStorage.setItem(pub ? PUBDRAFT : DRAFT, JSON.stringify(cv));
+      localStorage.setItem(DRAFT, JSON.stringify(cv));
       return;
     }
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [cv, dirty, source.kind, pub]);
+  }, [cv, dirty, source.kind]);
 
   useLayoutEffect(() => {
     if (!focusNext) return;
@@ -489,14 +395,6 @@ export function Builder({ pub = false }: { pub?: boolean }) {
     };
   }, [narrow, notes, crossed, pz, cv]);
 
-  const look: Look = cv?.themeColor === LOOKS[1].theme ? "modern" : cv?.density === "compact" ? "compact" : "classic";
-  const setLook = (l: Look) =>
-    edit((c) => {
-      c.themeColor = LOOKS.find((x) => x.id === l)!.theme;
-      c.density = l === "compact" ? "compact" : undefined;
-      return c;
-    });
-
   const save = async () => {
     if (!cv) return;
     setBusy("save");
@@ -512,33 +410,10 @@ export function Builder({ pub = false }: { pub?: boolean }) {
     track("resume_built", { kind: source.kind });
     setDirty(false);
     setSaved(true);
-    if (source.kind === "new" && !pub) {
+    if (source.kind === "new") {
       localStorage.removeItem(DRAFT);
       if (body.document?.id) window.history.replaceState({}, "", `/cv/builder?id=${body.document.id}`);
     }
-  };
-  /* the free builder: the PDF needs a free account; signup brings you back and it downloads */
-  const sample = start.sample && !dirty;
-  const askAccount = () => {
-    if (cv) localStorage.setItem(PUBDRAFT, JSON.stringify(cv));
-    window.location.href = `${ROUTES.AUTH.SIGNUP}?redirect=${encodeURIComponent(`${ROUTES.PUBLIC.CV_BUILDER}?download=1`)}`;
-  };
-  const back = useRef(false);
-  useEffect(() => {
-    if (!pub || loading || !user || !cv || back.current) return;
-    if (new URLSearchParams(window.location.search).get("download") !== "1") return;
-    back.current = true;
-    window.history.replaceState({}, "", ROUTES.PUBLIC.CV_BUILDER);
-    save().then(download);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pub, loading, user, cv]);
-  const startEmpty = () => {
-    const b = blankCV();
-    setCv(b);
-    setDone(b);
-    setCrossed({});
-    setDirty(true);
-    setFocusNext("contact.name");
   };
   const download = async () => {
     if (!cv) return;
@@ -548,7 +423,7 @@ export function Builder({ pub = false }: { pub?: boolean }) {
     track("resume_downloaded", { from: "builder" });
   };
 
-  if (!cv) return pub ? <PublicShell narrow={narrow} pill={null}>{null}</PublicShell> : <Shell current="resumes">{null}</Shell>;
+  if (!cv) return <Shell current="resumes">{null}</Shell>;
 
   /* ---------------- writing on the page ---------------- */
   const { L } = cvLocale(cv);
@@ -841,10 +716,7 @@ export function Builder({ pub = false }: { pub?: boolean }) {
 
   const theme = cv.themeColor || INK;
   const page = (
-    <article className={`dk-page dk-bpage ${look === "compact" ? "dk-compact" : ""}`} aria-label="Your resume, on the page">
-      <span className="dk-gbtn" aria-hidden="true" key={again}>
-        <Grade value={score} size="lg" className={score == null ? "dk-pencil" : ""} />
-      </span>
+    <article className={`dk-page dk-bpage ${cv.density === "compact" ? "dk-compact" : ""}`} aria-label="Your resume, on the page">
       <div className="dk-doc dk-bdoc" style={{ "--theme": theme, "--rule": ruleColor(theme) } as CSSProperties}>
         <div className="dk-nm">{field("contact.name", cv.contact.name, "Your name", (c, v) => (c.contact.name = v), { cls: "dk-ename" })}</div>
         <div className="dk-ct" data-k="contact">
@@ -886,9 +758,7 @@ export function Builder({ pub = false }: { pub?: boolean }) {
   /* ---------------- the margin and the pill ---------------- */
   const named = !!cv.contact.name.trim();
   const NUM = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven"];
-  const title = sample ? (
-    "This is Maya's. Make it yours."
-  ) : !named ? (
+  const title = !named ? (
     source.kind === "fix" ? "Your resume, on the page." : "Write on the page."
   ) : hard.length ? (
     hard.length === 1 ? (
@@ -897,13 +767,9 @@ export function Builder({ pub = false }: { pub?: boolean }) {
       `${NUM[Math.min(hard.length, 7)] || hard.length} things an ATS would trip on.`
     )
   ) : (
-    <>
-      <span className={score != null && score >= PASS ? "dk-ok" : ""}>{score}.</span> An ATS reads all of it.
-    </>
+    "Nothing an ATS would trip on."
   );
-  const sub = sample
-    ? "Click any line and type over it. An ATS reads it as you go: the red pen shows where it would trip, and the grade is the same 19 checks as our free scan. No account until you download."
-    : !named
+  const sub = !named
     ? "Click any pencil line and type. An ATS reads it as you go; the red pen tells you where it would trip."
     : hard.length
       ? "Each one is tied to its line. Fix it and the note is crossed out."
@@ -934,39 +800,6 @@ export function Builder({ pub = false }: { pub?: boolean }) {
           </Link>
         </div>
       );
-    if (sample)
-      return (
-        <div className="dk-pane">
-          <span className="dk-tx">
-            <b>Maya&apos;s resume, {score}.</b>
-            <small className="dk-hideP">Type over it, or start from a blank page.</small>
-          </span>
-          <button type="button" className="dk-btn" onClick={startEmpty}>
-            Start empty
-          </button>
-        </div>
-      );
-    if (pub && !named)
-      return (
-        <div className="dk-pane">
-          <span className="dk-tx">
-            <b>Start with your name.</b>
-            <small className="dk-hideP">It saves in this browser as you go.</small>
-          </span>
-        </div>
-      );
-    if (pub && !user)
-      return (
-        <div className="dk-pane">
-          <span className="dk-tx">
-            <b>{hard.length ? `${score ?? "…"} so far.` : `${score ?? "…"}. Ready.`}</b>
-            <small className="dk-hideP">The PDF needs a free account. It keeps your resume too.</small>
-          </span>
-          <button type="button" className="dk-btn" onClick={askAccount}>
-            Download
-          </button>
-        </div>
-      );
     if (!named)
       return (
         <div className="dk-pane">
@@ -985,7 +818,7 @@ export function Builder({ pub = false }: { pub?: boolean }) {
           {error ? (
             <b className="dk-err">{error}</b>
           ) : (
-            <b>{hard.length ? `${score ?? "…"} so far.` : `${score ?? "…"}. Ready.`}</b>
+            <b>{hard.length ? (hard.length === 1 ? "One red note." : `${hard.length} red notes.`) : "Ready."}</b>
           )}
           <small className="dk-hideP">
             {hard.length ? `${hard.length} red ${hard.length === 1 ? "note" : "notes"} ${narrow ? "on the page" : "in the margin"}. Fix them, or save it as it is.` : dirty || source.kind === "new" ? "What you see is the PDF." : "Saved. What you see is the PDF."}
@@ -1000,34 +833,6 @@ export function Builder({ pub = false }: { pub?: boolean }) {
       </div>
     );
   })();
-
-  const looks = (
-    <div className={narrow ? "dk-looksrow" : "dk-looks"} role="group" aria-label="How it looks">
-      {LOOKS.map((l) => (
-        <button key={l.id} type="button" aria-pressed={look === l.id} onClick={() => setLook(l.id)}>
-          <span className={`dk-lpg dk-l-${l.id}`} aria-hidden="true">
-            <i className="dk-lh" />
-            <i />
-            <i className="dk-ls" />
-            <i />
-            <i style={{ width: "80%" }} />
-            <i className="dk-ls" />
-            <i />
-            <i style={{ width: "70%" }} />
-            {l.id === "compact" && (
-              <>
-                <i />
-                <i style={{ width: "60%" }} />
-                <i className="dk-ls" />
-                <i />
-              </>
-            )}
-          </span>
-          {l.label}
-        </button>
-      ))}
-    </div>
-  );
 
   const body = (
       <div className={`dk-one ${narrow ? "dk-n" : ""}`} ref={workRef}>
@@ -1052,9 +857,7 @@ export function Builder({ pub = false }: { pub?: boolean }) {
             </>
           )}
         </aside>
-        {narrow && looks}
         <div className="dk-stk">
-          {!narrow && looks}
           <div className="dk-zoom" style={narrow ? undefined : { zoom: pz }}>
             <div className="dk-front">{page}</div>
           </div>
@@ -1062,11 +865,7 @@ export function Builder({ pub = false }: { pub?: boolean }) {
         <svg className="dk-threads dk-redt" ref={svgRef} aria-hidden="true" />
       </div>
   );
-  return pub ? (
-    <PublicShell narrow={narrow} pill={<div className="dk-pill">{pill}</div>}>
-      {body}
-    </PublicShell>
-  ) : (
+  return (
     <Shell current="resumes" narrow={narrow} back={narrow ? undefined : { href: ROUTES.APP.CV, label: "Resumes" }} className="dk-jobdesk dk-onejob dk-builder" pill={<div className="dk-pill">{pill}</div>}>
       {body}
     </Shell>

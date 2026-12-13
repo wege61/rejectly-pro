@@ -48,13 +48,6 @@
 .doc .add button { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
 .doc .add button:hover { color: var(--ink); }
 
-/* the grade: only once the page is yours */
-.gr { position: absolute; right: 54px; top: 46px; width: 74px; height: 56px; display: grid; place-items: center; font: 700 30px var(--ui); color: var(--pen); opacity: 0; transition: opacity .5s; }
-.gr.ok { color: var(--pass); }
-.gr.on { opacity: 1; }
-.gr svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.gr path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
-
 .under { margin-top: 18px; display: flex; gap: 22px; font-size: 13px; color: var(--ink-3); }
 .under button { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(13,14,16,.2); }
 .under .two { color: var(--pencil); font: 400 17px var(--hand); text-decoration: none; }
@@ -101,13 +94,12 @@ body.over .drop { opacity: 1; }
   .doc .nm { font-size: 1.75em; }
   .doc .r1 { flex-direction: column; gap: 0; }
   .doc .more { opacity: 1; }
-  .gr { right: 10px; top: 14px; transform: scale(.8); }
   .under { padding: 0 6px; }
 }
 @media print {
   @page { size: letter; margin: 0; }
   html, body { background: #fff; }
-  .bar, .pill, .marg, .under, .drop, svg.thr, .doc .more, .doc .add, .gr { display: none !important; }
+  .bar, .pill, .marg, .under, .drop, svg.thr, .doc .more, .doc .add { display: none !important; }
   .bd { display: block; padding: 0; max-width: none; }
   .zoom { width: auto !important; zoom: 1 !important; }
   .doc { box-shadow: none; width: 8.5in; min-height: 11in; }
@@ -170,7 +162,7 @@ body.over .drop { opacity: 1; }
   const f = (key, val, ph, cls, tag) => '<' + (tag || 'span') + ' class="' + (cls || '') + '" contenteditable="plaintext-only" spellcheck="true" data-k="' + key + '" data-ph="' + esc(ph) + '">' + esc(val) + '</' + (tag || 'span') + '>';
   function render(focus) {
     const ex = (arr, i, k) => (arr[i] && arr[i][k]) || HINT[k];
-    let h = '<div class="gr" id="gr"></div>' + f('name', S.name, EX.name, 'nm', 'div') +
+    let h = f('name', S.name, EX.name, 'nm', 'div') +
       '<div class="ct">' + ['email', 'phone', 'city', 'link'].map((k, i) => (i ? '<span class="sep">·</span>' : '') + f(k, S[k], EX[k])).join('') + '</div><div class="rule"></div>';
     h += '<section data-s="edu"><h2>Education</h2>' + S.edu.map((e, i) =>
       '<div class="en"><div class="r1">' + f('edu.' + i + '.school', e.school, ex(EX.edu, i, 'school')) + f('edu.' + i + '.date', e.date, ex(EX.edu, i, 'date'), 'dt') + '</div>' +
@@ -266,9 +258,17 @@ body.over .drop { opacity: 1; }
     const n = [];
     const on = (k, ok, kind, b, s) => { if (!ok) n.push({ k, kind, b, s }); };
     if (S.name.trim()) {
-      on('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.email.trim()), 'pen', 'No email an ATS can find.', 'Recruiters reply to the email on the page.');
-      on('phone', S.phone.trim(), 'pencil', 'A phone number?', 'Most forms ask for one anyway.');
+      on('name', /\S+\s+\S+/.test(S.name.trim()), 'pen', 'Your full name.', 'First and last, the way you sign forms.');
+      on('email', /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(S.email.trim()), 'pen', 'No email an ATS can find.', 'Recruiters reply to the email on the page.');
+      if (!S.phone.trim()) on('phone', false, 'pencil', 'A phone number?', 'Most forms ask for one anyway.');
+      else on('phone', (S.phone.match(/\d/g) || []).length >= 7, 'pen', 'That isn’t a phone number.', 'An ATS reads the digits.');
     }
+    S.edu.forEach((e, i) => {
+      if (!e.school.trim()) return;
+      const k = 'edu.' + i + '.date';
+      if (!e.date.trim()) on(k, false, 'pencil', 'When?', 'The month and year you finish is enough.');
+      else on(k, e.date.split(/\s*[–—-]\s*/).every((x) => DATE.test(x.trim()) || /^expected\b/i.test(x.trim())), 'pen', 'Write it as May 2026.', 'An ATS can’t place a date it can’t read.');
+    });
     const roles = (sec, arr) => arr.forEach((e, i) => {
       if (!(e.title.trim() || e.org.trim())) return;
       const ds = e.dates.split(/\s*[–—-]\s*/).filter(Boolean);
@@ -276,6 +276,7 @@ body.over .drop { opacity: 1; }
       if (e.dates.trim()) on(sec + '.' + i + '.dates', ds.every((x) => DATE.test(x.trim())), 'pen', 'Write it as June 2026.', 'Some ATS read 6/2026 as nothing.');
       e.bullets.forEach((b, j) => {
         const t = b.trim(), k = sec + '.' + i + '.b.' + j; if (!t) return;
+        if (t.split(/\s+/).length < 3) return on(k, false, 'pen', 'Say what you did.', 'A full line: what, for whom, how much.');
         on(k, !WEAK.test(t), 'pen', '“' + t.split(/\s+/).slice(0, t.match(/^responsible for|^worked on|^duties included|^tasked with|^participated in/i) ? 2 : 1).join(' ') + '” hides what you did.', 'Start with what you did: Built, Cleaned, Led.');
         if (!WEAK.test(t)) on(k, !/^(i|my)\b/i.test(t), 'pen', 'Drop the “I”.', 'Every line is about you already.');
         if (!WEAK.test(t) && !/^(i|my)\b/i.test(t)) on(k, /\d/.test(t), 'pencil', 'How many? How much?', 'A number makes a line land.');
@@ -299,17 +300,8 @@ body.over .drop { opacity: 1; }
     shown = live;
     document.querySelectorAll('.doc .flag').forEach((el) => el.classList.remove('flag', 'pencil'));
     shown.forEach((x) => { const el = $('doc').querySelector('[data-k="' + x.k + '"]'); if (el) el.classList.add('flag'), x.kind === 'pencil' && el.classList.add('pencil'); });
-    grade(all);
     margin();
     pill();
-  }
-  function grade(all) {
-    const g = $('gr'); if (!g) return;
-    const mine = filled() && S.exp.some((e) => e.bullets.some((b) => b.trim()));
-    const sc = Math.max(0, 100 - all.reduce((a, x) => a + (x.kind === 'pen' ? 7 : 2), 0));
-    g.classList.toggle('on', mine); g.classList.toggle('ok', sc >= 80);
-    if (g.dataset.v !== String(sc)) { g.dataset.v = sc; g.innerHTML = '<svg><path d="' + Kit.rough.ellipse(37, 28, 40, 26, sc) + '"/></svg>' + sc; }
-    S.score = sc;
   }
   // the margin: each note at the height of its line, never on top of another, with a pen line to it
   const notes = new Map();
@@ -344,7 +336,7 @@ body.over .drop { opacity: 1; }
     if (downloaded) return Kit.pill('dl', '<span class="tx"><b>Downloaded. No account, no watermark.</b><small>Got a job in mind? We’ll fit this resume to it, $2 a job.</small></span><a class="btn" href="login.html#signup">Fit it to a job</a>');
     if (!filled()) return Kit.pill('empty', '<span class="tx"><b>Type over the grey.</b><small>Or bring the resume you have; it fills the page.</small></span><button class="btn two" type="button" id="pchoose">Bring yours</button>');
     const pens = shown.filter((x) => x.kind === 'pen').length;
-    Kit.pill('w' + pens + (S.score || ''), '<span class="tx"><b>' + (pens ? (pens === 1 ? 'One red note.' : pens + ' red notes.') : S.score >= 80 && S.exp.some((e) => e.bullets.some((b) => b.trim())) ? 'An ATS reads all of it.' : 'It saves as you type.') + '</b><small>' + (pens ? 'Fix them, or download it as it is.' : 'The PDF is free. No account.') + '</small></span><button class="btn" type="button" id="dl">Download PDF</button>');
+    Kit.pill('w' + pens, '<span class="tx"><b>' + (pens ? (pens === 1 ? 'One red note.' : pens + ' red notes.') : S.exp.some((e) => e.bullets.some((b) => b.trim())) ? 'Nothing an ATS would trip on.' : 'It saves as you type.') + '</b><small>' + (pens ? 'Fix them, or download it as it is.' : 'The PDF is free. No account.') + '</small></span><button class="btn" type="button" id="dl">Download PDF</button>');
   }
   document.addEventListener('click', (e) => {
     if (e.target.id === 'pchoose') $('file').click();

@@ -173,7 +173,8 @@ export async function getGuideShelfStatic(): Promise<GuideShelfData> {
 }
 
 export async function getBlogPostBySlug(slug: string): Promise<BlogPostWithRelations | null> {
-  const supabase = await createClient();
+  // no cookies: the article page is static (ISR), and reading cookies would make it fail
+  const supabase = createDirectClient(config.supabase.url, config.supabase.anonKey);
 
   const { data, error } = await supabase
     .from('blog_posts')
@@ -199,7 +200,8 @@ export async function getBlogPostBySlug(slug: string): Promise<BlogPostWithRelat
 }
 
 export async function getRelatedPosts(post: BlogPostWithRelations, limit = 3): Promise<BlogPostWithRelations[]> {
-  const supabase = await createClient();
+  // no cookies: the article page is static (ISR), and reading cookies would make it fail
+  const supabase = createDirectClient(config.supabase.url, config.supabase.anonKey);
 
   // Get all published posts except current one
   const { data: allPosts, error } = await supabase
@@ -323,7 +325,8 @@ export async function getAllTags(): Promise<BlogTag[]> {
 }
 
 export async function incrementPostViews(slug: string): Promise<void> {
-  const supabase = await createClient();
+  // no cookies: the article page is static (ISR), and reading cookies would make it fail
+  const supabase = createDirectClient(config.supabase.url, config.supabase.anonKey);
 
   await supabase.rpc('increment_blog_post_views', { post_slug: slug });
 }

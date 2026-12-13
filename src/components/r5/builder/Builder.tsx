@@ -44,8 +44,13 @@ const H = 1123;
 const Root = styled(Shell)`
 .bd { position: relative; max-width: 1240px; margin: 0 auto; padding: 96px 32px 170px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; align-items: start; }
 .marg { position: relative; min-height: 100%; }
-.marg h1 { position: sticky; top: 112px; margin: 18px 0 0; font: 700 34px/1.08 var(--ui); letter-spacing: -.035em; transition: opacity .5s, transform .6s var(--ease); }
-.marg h1.gone { opacity: 0; transform: translateY(-10px); pointer-events: none; }
+.marg .head { padding-top: 18px; }
+.marg h1 { margin: 0 0 16px; font: 700 34px/1.08 var(--ui); letter-spacing: -.035em; animation: b-up .5s var(--ease) both; }
+/* the two things you do to the whole page, under the heading where they're seen */
+.acts { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.acts button { padding: 0; border: 0; background: none; font: 500 15px var(--ui); color: var(--ink-2); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(13,14,16,.22); transition: color .2s, text-decoration-color .2s; }
+.acts button:hover { color: var(--ink); text-decoration-color: currentColor; }
+@keyframes b-up { from { opacity: 0; transform: translateY(6px); } }
 .col { min-width: 0; display: flex; flex-direction: column; align-items: center; }
 .zoom { width: ${W}px; }
 
@@ -79,8 +84,6 @@ const Root = styled(Shell)`
 .doc.filling [contenteditable] { animation: b-fill .5s var(--ease) both; }
 @keyframes b-fill { from { opacity: 0; filter: blur(3px); } }
 
-.under { margin-top: 18px; display: flex; gap: 22px; font-size: 13px; color: var(--ink-3); }
-.under button { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(13,14,16,.2); }
 
 .fn { position: absolute; left: 0; right: 10px; font: 400 18px/1.22 var(--hand); color: var(--pen); transition: top .35s var(--ease), opacity .4s; animation: b-in .45s var(--ease) both; }
 .fn b { display: block; font-weight: 700; }
@@ -106,21 +109,21 @@ svg.thr path.pencil { stroke: var(--pencil); }
 @media (max-width: 999px) {
   .bd { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 88px 20px 160px; }
   .marg { min-height: 0; }
-  .marg h1 { position: static; margin: 4px 0 0; font-size: 28px; }
-  .marg h1.gone { display: none; }
+  .marg .head { padding-top: 4px; }
+  .marg h1 { margin-bottom: 12px; font-size: 28px; }
   .marg .fn, svg.thr { display: none; }
   .doc .flag { text-decoration: underline wavy var(--pen); text-decoration-thickness: 1.3px; text-underline-offset: 3px; text-decoration-skip-ink: none; }
   .doc .flag.pencil { text-decoration-style: dotted; text-decoration-color: var(--pencil); text-decoration-thickness: 1.5px; }
 }
 @media (max-width: 600px) {
   .bd { padding: 80px 12px 150px; }
-  .marg h1 { padding: 0 6px; font-size: 26px; }
+  .marg .head { padding: 0 6px; }
+  .marg h1 { font-size: 26px; }
   .zoom { width: 100% !important; zoom: 1 !important; }
   .doc, .doc[data-d] { width: 100%; min-height: 0; padding: 30px 20px 34px; font-size: 15px; line-height: 1.5; --gap: 18px; }
   .doc .nm { font-size: 1.75em; }
   .doc .r1 { flex-direction: column; gap: 0; }
   .doc .more { opacity: 1; }
-  .under { padding: 0 6px; }
 }
 `;
 
@@ -344,7 +347,8 @@ export function Builder() {
     const mr = mg.getBoundingClientRect();
     const zoom = +(zoomRef.current?.style.zoom || 1) || 1;
     const textLeft = d.getBoundingClientRect().left - base.left + parseFloat(getComputedStyle(d).paddingLeft) * zoom - 10;
-    let floor = 0;
+    const head = mg.querySelector<HTMLElement>(".head");
+    let floor = head ? head.offsetTop + head.offsetHeight + 28 : 0;
     let out = "";
     [...mg.querySelectorAll<HTMLElement>(".fn")]
       .map((el) => ({ el, t: d.querySelector<HTMLElement>(`[data-k="${CSS.escape(el.dataset.to!)}"]`) }))
@@ -716,12 +720,7 @@ export function Builder() {
         </button>
       </>
     ) : !named ? (
-      <>
-        <PillText k="empty" b="Type over the grey." s="Or bring the resume you have; it fills the page." />
-        <button className="btn two" type="button" onClick={() => input.current?.click()}>
-          Bring yours
-        </button>
-      </>
+      <PillText k="empty" b="It saves as you type." s="In this browser. No account." />
     ) : (
       <>
         <PillText
@@ -754,8 +753,20 @@ export function Builder() {
       pill={pill}
     >
       <main className="bd" ref={bdRef}>
-        <aside className="marg" ref={margRef} aria-label="What an ATS would trip on">
-          <h1 className={named ? "gone" : ""}>Write over the grey.</h1>
+        <aside className="marg" ref={margRef} aria-label="Your page, and what an ATS would trip on">
+          <div className="head">
+            {!named && <h1>Write over the grey.</h1>}
+            <div className="acts">
+              <button type="button" onClick={() => input.current?.click()}>
+                Bring your old resume
+              </button>
+              {named && (
+                <button type="button" onClick={startOver}>
+                  Start over
+                </button>
+              )}
+            </div>
+          </div>
           {wide &&
             notes.map(({ n, x }) => (
               <div key={`${x ? "x" : ""}${noteId(n)}`} className={`fn ${n.kind} ${x ? "x" : ""}`} data-to={n.k} role={x ? undefined : "note"}>
@@ -768,16 +779,6 @@ export function Builder() {
           <div className="zoom" ref={zoomRef}>
             {page}
           </div>
-          {named && (
-            <div className="under">
-              <button type="button" onClick={() => input.current?.click()}>
-                Bring your old resume
-              </button>
-              <button type="button" onClick={startOver}>
-                Start over
-              </button>
-            </div>
-          )}
         </div>
         <svg className="thr" ref={thrRef} aria-hidden="true" />
       </main>

@@ -1,5 +1,4 @@
-import { ContactPage } from "@/components/contact/ContactPage";
-import { Footer } from "@/components/ui/Footer";
+import { Contact as ContactPage } from "@/components/r5/contact/Contact";
 
 const schema = {
   "@context": "https://schema.org",
@@ -19,7 +18,6 @@ export default function Contact() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <ContactPage />
-      <Footer />
     </>
   );
 }

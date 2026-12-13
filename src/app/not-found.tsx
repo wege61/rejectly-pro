@@ -1,6 +1,6 @@
 "use client";
 
-import { NotFoundPage } from "@/components/desk/Torn";
+import { NotFound as NotFoundPage } from "@/components/r5/notfound/NotFound";
 
 export default function NotFound() {
   return <NotFoundPage />;

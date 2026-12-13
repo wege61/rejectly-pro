@@ -1,6 +1,5 @@
-import { FaqPage } from "@/components/faq/FaqPage";
+import { Faq } from "@/components/r5/faq/Faq";
 import { ALL_FAQS } from "@/components/faq/content";
-import { Footer } from "@/components/ui/Footer";
 
 const faqJsonLd = {
   "@context": "https://schema.org",
@@ -14,10 +13,9 @@ const faqJsonLd = {
 
 export default function Page() {
   return (
-    <div style={{ minHeight: "100vh", background: "var(--rj-paper)", overflowX: "clip" }}>
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-      <FaqPage />
-      <Footer />
-    </div>
+      <Faq />
+    </>
   );
 }

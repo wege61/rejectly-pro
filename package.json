@@ -75,5 +75,8 @@
     "overrides": {
       "styled-components>postcss": "8.5.28"
     }
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

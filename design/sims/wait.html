@@ -29,7 +29,7 @@
 /* highlighter sweeps: shared words light on both sides while the model reads */
 .post mark.y, .sheet.unlit mark { background-size: 0% 100%; background-repeat: no-repeat; transition: background-size .5s var(--ease); }
 .post mark.y { background-image: linear-gradient(transparent 54%, var(--hl) 54%, var(--hl) 94%, transparent 94%); background-color: transparent; }
-.sheet.unlit mark { background-image: linear-gradient(transparent 52%, rgba(255,225,77,.9) 52%, rgba(255,225,77,.9) 94%, transparent 94%); background-color: transparent; }
+.sheet.unlit mark { background-image: linear-gradient(transparent 52%, rgba(47,123,255,0.27) 52%, rgba(47,123,255,0.27) 94%, transparent 94%); background-color: transparent; }
 .post mark.y.on, .sheet.unlit mark.on { background-size: 100% 100%; }
 .post u.no { background: none; padding: 0; }
 /* the grade waits: a pencil circle, not yet drawn in pen */
@@ -43,7 +43,7 @@
 .sheet.empty .doc i { position: absolute; left: 12px; height: 4px; border-radius: 2px; background: rgba(13,14,16,.1); }
 .sheet.empty .drop b { font: 600 22px/1.2 var(--font-ui); color: var(--ink); letter-spacing: -.02em; }
 .sheet.empty .drop span { font-size: 15px; color: var(--ink-3); max-width: 300px; line-height: 1.45; }
-.sheet.empty.over { background: #fff; outline: 2px solid rgba(13,14,16,.55); box-shadow: 0 0 0 8px rgba(255,225,77,.35); }
+.sheet.empty.over { background: #fff; outline: 2px solid rgba(13,14,16,.55); box-shadow: 0 0 0 8px rgba(47,123,255,0.1); }
 .sheet.empty.over .doc { animation: bob 1s var(--ease) infinite alternate; }
 @keyframes bob { to { transform: translateY(-8px) rotate(-3deg); } }
 .sheet.empty.no { animation: shake .45s var(--ease); outline-color: var(--pen); }

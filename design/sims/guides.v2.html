@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rejectly · Rehberler</title>
+<meta name="claude:search" content="Simulation of a resume guides section: the headline is a sentence you finish, 'I'm stuck on ...', with a blinking caret and a faint suggestion; picking a topic shows a one-sentence answer before the list of guides. An article sits on a single sheet with pencil margin notes, a short-answer box and a 'show it on mine' option. Laptop, tablet and phone views.">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="public.css">
+<style>
+
+/* round 2: the headline is a sentence you finish; the answer comes before the reading. */
+.ask1 { font: 700 84px/1.02 var(--font-ui); letter-spacing: -.045em; margin: 0; }
+.ask1 .typed { color: var(--ink); }
+.ask1 .ghost { color: rgba(13,14,16,.22); }
+.sugs { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 4px 26px; font: 500 21px/1.5 var(--font-ui); letter-spacing: -.01em; }
+.sugs a { color: var(--ink-3); text-decoration: none; cursor: pointer; }
+.sugs a:hover, .sugs a.on { color: var(--ink); text-decoration: underline; text-decoration-color: var(--hl); text-decoration-thickness: 4px; text-underline-offset: 6px; }
+.short1 { margin-top: 44px; max-width: 760px; padding: 26px 30px; background: #fff; box-shadow: var(--sheet-sh); position: relative; animation: rise .5s var(--ease) both; }
+.short1 small { display: block; font-size: 14px; color: var(--ink-3); margin-bottom: 6px; }
+.short1 p { margin: 0; font: 600 26px/1.3 var(--font-ui); letter-spacing: -.02em; }
+.short1 p span { background: linear-gradient(transparent 60%, rgba(255,225,77,.9) 60%, rgba(255,225,77,.9) 94%, transparent 94%); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+.list2 { margin-top: 56px; max-width: 860px; }
+.list2 h3 { margin: 0 0 6px; font: 600 15px var(--font-ui); color: var(--ink-3); }
+.ar { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 24px; padding: 20px 0; border-top: 1px solid rgba(13,14,16,.1); text-decoration: none; color: inherit; cursor: pointer; animation: rise .45s var(--ease) both; }
+.ar b { font: 600 21px/1.32 var(--font-ui); letter-spacing: -.015em; color: var(--ink); text-wrap: pretty; }
+.ar span { grid-column: 1; font-size: 15px; color: var(--ink-3); }
+.ar i { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; font-size: 22px; color: var(--ink-3); transition: transform .2s var(--ease); }
+.ar:hover i { transform: translateX(4px); color: var(--ink); }
+/* article: one sheet, notes in pencil beside it */
+.art2 { display: grid; grid-template-columns: minmax(0,700px) 230px; gap: 40px; justify-content: center; align-items: start; }
+.paper { position: relative; background: #fff; box-shadow: var(--sheet-sh); padding: 70px 76px 76px; }
+.paper .meta { font-size: 14px; color: var(--ink-3); }
+.paper h1 { margin: 12px 0 0; font: 700 46px/1.06 var(--font-ui); letter-spacing: -.04em; text-wrap: balance; }
+.paper .dek { margin: 16px 0 0; font: 400 20px/1.5 var(--font-ui); color: var(--ink-2); }
+.paper h2 { margin: 42px 0 0; font: 700 26px/1.2 var(--font-ui); letter-spacing: -.02em; }
+.paper p { margin: 14px 0 0; font: 400 18px/1.7 var(--font-ui); color: #26282C; }
+.paper .ans { margin: 34px 0 0; padding: 20px 24px; background: rgba(255,225,77,.24); border-radius: 4px; }
+.paper .ans small { display: block; font: 600 14px var(--font-ui); color: var(--ink-2); margin-bottom: 4px; }
+.paper .ans p { margin: 0; font: 500 18px/1.55 var(--font-ui); color: var(--ink); }
+.ex2 { margin: 26px -30px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ex2 > div { padding: 18px 20px 20px; border: 1px solid #ECECE8; background: #FBFBF9; }
+.ex2 > div > small { display: block; margin-bottom: 8px; font: 600 13px var(--font-ui); }
+.ex2 .no small { color: var(--ink-2); } .ex2 .yes small { color: var(--ink-2); }
+.ex2 .made { font: 400 13px/1.6 var(--font-doc); color: #222; display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+.ex2 .made div:first-child { background: #3b2c5a; color: #eee; padding: 8px 10px; font-size: 12px; }
+.ex2 .read { font: 400 12.5px/1.7 var(--font-mono); color: #222; }
+.ex2 .read u { text-decoration: underline wavy var(--pen); text-underline-offset: 3px; text-decoration-skip-ink: none; }
+.whose { margin: 14px -30px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; color: var(--ink-3); }
+.mg2 { position: relative; }
+.mg2 .pn { position: absolute; left: 0; width: 220px; }
+.next2 { margin-top: 48px; padding-top: 22px; border-top: 1px solid rgba(13,14,16,.14); }
+.next2 small { font-size: 14px; color: var(--ink-3); } .next2 b { display: block; margin-top: 4px; font: 600 20px/1.3 var(--font-ui); }
+.pane .left { font-variant-numeric: tabular-nums; }
+.pbar { position: absolute; left: 26px; right: 26px; top: 0; height: 2.5px; border-radius: 2px; background: rgba(13,14,16,.07); overflow: hidden; }
+.pbar i { display: block; height: 100%; background: var(--ink); width: var(--r); }
+/* narrow */
+.app:not([data-dev="desktop"]) .ask1 { font-size: 56px; }
+.app[data-dev="iphone"] .ask1 { font-size: 42px; }
+.app[data-dev="iphone"] .sugs { font-size: 18px; gap: 2px 18px; }
+.app[data-dev="iphone"] .short1 { padding: 20px; } .app[data-dev="iphone"] .short1 p { font-size: 21px; }
+.app[data-dev="iphone"] .ar b { font-size: 18px; }
+.app:not([data-dev="desktop"]) .art2 { grid-template-columns: minmax(0,1fr); }
+.app:not([data-dev="desktop"]) .mg2, .app:not([data-dev="desktop"]) .threads { display: none; }
+.app:not([data-dev="desktop"]) .paper { padding: 48px 40px; }
+.app[data-dev="iphone"] .paper { padding: 32px 20px 40px; margin: 0 -6px; }
+.app[data-dev="iphone"] .paper h1 { font-size: 32px; } .app[data-dev="iphone"] .paper p { font-size: 16.5px; } .app[data-dev="iphone"] .paper .dek { font-size: 18px; }
+.app[data-dev="iphone"] .ex2 { grid-template-columns: 1fr; margin: 22px 0 0; } .app[data-dev="iphone"] .whose { margin: 12px 0 0; flex-wrap: wrap; }
+
+</style></head>
+<body><div class="wrap">
+  <header class="studio">
+    <h1>Rejectly · Rehberler <span>tur 2 · cümleyi bitir, önce cevabı al</span></h1>
+    <div class="controls">
+      <a class="nav prev" href="index.html#gece3" style="text-decoration:none">‹ Rapor</a>
+      <button class="nav prev" id="prev" type="button">‹ Geri</button><span class="dots" id="dots"></span><button class="nav" id="next" type="button">İleri ›</button>
+      <span style="flex:1"></span>
+      <div class="seg" role="group" aria-label="Cihaz"><button data-dev="desktop">MacBook Air</button><button data-dev="ipad">iPad mini</button><button data-dev="iphone">iPhone 16 Pro</button></div>
+    </div>
+    <div class="cap"><div class="n" id="cn">1</div><div class="act" id="ca"></div><h2 id="ch"></h2><p id="cp"></p><p class="try" id="ct"></p></div>
+  </header>
+  <div class="stage" id="stage"><div class="stage-inner" id="stageInner"><div class="device mac" id="device">
+    <div class="chrome"><i></i><i></i><i></i><span id="url">rejectly.pro/blog</span></div><div class="island"></div>
+    <div class="screen" id="screen">
+      <div class="app" lang="en" id="app">
+        <header class="bar mbar">
+          <span class="mark" style="display:block">Rejectly<i></i></span>
+          <nav class="index glass"><a href="#">How it works</a><a href="#">Pricing</a><a href="#" aria-current="page">Guides</a><a href="#">About</a></nav>
+          <span class="rt"><a href="#">Log in</a><a class="cta" href="#">Scan free</a></span>
+        </header>
+        <div class="desk" id="desk"><div class="pg" id="pg"></div></div>
+        <div class="edge" id="edge"></div>
+        <div class="pill glass" id="pill"><div class="pane" id="pane"></div></div>
+      </div>
+    </div>
+  </div></div></div>
+  <section class="notes">
+
+    <h2>Tur 2 <small>cümleyi bitir, önce cevabı al</small></h2>
+    <ol>
+      <li><b>Tur 1'in sorunu:</b> fikir iyiydi ("I'm stuck on my ____.") ama sayfa hâlâ bir blog dizini gibi çalışıyordu: çip satırı, eğik bir "Start here" kartı, 01/02 numaralı liste ve monospace dakika etiketleri.</li>
+      <li><b>Tur 2:</b> başlık gerçekten yazılabilir. İmleç ve soluk öneri ("my format.") iOS'taki tahmini metin gibi. Öneriler çip değil, düz kelimeler.</li>
+      <li><b>Önce cevap:</b> bir dert seçilince önce o derdin tek cümlelik cevabı gelir, sarıyla (sarı = cevap). Liste satırlarında da cevap öne çıkar, rehberin adı altta. Okur tıklamadan öğrenir.</li>
+      <li><b>Makale:</b> tek kâğıt. İçindekiler kutusu ve kenar çubuğu yok. Kalan süre hapın içinde ("4 min left"), ilerleme çubuğu hapın altında ince bir çizgi.</li>
+      <li><b>Kimsede olmayan şey:</b> "Show it on mine". Ücretsiz taramayı kaydettiysen makaledeki örnekler senin CV'nden gösterilir. Rehber, okuru kendi CV'sinin röntgenine götürür.</li>
+    </ol>
+
+  </section>
+</div>
+<script src="simkit.js"></script>
+<script>
+
+var SUG=[['my format','format'],['having no experience','no'],['keywords','kw'],['getting no replies','rep'],['interviews','int']];
+var KW={ans:'Use the words the post uses, but only where you really did the thing.',rows:[
+ ['Underline the nouns in the post. Those are the words a search looks for.','Read a job post like a checklist','7 min'],
+ ['Say what you did in the post’s words. A hidden list of keywords hurts you with people.','Keyword stuffing vs. matching the post','5 min'],
+ ['Hard skills, tools and job titles count most. Soft skills, much less.','Resume keywords, a field guide','8 min'],
+ ['Keep one base resume. Change the skills and the first bullets for each job.','Should you change your resume for every job?','5 min']]};
+var ALL=[['An ATS turns your file into text first. Columns, tables and icons are where it goes wrong.','How an ATS reads your resume, line by line','8 min'],
+ ['One column, standard headings, a common font. Then make it yours.','The resume format that reads cleanly','6 min'],
+ ['Projects, coursework and part-time jobs count. Here is how to write them.','How to get a job without experience','9 min'],
+ ['Usually it’s one of four things, and three of them are on the page.','Why you’re not getting replies','6 min'],
+ ['Seven questions you’ll almost certainly get, answered from your resume.','Your first interview','10 min']];
+function rows(L){ return L.map(function(r,i){ return '<a class="ar" style="animation-delay:'+(i*.05)+'s"><b>'+r[0]+'</b><span>'+r[1]+' · '+r[2]+'</span><i>→</i></a>'; }).join(''); }
+function idx(k){
+  var done=k==='kw';
+  return '<h1 class="ask1"><span class="typed">I’m stuck on '+(done?'keywords.':'')+'</span>'+(done?'':'<i class="car"></i><span class="ghost">my format.</span>')+'</h1>'+
+    '<div class="sugs">'+SUG.map(function(s){ return '<a class="'+(s[1]===k?'on':'')+'">'+s[0]+'</a>'; }).join('')+'</div>'+
+    (done?'<div class="short1"><small>The short answer</small><p><span>'+KW.ans+'</span></p></div><div class="list2"><h3>Four guides on keywords</h3>'+rows(KW.rows)+'</div>'
+         :'<div class="list2"><h3>Or start with these</h3>'+rows(ALL)+'</div>')+'<footer class="foot"><b>Rejectly</b><a>ATS scan</a><a>Job match</a><a>Resume builder</a><a>Pricing</a><a>Guides</a><a>Questions</a><a>About</a><a>Privacy</a><a>Terms</a><span>© 2026 Bulbul Labs LLC</span></footer>';
+}
+function art(part){
+  var top='<span class="meta">My format · 8 min read</span><h1>How an ATS reads your resume, line by line</h1><p class="dek">Before a person reads your resume, software turns it into plain text. Most problems start there.</p>'+
+   '<div class="ans"><small>The short answer</small><p>It reads left to right, top to bottom, as text. Anything that isn’t text, or isn’t in that order, gets lost or scrambled.</p></div>'+
+   '<h2>It turns your file into text</h2><p>An applicant tracking system doesn’t look at your resume the way you do. It pulls the text out of your PDF or Word file <span id="m1">in the order it finds it, line by line across the page.</span> A two-column layout is read across both columns at once.</p>';
+  var mid='<div class="ex2" id="m2"><div class="no"><small>What Maya made</small><div class="made"><div>Contact Me<br>(555) 014-2290<br>maya.chen@mail.com</div><div><b>Profile</b><br>Economics student who loves data.</div></div></div><div class="yes"><small>What an ATS reads</small><div class="read"><u>Contact Me Profile (555) 014-2290 Economics student maya.chen@mail.com who loves data.</u></div></div></div>'+
+   '<div class="whose"><span>Showing Maya’s resume.</span><button class="btn two" type="button">Show it on mine</button></div>'+
+   '<p>Pictures carry no text. <span id="m3">A skills chart, an icon for your phone, a logo for your school:</span> none of them reach the ATS. Write them out.</p>'+
+   '<h2>It looks for headings it knows</h2><p>Next it looks for Experience, Education and Skills. A creative heading like “Where I’ve been” may not be recognised, so the jobs under it may not be read as jobs.</p>';
+  var end='<h2>What to do</h2><p>Use one column and standard headings, and write everything as text. Then check what an ATS actually pulls out of your file. It takes a few seconds.</p><div class="next2"><small>Next in My format</small><b>The resume format that reads cleanly →</b></div>';
+  var body=part===1?top+mid:part===2?top+mid:top+mid+end;
+  return '<div class="art2"><article class="paper" id="pp">'+body+'</article><aside class="mg2" id="mg"><div class="pn" data-to="m1"><b>Like reading a newspaper straight across.</b>Both columns, one line at a time.</div><div class="pn" data-to="m3"><b>The free scan shows you this text</b>for your own file.</div></aside></div><svg class="threads" id="th"></svg>';
+}
+SIM({
+  steps:[
+    {a:'1 · Cümleyi bitir',url:'rejectly.pro/blog',v:'idx',k:'',h:'Başlık yazılabilir bir cümle: "I\'m stuck on |", imleç yanıp söner, soluk bir öneri gösterir: "my format."',p:'Kategori yok, kart yok. Altındaki öneriler düz kelimeler; dokununca cümleyi tamamlar. Yazmak da serbest: arama, cümlenin kendisi. Liste kart değil, cevap: her satır önce tek cümlelik cevabı, altında rehberin adını ve süresini verir.',t:'İleri: "keywords" seç.'},
+    {a:'2 · Önce cevap',url:'rejectly.pro/blog?stuck=keywords',v:'idx',k:'kw',h:'"I\'m stuck on keywords." Önce kâğıt üstünde tek cümlelik kısa cevap, sarıyla; sonra o konudaki dört rehber.',p:'Sarı burada "cevap" demek. Okurun çoğu buradan çıkıp gider ve bu iyi bir şey: aradığını bulmuştur. Kalanlar rehbere girer.',t:'İleri: bir rehber.'},
+    {a:'3 · Rehber',url:'rejectly.pro/blog/how-ats-parses-your-resume',v:'art',part:1,r:'12%',left:'7 min left',h:'Rehber tek bir kâğıt. Kenar çubuğu, içindekiler kutusu, paylaş düğmeleri yok; kurşun kalem notlar kâğıdın yanında.',p:'Kısa cevap en üstte sarı kutuda. Hap ne kadar kaldığını söyler ("7 min left") ve tek bir şey önerir: kendi CV\'ni tara.',t:'İleri: senin CV\'n.'},
+    {a:'4 · Kendi CV\'nde gör',url:'rejectly.pro/blog/how-ats-parses-your-resume',v:'art',part:2,r:'45%',left:'4 min left',h:'Örnekler gerçek CV şeritleri: "What Maya made / What an ATS reads". Altında: "Show it on mine".',p:'Ücretsiz taramayı kaydettiysen (tarayıcında duruyor) örnekler senin CV\'nden gösterilir. Okur bir makaleden kendi CV\'sinin röntgenine geçer. Hiçbir blogda yok.',t:'İleri: sonu.'},
+    {a:'5 · Sonu',url:'rejectly.pro/blog/how-ats-parses-your-resume',v:'art',part:3,r:'96%',left:'Done',h:'Sonda tek bir sonraki rehber, "ilgili yazılar" ızgarası yok.',p:'Hap aynı yerde: "Scan yours". Okuma çubuğu hapın içinde, ince bir çizgi.',t:'Bitti.'}
+  ],
+  render:function(st){ return st.v==='idx'?idx(st.k):art(st.part); },
+  pill:function(st){
+    if(st.v==='idx') return '<span class="tx"><b>36 guides.</b><small>Or skip the reading: see what an ATS reads in yours.</small></span><button class="btn" type="button">Scan free</button>';
+    return '<span class="tx"><b class="left">'+st.left+'</b><small>See it on your own resume, free.</small></span><button class="btn" type="button">Scan yours</button><span class="pbar" style="--r:'+st.r+'"><i></i></span>';
+  },
+  after:function(st,c){
+    if(st.v!=='art') return;
+    if(st.part===2) c.desk.scrollTop=520; if(st.part===3) c.desk.scrollTop=9999;
+    var mg=c.$('mg'); if(!mg||c.narrow()) return; var last=0;
+    mg.querySelectorAll('.pn').forEach(function(n){ var r=c.rel(c.$(n.dataset.to),mg); var y=Math.max(r.y,last); n.style.top=y+'px'; last=y+n.offsetHeight+30; });
+    c.threads('th','.pn[data-to]');
+  }
+});
+
+</script></body></html>

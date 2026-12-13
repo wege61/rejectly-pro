@@ -80,7 +80,7 @@ const Brand = styled.div`
     text-decoration: none;
 
     svg { width: 22px; height: 22px; }
-    small { margin-left: -4px; font: 500 12px var(--rj-mono); letter-spacing: 0; color: var(--rj-ink-3); }
+    small { margin-left: -4px; font: 500 12px var(--rj-font); letter-spacing: 0; color: var(--rj-ink-3); }
     &:hover { color: var(--rj-ink); }
     &:focus-visible { outline: 2px solid var(--rj-ink); outline-offset: 3px; border-radius: 4px; }
   }
@@ -97,20 +97,6 @@ const Brand = styled.div`
     text-wrap: balance;
   }
 
-  .humans {
-    padding: 0 0.08em;
-    margin: 0 -0.04em;
-    border-radius: 0.08em;
-    color: var(--rj-hl-ink);
-    background: linear-gradient(transparent 12%, var(--rj-hl) 12%, var(--rj-hl) 92%, transparent 92%);
-  }
-
-  .bots {
-    font-family: var(--rj-mono);
-    font-size: 0.86em;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
 `;
 
 const Columns = styled.nav`
@@ -264,7 +250,7 @@ export function Footer() {
             Rejectly<small>.pro</small>
           </Link>
           <p>
-            Written for <span className="humans">humans</span>. Readable by <span className="bots">bots</span>.
+            Written for humans. Readable by bots.
           </p>
         </Brand>
 

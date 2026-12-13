@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejectly · Tur 5: bütün sayfalar</title>
+<meta name="claude:search" content="Rejectly round 5 simulation set: every public page (home, how it works, pricing, about, ATS scan, guides, article, role page, questions, contact, legal, login, 404) rebuilt in the scroll-driven homepage style, with hand-drawn pen and pencil marks used only where a person would mark paper.">
+<link rel="stylesheet" href="kit.css">
+<style>
+.top { padding: 18vh 0 6vh; }
+.top .lede { max-width: 700px; }
+.rule { margin-top: 7vh; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; }
+.rule b { display: block; font: 700 20px/1.25 var(--ui); letter-spacing: -.015em; }
+.rule span { display: block; margin-top: 8px; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
+.rule .hand b { font: 700 24px/1.1 var(--hand); color: var(--pen); letter-spacing: 0; }
+.pgs { padding: 6vh 0 12vh; }
+.pg { display: grid; grid-template-columns: 220px minmax(0, 1fr) minmax(0, .9fr); gap: 36px; padding: 28px 0; border-top: 1px solid rgba(13,14,16,.1); text-decoration: none; color: inherit; }
+.pg:hover h3 { text-decoration: underline; }
+.pg h3 { margin: 0; font: 700 26px/1.1 var(--ui); letter-spacing: -.025em; }
+.pg h3 small { display: block; margin-top: 6px; font: 400 14px var(--ui); letter-spacing: 0; color: var(--ink-3); }
+.pg p { margin: 0; color: var(--ink-2); font-size: 16px; line-height: 1.55; }
+.pg .sk { font-size: 15px; color: var(--ink-3); }
+.pg .sk b { color: var(--pen); font-weight: 600; }
+.pg .sk b.no { color: var(--ink-3); }
+.open { padding: 0 0 14vh; max-width: 820px; }
+.open li { margin: 0 0 10px; color: var(--ink-2); }
+@media (max-width: 999px) {
+  .rule { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .pg { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+</style>
+</head>
+<body>
+
+<section class="top wrap">
+  <h1 class="h1">Tur 5: bütün sayfalar.</h1>
+  <p class="lede">Onaylanan ana sayfanın dili (kaydırınca ilerleyen sahneler, paralaks, siyah ritim bandı, cam bar ve hap) ile 12 Aralık gece simülasyonlarının içeriği birleşti. Dashboard dışındaki her sayfa burada. Her sayfa gerçek bir sayfa gibi çalışır: üstteki menüden gezebilir, kaydırabilir, yazabilir, sürükleyebilirsin.</p>
+  <div class="rule">
+    <div class="hand"><b>El yazısı nerede?</b><span>Yalnızca bir insanın kâğıda kalemle işaret koyacağı yerlerde: kırmızı kalem hükümleri, kurşun kalem kenar notları, daireler, oklar, imza. Başlıkta, yasal metinde, SSS’de ve yazı metninde hiç yok.</span></div>
+    <div><b>Kırmızı kalem = hüküm</b><span>Sorun, üstü çizilen yalan, eski not. Kurşun kalem = açıklama: kenar notu, sayım, değişen satır çizgisi.</span></div>
+    <div><b>Mavi yalnız “eşleşme”</b><span>İlan ile özgeçmiş arası eşleşmeler ve arama sonuçları. Başka hiçbir yerde mavi yok.</span></div>
+  </div>
+</section>
+
+<section class="pgs wrap" id="pgs"></section>
+
+<section class="open wrap">
+  <h2 class="h3">Açık kalanlar</h2>
+  <ul>
+    <li>Questions ve Contact sayfaları kodda henüz yok; bu tasarım onaylanınca yapılacak.</li>
+    <li>Blogda kendi kuralımıza aykırı dört başlık var (“get past ATS” gibi). Rehber sayfasında başka adla gösteriliyor; veritabanında yeniden adlandırılması gerekiyor. Ayrıca bazı özetlerde “passes every major ATS” var.</li>
+    <li>“How ATS Parses Your Resume” yazısındaki “98% of Fortune 500” iddiasının kaynağı yok; simülasyonda çıkarıldı, canlı yazıda duruyor.</li>
+    <li>Bazı blog yazıları aynı görseli kullanıyor.</li>
+    <li>Gizlilik politikası hâlâ Clearbit ve Open-Meteo’yu listeliyor; kullanılıyorlar mı, kontrol edilmeli.</li>
+  </ul>
+</section>
+<footer class="foot"></footer>
+
+<script src="kit.js"></script>
+<script>
+const P = [
+  ['home.html', 'Ana sayfa', 'home', 'Onaylanan tur 5. Kaydırmak taramak: kâğıt yükselir, mavi ışın okur, 54, beş not, iş ilanı, 93.', '<b>Notlar artık kırmızı kalem el yazısı</b>, çizgiler yerine elle çizilmiş oklar. Siyah bantta yalanların üstü <b>elle çiziliyor</b>.'],
+  ['how.html', 'How it works', 'how', '19 kontrol tek sayfada: kaydırdıkça her kontrol Maya’nın sayfasında yerini bulur, puan 0’dan 100’e sayar. Sonra eşleşme alıntıları, sonra siyah bantta “Kod / AI kurallarla / Sen”.', '<b>Kurşun kalemle numaralanmış daireler</b> (1–19) sayfanın kenarında. Özetin üstü kurşun kalemle çizili, yanında kenar notu.'],
+  ['pricing.html', 'Pricing', 'pricing', 'Fiş yuvadan basılıyor: 1 iş, 8 iş, 20 iş. Büyük rakam en ucuz yolu söyler. Haptaki +/− ile istediğin sayıyı dene.', '<b>En ucuz satır elle daire içinde</b>, diğerlerinin üstü çizili; yanında el yazısı not (“2 left over. They never expire.”).'],
+  ['about.html', 'About', 'about', 'Dört kibar ret mektubu paralaksla düşer, “why?” belirir, sonra “So we built the thing that does.” Ardından kurucuların mektubu.', '<b>Mektupların üstü kırmızı kalemle çarpı</b>, “why?” el yazısı ve daire içinde. Mektubun kenarında kurşun kalem notlar, <b>el yazısı imza</b>.'],
+  ['ats.html', 'ATS check', '', 'Büyüteç kaydırınca sayfada S çizerek iner; parmak/fareyle sürüklenir. Altında “Now yours.” bırakma alanı, sonra örnek sonuç.', '<b>Sonuçta kırmızı kalem notlar</b> satırlara okla bağlı, 54 elle daire içinde. Büyüteç ve bırakma alanında el yazısı yok.'],
+  ['guides.html', 'Guides', 'guides', '“I’m stuck on …” konular, gerçek kapak görseli yarı hızda kayar, liste ve yanında yapışkan önizleme.', '<b>Seçili konunun altında kurşun kalem çizgi.</b> Başka hiçbir yerde yok.'],
+  ['article.html', 'Yazı', 'guides', 'Kapak görseli sabit ve yarı hızda kayar, kâğıt üstüne biner. Hapta kalan dakika ve ilerleme çubuğu. Maya örneği paragrafın içinde.', '<b>Kenarda kurşun kalem notlar</b>, paragrafa okla bağlı. Yazı metninin kendisi düz.'],
+  ['role.html', 'Rol sayfası', '', 'Tek sayfa, üç geçiş. Notlar gerçek skorlayıcıdan (70 → 83 → 90 → 100). Başlıktaki menüden 6 rol. Sonra işe alımcı araması ve eleme soruları.', '<b>Eski not kırmızıyla çizilir, yenisi daire içine alınır</b>; kazanılan puanlar el yazısı. Değişen satırlar kurşun kalem çizgiyle işaretli.'],
+  ['faq.html', 'Questions', '', 'Başlık soru alanı. Cevaplar büyük, sorular küçük. Yazdıkça süzülür, eşleşen kelime mavi. Cevap yoksa soru mektuba dönüşür, gönderince zarfa girer.', '<b class="no">Cevaplarda el yazısı yok.</b> Yalnız zarftaki adres elle yazılı.'],
+  ['contact.html', 'Contact', '', 'Çizgili bir mektup. Yazdıkça bizde cevabı olan soru yanda belirir. Gönderince zarfa girer.', '<b>“This might answer it.” kurşun kalem notu</b>, mektuba elle çizilmiş okla bağlı. <b>Zarftaki adres elle yazılı</b>, damga yok.'],
+  ['legal.html', 'Privacy ve Terms', '', 'Resmî: gerçek başlık, tarih, yapışkan içindekiler, numaralı bölümler, her biri tek cümlelik özetle başlar.', '<b class="no">El yazısı yok.</b> Yasal metin ciddi kalmalı.'],
+  ['login.html', 'Giriş ve kayıt', '', 'Form yok: cam hap ekranın ortasında, form o. E-posta, sonra aynı hapta şifre (e-posta soldaki küçük etikete döner). Masan ekranın alt kenarından görünüyor; girince hap aşağıdaki yerine iner, masa yukarı kalkar. Kayıt aynı hap: “Free. No card. Credits never expire.”', 'Yalnız <b>son kelimenin altında kurşun kalem çizgi</b> (“back.” / “reads.”).'],
+  ['404.html', '404', '', 'Geri dönen bir mektup, yanında raptiyeyle tutturulmuş bir dedektif kartı (“NO SUCH PAGE?!?!”), kırmızı iple adrese bağlı; ondan da iple “MAYBE GO TO:” kartına, üç çıkış yolu.', '<b>Adresin üstü kırmızı kalemle çizilir</b>; kartta el yazısı ipuçları ve daire içinde “not yours.”']
+];
+document.getElementById('pgs').innerHTML = P.map((p) => '<a class="pg" href="' + p[0] + '"><h3>' + p[1] + '<small>' + p[0] + '</small></h3><p>' + p[3] + '</p><p class="sk">' + p[4] + '</p></a>').join('');
+Kit.chrome('');
+Kit.pill('i', '<span class="tx"><b>13 sayfa.</b><small>Ana sayfadan başla, menüyle gez.</small></span><a class="btn" href="home.html">Ana sayfa</a>');
+Kit.start();
+</script>
+</body>
+</html>

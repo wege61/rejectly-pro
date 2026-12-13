@@ -1,3 +1,4 @@
+import { nameFromResume } from "@/lib/nameFromResume";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { calculateDeterministicScore } from "@/lib/ats/deterministicScoring";
@@ -31,6 +32,7 @@ export async function POST(request: NextRequest) {
   const text = resumeText(cv);
   const score = calculateDeterministicScore(text).overallScore;
   const name = (cv.contact.name || "").trim() || "Resume";
+  await nameFromResume(supabase, user, cv.contact.name);
 
   if (typeof body.fix === "string") {
     const { data, error } = await supabase

@@ -93,7 +93,7 @@ export async function POST(req: Request) {
             const { data: userData } = await supabase.auth.admin.getUserById(userId);
             if (userData?.user?.email && result.periodEnd) {
               const userName = userData.user.user_metadata?.name || 'there';
-              await sendSubscriptionPurchasedEmail(userData.user.email, userName, result.periodEnd);
+              await sendSubscriptionPurchasedEmail(userData.user.email, userName === 'there' ? '' : userName, result.periodEnd, session.amount_total ?? undefined);
             }
           } catch (emailErr) {
             console.error('Failed to send subscription email (non-blocking):', emailErr);
@@ -144,8 +144,10 @@ export async function POST(req: Request) {
             const { data: userData } = await supabase.auth.admin.getUserById(userId);
             if (userData?.user?.email) {
               const userName = userData.user.user_metadata?.name || 'there';
-              const planName = session.metadata?.planName || planType || 'Credit Pack';
-              await sendCreditsPurchasedEmail(userData.user.email, userName, creditsAdded, planName);
+              await sendCreditsPurchasedEmail(userData.user.email, userName === 'there' ? '' : userName, creditsAdded, {
+                amountCents: session.amount_total || 0,
+                left: (existingCredits?.credits ?? 0) + creditsAdded,
+              });
             }
           } catch (emailErr) {
             console.error('Failed to send credits email (non-blocking):', emailErr);

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejectly · About</title>
+<meta name="claude:search" content="Rejectly about page simulation: polite rejection slips struck out in red pen, then the founders letter with a handwritten signature.">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* the pile of polite noes */
+.pile .stage { position: relative; height: 100%; }
+.pile h1 { position: absolute; left: 0; right: 0; top: 15vh; padding: 0 32px; text-align: center; z-index: 3; }
+.pile h1 .l2 { display: block; color: var(--ink); }
+.slips { position: absolute; left: 50%; top: 54%; width: 0; height: 0; }
+.slip { position: absolute; width: 330px; padding: 18px 20px 20px; margin: -90px 0 0 -165px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 24px 44px -26px rgba(30,25,15,.5); font: 400 14px/1.5 var(--ui); color: #3a3c41; will-change: transform; }
+.slip small { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 12px; color: var(--ink-3); }
+.slip svg.mk { z-index: 2; }
+.why { position: absolute; z-index: 4; font: 700 clamp(60px, 7vw, 104px)/1 var(--hand); color: var(--pen); opacity: 0; will-change: transform, opacity; }
+.why svg { position: absolute; left: -30%; top: -30%; width: 160%; height: 160%; overflow: visible; }
+.so { position: absolute; left: 0; right: 0; bottom: 15vh; text-align: center; padding: 0 24px; opacity: 0; }
+.so b { display: block; font: 700 clamp(30px, 3.6vw, 52px)/1.05 var(--ui); letter-spacing: -.04em; }
+.so span { display: block; margin: 12px auto 0; max-width: 560px; font-size: 19px; color: var(--ink-2); }
+
+/* the letter we wished we'd gotten */
+.lt { padding: 16vh 0 10vh; }
+.lt .head { max-width: 640px; }
+.lgrid { margin-top: 9vh; display: grid; grid-template-columns: 240px minmax(0, 660px) minmax(0, 1fr); gap: 40px; align-items: start; }
+.letter { grid-column: 2; padding: 64px 70px 70px; background: #fff; box-shadow: var(--sheet-sh); font: 400 18px/1.7 var(--ui); color: #26282c; }
+.letter .from { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink-3); margin-bottom: 36px; }
+.letter p { margin: 0 0 18px; }
+.letter .sig { margin-top: 30px; font: 700 34px/1 var(--hand); color: var(--ink); transform: rotate(-3deg); transform-origin: 0 50%; }
+.letter .sig small { display: block; margin-top: 8px; font: 400 14px var(--ui); color: var(--ink-3); transform: rotate(3deg); }
+.margin { grid-column: 1; grid-row: 1; position: relative; }
+.margin .pc { position: absolute; right: 0; width: 220px; text-align: right; }
+.end { padding: 6vh 0 12vh; text-align: center; }
+.end p { margin: 0 auto; max-width: 560px; color: var(--ink-2); }
+
+@media (max-width: 999px) {
+  .slip { width: 270px; margin: -80px 0 0 -135px; font-size: 13px; }
+  .lgrid { grid-template-columns: minmax(0, 1fr); }
+  .letter { grid-column: 1; padding: 36px 28px; font-size: 17px; }
+  .margin { display: none; }
+  .letter .inl { display: block; margin: -6px 0 18px; }
+}
+@media (min-width: 1000px) { .letter .inl { display: none; } }
+</style>
+</head>
+<body>
+
+<section class="scene pile" id="pile">
+  <div class="stick">
+    <div class="stage">
+      <h1 class="h2" id="hd">Every no was polite.<span class="l2">None of them said why.</span></h1>
+      <div class="slips" id="slips"></div>
+      <div class="why" id="why">why?</div>
+      <div class="so" id="so"><b>So we built the thing that does.</b><span>Rejectly shows you what an applicant tracking system reads in your resume, and what to fix before you send it.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="lt wrap">
+  <div class="head">
+    <h2 class="h2">The letter we wished we’d gotten.</h2>
+    <p class="lede">From the two people who build Rejectly.</p>
+  </div>
+  <div class="lgrid">
+    <div class="margin" id="margin">
+      <div class="pc" data-to="l2"><b>Code where it can be.</b>The scan is 19 rules: same file, same answers.</div>
+      <div class="pc" data-to="l3"><b>Nothing invented.</b>Every number on your resume is one you gave us.</div>
+      <div class="pc" data-to="l4"><b>A person reads it.</b>hello@rejectly.pro goes to us, not a bot.</div>
+    </div>
+    <article class="letter" id="letter">
+      <div class="from"><span>Rejectly, Bulbul Labs LLC</span><span>hello@rejectly.pro</span></div>
+      <p>Dear applicant,</p>
+      <p>We applied for jobs, and so did our friends. Resume after resume went out. Most came back with nothing at all; the rest with the same polite no, a few days later. No one could tell us why.</p>
+      <p id="l2">Part of the answer, we learned, is that before a person reads your resume, an applicant tracking system turns it into text. If that text comes out wrong, a person may never see what you did.</p>
+      <p class="inl pc"><b>Code where it can be.</b>The scan is 19 rules: same file, same answers.</p>
+      <p id="l3">Rejectly is the tool we wished we’d had. It shows you the text an ATS pulls from your resume, checks it, and helps you rewrite it for the job you want, without making anything up.</p>
+      <p class="inl pc"><b>Nothing invented.</b>Every number on your resume is one you gave us.</p>
+      <p id="l4">We’re a small, independent team. We build Rejectly ourselves, from the scoring rules to the words on this page. When you write to us, we read it.</p>
+      <p class="inl pc"><b>A person reads it.</b>hello@rejectly.pro goes to us, not a bot.</p>
+      <div class="sig">Ege &amp; Alptekin<small>Rejectly</small></div>
+    </article>
+  </div>
+</section>
+
+<section class="end wrap"><p>Rejectly is made by Bulbul Labs LLC. Write to <b>hello@rejectly.pro</b>.</p></section>
+<footer class="foot"></footer>
+
+<script src="kit.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const SL = [
+    { r: -6, x: -330, y: 10, d: 'Mar 3', t: 'Thank you for your interest in the position. After careful consideration, we have decided to move forward with other candidates.' },
+    { r: 4, x: 300, y: -30, d: 'Mar 11', t: 'We received a large number of qualified applications, and unfortunately we will not be moving forward with yours at this time.' },
+    { r: -2, x: -70, y: 70, d: 'Mar 19', t: 'Your application was not selected for further consideration. We wish you the best of luck in your search.' },
+    { r: 7, x: 150, y: 120, d: 'Apr 2', t: 'Unfortunately, we have decided not to proceed. We will keep your resume on file.' }
+  ];
+  $('slips').innerHTML = SL.map((s) => '<div class="slip"><small><span>Re: Your application</span><span>' + s.d + '</span></small>' + s.t + '</div>').join('');
+  const slips = [...document.querySelectorAll('.slip')];
+  // the pen crosses each slip out, line by line
+  function marks() {
+    slips.forEach((el, i) => {
+      let svg = el.querySelector('svg');
+      if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'mk'); el.appendChild(svg); }
+      const w = el.offsetWidth, h = el.offsetHeight;
+      svg.innerHTML = '<path class="pen" stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="' + Kit.rough.line(14, 34, w - 14, h - 14, i * 9 + 4, .04) + '"/>' +
+        '<path class="pen" stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="' + Kit.rough.line(w - 18, 30, 18, h - 18, i * 9 + 7, .03) + '"/>';
+    });
+    const why = $('why');
+    if (!why.querySelector('svg')) why.insertAdjacentHTML('beforeend', '<svg class="mk" aria-hidden="true"><path class="pen" stroke-width="4" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>');
+    const w = why.offsetWidth, h = why.offsetHeight;
+    why.querySelector('path').setAttribute('d', Kit.rough.ellipse(w * .8, h * .8, w * .62, h * .62, 5));
+  }
+  Kit.scene($('pile'), 3, (p) => {
+    const narrow = innerWidth < 1000, sc = narrow ? Math.min(.62, (innerWidth - 250) / 500) : 1;
+    slips.forEach((el, i) => {
+      // each slip falls at its own speed: the nearer it is, the faster it moves
+      const a = Kit.out(Kit.K(p, i * .06, .3 + i * .06)), s = SL[i];
+      const fy = (1 - a) * (innerHeight * (.6 + i * .18)), drift = -p * (40 + i * 30);
+      el.style.transform = 'translate(' + s.x * sc + 'px,' + (s.y * sc + fy + drift) + 'px) rotate(' + (s.r + (1 - a) * (i % 2 ? 12 : -12)) + 'deg) scale(' + (narrow ? .9 : 1) + ')';
+      el.style.opacity = a;
+      el.querySelectorAll('path').forEach((pt, j) => (pt.style.strokeDashoffset = 1 - Kit.out(Kit.K(p, .38 + i * .07 + j * .03, .46 + i * .07 + j * .03))));
+    });
+    const why = $('why'), wa = Kit.K(p, .7, .78);
+    why.style.opacity = wa;
+    why.style.left = (innerWidth / 2 + (narrow ? 40 : 250)) + 'px'; why.style.top = (innerHeight * (narrow ? .36 : .3)) + 'px';
+    why.style.transform = 'rotate(-8deg) translateY(' + (1 - wa) * 20 + 'px)';
+    why.querySelector('path').style.strokeDashoffset = 1 - Kit.out(Kit.K(p, .76, .88));
+    $('hd').style.opacity = 1 - Kit.K(p, .84, .92);
+    $('hd').style.transform = 'translateY(' + (-p * 60) + 'px)';
+    const so = Kit.K(p, .88, .98);
+    $('so').style.opacity = so; $('so').style.transform = 'translateY(' + (1 - so) * 30 + 'px)';
+    $('slips').style.opacity = 1 - Kit.K(p, .88, .98) * .75;
+    Kit.pill(p < .85 ? 'a' : 'b', p < .85
+      ? '<span class="tx"><b>Four polite noes.</b><small>Not one of them said why.</small></span><a class="btn" href="ats.html">Scan free</a>'
+      : '<span class="tx"><b>See what an ATS reads in yours.</b><small>19 checks, free, no account.</small></span><a class="btn" href="ats.html">Scan free</a>');
+  });
+  // pencil notes in the letter's margin, each with an arrow to its paragraph
+  function margin() {
+    if (innerWidth < 1000) return;
+    const m = $('margin'), mr = m.getBoundingClientRect();
+    let last = 0;
+    m.querySelectorAll('.pc').forEach((n) => {
+      const t = $(n.dataset.to), y = Math.max(t.getBoundingClientRect().top - mr.top, last);
+      n.style.top = y + 'px'; last = y + n.offsetHeight + 24;
+    });
+  }
+  Kit.chrome('about');
+  marks(); margin();
+  document.querySelectorAll('#margin .pc').forEach((n, i) => Kit.mark(n.querySelector('b'), 'arrow', { to: $(n.dataset.to), cls: 'pencil', w: 1.8, tx: -10, ty: 14, bend: -.15, seed: i + 3, at: .7 }));
+  Kit.fit(() => { marks(); margin(); });
+  Kit.start();
+}
+</script>
+</body>
+</html>

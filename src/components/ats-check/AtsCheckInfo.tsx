@@ -49,7 +49,7 @@ const In = styled.div<{ $faq?: boolean }>`
     .head { position: sticky; top: 100px; }
   }
 
-  .eyebrow { margin: 0; font: 500 11.5px/1.3 var(--rj-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--rj-ink-2); }
+  .eyebrow { margin: 0; font: 500 11.5px/1.3 var(--rj-font); color: var(--rj-ink-2); }
   h2 { margin: 12px 0 0; color: var(--rj-ink); font-size: clamp(30px, 7.6vw, 48px); font-weight: 700; line-height: 1.05; letter-spacing: -0.04em; text-wrap: balance; }
   .lede { margin: 12px 0 0; max-width: 34em; font-size: 16.5px; line-height: 1.55; color: var(--rj-ink-2); }
 `;
@@ -74,7 +74,7 @@ const Steps = styled.ol`
     background: var(--rj-surface);
     box-shadow: 0 0 0 1px var(--rj-line);
 
-    &::before { content: counter(ac-step, decimal-leading-zero); font: 600 11px var(--rj-mono); color: var(--rj-ink-3); }
+    &::before { content: counter(ac-step); font: 600 11px var(--rj-font); color: var(--rj-ink-3); }
   }
   b { font-size: 16.5px; letter-spacing: -0.015em; }
   span { font-size: 14.5px; line-height: 1.5; color: var(--rj-ink-2); }
@@ -89,7 +89,7 @@ const Grid = styled.div`
 
   section { padding: 18px; border-radius: 20px; background: var(--rj-surface); box-shadow: 0 0 0 1px var(--rj-line); }
   h3 { margin: 0 0 10px; color: var(--rj-ink); display: flex; justify-content: space-between; align-items: baseline; font-size: 15.5px; }
-  h3 span, li span { font: 600 12px var(--rj-mono); color: var(--rj-ink-3); }
+  h3 span, li span { font: 600 12px var(--rj-font); color: var(--rj-ink-3); }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
   li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; font-size: 13.5px; line-height: 1.4; color: var(--rj-ink-2); }
   li span { font-size: 11.5px; line-height: 1.6; }

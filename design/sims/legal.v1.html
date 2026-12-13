@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rejectly · Gizlilik ve şartlar</title>
+<meta name="claude:search" content="Simulation of a privacy policy and terms page where each section's one-line summary is highlighted in yellow; a toggle collapses the detail so the whole policy reads in a minute, and the list of data processors is shown as a receipt. Laptop, tablet and phone views.">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="public.v1.css">
+<style>
+
+.lg { display: grid; grid-template-columns: 220px minmax(0,760px); gap: 56px; justify-content: center; align-items: start; }
+.lg .side { position: sticky; top: 100px; padding-top: 8px; }
+.lg .side .h1 { font-size: 44px; }
+.lg .side p { margin: 16px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink-3); }
+.lg .side p b { color: var(--ink); font-weight: 600; }
+.lg .side .upd { margin-top: 22px; font: 500 12.5px var(--font-mono); color: var(--ink-3); }
+.lg .ftabs { margin-bottom: -1px; position: relative; z-index: 1; }
+.lpaper { position: relative; background: #fff; box-shadow: var(--sheet-sh); padding: 50px 64px 60px; counter-reset: s; }
+.ls { padding: 22px 0 20px; border-bottom: 1px solid #F0F0EE; display: grid; grid-template-columns: 44px minmax(0,1fr); }
+.ls:last-child { border-bottom: 0; }
+.ls::before { counter-increment: s; content: counter(s); font: 500 14px var(--font-mono); color: var(--ink-3); padding-top: 3px; }
+.ls h3 { margin: 0; font: 600 15px var(--font-ui); color: var(--ink-3); letter-spacing: 0; }
+.ls .sh { margin: 6px 0 0; font: 500 19px/1.45 var(--font-ui); color: var(--ink); letter-spacing: -.01em; }
+.ls .sh span { background: linear-gradient(transparent 58%, rgba(255,225,77,.85) 58%, rgba(255,225,77,.85) 94%, transparent 94%); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.ls .bd { margin-top: 12px; font: 400 15px/1.65 var(--font-ui); color: var(--ink-2); max-height: 600px; overflow: hidden; transition: max-height .5s var(--ease), opacity .3s, margin .4s; }
+.lpaper.yel .ls { padding: 14px 0; border-bottom-color: transparent; }
+.lpaper.yel .ls h3 { display: none; }
+.lpaper.yel .ls .bd { max-height: 0; opacity: 0; margin: 0; }
+.lpaper.yel .ls .sh { margin: 0; }
+/* the processor list, as a receipt */
+.rcpt { margin: 6px 0 4px; max-width: 460px; padding: 22px 24px 18px; background: #FBFBF8; border: 1px solid #ECECE8; font: 400 13px/1.9 var(--font-mono); color: #333; position: relative; }
+.rcpt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 8px; background: linear-gradient(-45deg, transparent 5px, #FBFBF8 0) 0 0 / 10px 8px repeat-x, linear-gradient(45deg, transparent 5px, #FBFBF8 0) 0 0 / 10px 8px repeat-x; }
+.rcpt .hd { text-align: center; font-weight: 600; letter-spacing: .14em; margin-bottom: 8px; }
+.rcpt .r { display: flex; gap: 8px; } .rcpt .r b { font-weight: 600; } .rcpt .r i { flex: 1; border-bottom: 1px dotted #BBB; margin-bottom: 7px; } .rcpt .r span { text-align: right; color: #555; }
+.rcpt .tt { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #BBB; display: flex; justify-content: space-between; font-weight: 600; }
+.segp { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(13,14,16,.07); }
+.segp button { border: 0; background: none; padding: 9px 16px; border-radius: 999px; font: 500 14px var(--font-ui); color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.segp button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(13,14,16,.16); }
+.segp button small { margin-left: 6px; font: 500 12px var(--font-mono); opacity: .6; }
+.app:not([data-dev="desktop"]) .lg { grid-template-columns: minmax(0,1fr); gap: 24px; }
+.app:not([data-dev="desktop"]) .lg .side { position: static; }
+.app[data-dev="iphone"] .lpaper { padding: 26px 20px 34px; }
+.app[data-dev="iphone"] .rcpt { padding: 18px 14px; font-size: 12px; } .app[data-dev="iphone"] .rcpt .r { display: grid; grid-template-columns: 1fr; gap: 0; margin-bottom: 6px; line-height: 1.5; } .app[data-dev="iphone"] .rcpt .r i { display: none; } .app[data-dev="iphone"] .rcpt .r span { text-align: left; }
+.app[data-dev="iphone"] .ls { grid-template-columns: 28px minmax(0,1fr); }
+.app[data-dev="iphone"] .ls .sh { font-size: 17px; }
+.app[data-dev="iphone"] .segp button { padding: 8px 12px; font-size: 13px; } .app[data-dev="iphone"] .segp button small { display: none; }
+.app[data-dev="iphone"] .lg .side .h1 { font-size: 36px; }
+
+</style></head>
+<body><div class="wrap">
+  <header class="studio">
+    <h1>Rejectly · Gizlilik ve şartlar <span>"Privacy, in yellow.": sarı satırlar bir dakikada bütün politika</span></h1>
+    <div class="controls">
+      <a class="nav prev" href="index.html#gece3" style="text-decoration:none">‹ Rapor</a>
+      <button class="nav prev" id="prev" type="button">‹ Geri</button><span class="dots" id="dots"></span><button class="nav" id="next" type="button">İleri ›</button>
+      <span style="flex:1"></span>
+      <div class="seg" role="group" aria-label="Cihaz"><button data-dev="desktop">MacBook Air</button><button data-dev="ipad">iPad mini</button><button data-dev="iphone">iPhone 16 Pro</button></div>
+    </div>
+    <div class="cap"><div class="n" id="cn">1</div><div class="act" id="ca"></div><h2 id="ch"></h2><p id="cp"></p><p class="try" id="ct"></p></div>
+  </header>
+  <div class="stage" id="stage"><div class="stage-inner" id="stageInner"><div class="device mac" id="device">
+    <div class="chrome"><i></i><i></i><i></i><span id="url">rejectly.pro/privacy</span></div><div class="island"></div>
+    <div class="screen" id="screen">
+      <div class="app" lang="en" id="app">
+        <header class="bar mbar">
+          <span class="mark" style="display:block">Rejectly<i></i></span>
+          <nav class="index glass"><a href="#">How it works</a><a href="#">Pricing</a><a href="#">Guides</a><a href="#">About</a></nav>
+          <span class="rt"><a href="#">Log in</a><a class="cta" href="#">Scan free</a></span>
+        </header>
+        <div class="desk" id="desk"><div class="pg" id="pg"></div></div>
+        <div class="edge" id="edge"></div>
+        <div class="pill glass" id="pill"><div class="pane" id="pane"></div></div>
+      </div>
+    </div>
+  </div></div></div>
+  <section class="notes">
+
+    <h2>Fikir <small>hukuk metni, fosforlu kalemle</small></h2>
+    <ol>
+      <li><b>Bugün:</b> /privacy ve /terms okunur hâle getirildi (her bölümde "In short"). İyi bir temel; ama hâlâ uzun bir sayfa.</li>
+      <li><b>Yeni:</b> "Privacy, in yellow." Her bölümün kısa satırı sarı kalemle çizilmiş. Haptaki anahtar "Just the yellow · 1 min" ile ayrıntılar katlanır: politika 13 cümleye, şartlar 14 cümleye iner. Hukuki metin aynen kalır, sadece katlanır.</li>
+      <li><b>Fiş:</b> veri işleyen şirketler bir fiş gibi; en alt satır "Sold to advertisers ... 0". Esprili ama doğru (politika zaten "never to sell" diyor).</li>
+      <li><b>Bulgu:</b> canlı gizlilik metni (1) Clearbit ve Open-Meteo/OpenStreetMap'i listeliyor ama bunlar yalnızca artık hiçbir yerden çağrılmayan eski oluşturucu formlarında; (2) "your report is ready" ve "free report follow-up" e-postalarından bahsediyor, ikisi de bu hafta kaldırıldı. Metin güncellenmeli (raporda).</li>
+    </ol>
+
+  </section>
+</div>
+<script src="simkit.js"></script>
+<script>
+
+var P=[["Who we are", "Bulbul Labs LLC runs Rejectly.pro and is responsible for your data.", "Rejectly.pro is operated by Bulbul Labs LLC, a Wyoming limited liability company. We decide how your personal data is used, which makes us its controller under laws like the GDPR. This policy covers the website and everything you do on it."], ["What we collect", "Your account details, the resumes and job posts you give us, payment status, and basic usage data.", "Your name, email and password when you sign up; passwords are stored hashed by our sign-in provider. The files and text you upload or paste, and the reports, rewrites and letters we make from them. For the free scan, the text of your file only for as long as the scan takes. Stripe collects your card details; we receive what you bought and the payment status, never your full card number."], ["How we use it", "To run the Service, take payments, keep it safe and make it better. Never to sell, never for ads.", "To scan and score resumes, match them to job posts, and write what you ask for. To manage your account and payments, and answer you when you write. To send emails about your account: a welcome email and receipts. We don\u2019t sell your personal data, we don\u2019t share it for advertising, and we don\u2019t use your resumes to train AI models."], ["AI processing", "Resume and job text goes to OpenAI to produce results. OpenAI doesn\u2019t train on it.", "To produce scores, rewrites, cover letters and interview prep, we send the relevant text to OpenAI through its API. Under OpenAI\u2019s API policy, data sent through the API isn\u2019t used to train its models. OpenAI may keep it for a limited time to monitor for abuse."], ["Who else handles your data", "Only the companies that run parts of the Service for us. Here\u2019s the full list.", "RECEIPT"], ["Cookies and browser storage", "Sign-in cookies, Google Analytics cookies, and a few settings saved in your browser.", "Sign-in cookies keep you logged in. Google Analytics sets cookies to count visits. The resume builder and your saved free scan are kept in your browser\u2019s storage until you clear it."], ["How long we keep it", "Until you delete your account. Payment records are kept as long as the law requires.", "Deleting your account removes your profile, reports and every file you uploaded or generated. Payment records stay with Stripe and with us for as long as tax law requires."], ["Security", "Data is encrypted in transit and stored with established providers. No system is perfect.", "Data is encrypted in transit and at rest with our database provider. Access is limited to the people who need it to run the Service."], ["Your rights", "You can see, fix, export or delete your data. Ask at privacy@rejectly.pro; we answer within 30 days.", "Depending on where you live, you can ask for a copy of your data, correct it, delete it, or object to a use. Most of this you can do yourself from Settings."], ["Where your data goes", "We\u2019re based in the US, and our providers process data in the US and other countries.", "Where data leaves your country, we rely on our providers\u2019 standard contractual clauses."], ["Children", "The Service is for people 16 and older.", "We don\u2019t knowingly collect data from anyone younger. If you think we have, write to us and we\u2019ll delete it."], ["Changes to this policy", "We post changes here. If a change affects how we use your data, we email you first.", "The date at the top tells you when this policy last changed."], ["Contact", "Privacy questions and requests: privacy@rejectly.pro.", "Bulbul Labs LLC, Wyoming, USA."]], T=[["Who we are", "Rejectly.pro is run by Bulbul Labs LLC. Using it means you accept these terms.", ""], ["Your account", "Be 16 or older, use real details, keep one account and keep it secure.", ""], ["Free tools", "The ATS scan and the job match demo are free. Some need no account.", ""], ["Credits, Pro and payments", "One credit, one run. Credits never expire. Pro is $12 a month for up to 150 runs and renews until you cancel.", ""], ["Refunds", "Untouched credit packs, within 14 days. Write to hello@rejectly.pro.", ""], ["Acceptable use and fair use", "Use it for your own job search, lawfully. No bots, no shared accounts, no reselling.", ""], ["Your content", "Your resume stays yours. We use it only to run the Service.", ""], ["AI suggestions", "AI suggestions are drafts. Keep only what\u2019s true; you\u2019re responsible for what you send.", ""], ["Our intellectual property", "The Service, its design and its code belong to us.", ""], ["No guarantees", "We can\u2019t promise interviews or jobs, and the Service is provided as is.", ""], ["Limits on our liability", "If something goes wrong, our liability is capped at what you paid us in the last 12 months, or $50.", ""], ["If someone makes a claim against us because of you", "If your content or a breach of these terms gets us sued, you cover our reasonable costs.", ""], ["Ending your account", "You can delete your account anytime. If we close one, we tell you, and unused credits are protected.", ""], ["Disputes and governing law", "Talk to us first. Wyoming law applies, and your local consumer rights stay.", ""]], R=[["Supabase", "Database, sign-in, file storage"], ["OpenAI", "AI processing"], ["Stripe", "Payments"], ["Resend", "Our emails, and contact messages"], ["Vercel", "Hosting the website"], ["Google Analytics", "Usage analytics"], ["Microsoft", "Previewing a Word file you open"]];
+function receipt(){ return '<div class="rcpt"><div class="hd">WHO HANDLES YOUR DATA</div>'+R.map(function(r){ return '<div class="r"><b>'+r[0]+'</b><i></i><span>'+r[1]+'</span></div>'; }).join('')+'<div class="tt"><span>Sold to advertisers</span><span>0</span></div></div><p style="margin:16px 0 0">We may also disclose data when the law requires it, or as part of a sale or merger of Rejectly.pro, in which case this policy keeps applying.</p>'; }
+function doc(list,yel,open){ return '<div class="lpaper'+(yel?' yel':'')+'" id="lp">'+list.map(function(s,i){ return '<section class="ls"'+(i===open?' id="open"':'')+'><div><h3>'+s[0]+'</h3><p class="sh"><span>'+s[1]+'</span></p><div class="bd">'+(s[2]==='RECEIPT'?receipt():s[2]?'<p style="margin:0">'+s[2]+'</p>':'<p style="margin:0;color:var(--ink-3)">The full clause, as on the live page.</p>')+'</div></div></section>'; }).join('')+'</div>'; }
+SIM({
+  steps:[
+    {a:'1 · Sarı satırlar',url:'rejectly.pro/privacy',d:'p',y:0,h:'"Privacy, in yellow." Her bölümün özeti sarı kalemle işaretli; altında ayrıntı, daha soluk.',p:'Bugünkü sayfa her bölüme zaten bir "In short" satırı koyuyor; burada o satır fosforlu kalem oluyor. Göz sarıdan sarıya atlar.',t:'İleri: sadece sarılar.'},
+    {a:'2 · Sadece sarılar',url:'rejectly.pro/privacy',d:'p',y:1,h:'Hapta "Just the yellow": ayrıntılar katlanır, politika 13 cümle olur. Bir dakikada okunur.',p:'Kimse gizlilik politikası okumaz; bu, okunacak hâli. "Everything" düğmesi her şeyi geri açar. Hukuki metin değişmez, yalnızca katlanır.',t:'İleri: kim işliyor.'},
+    {a:'3 · Fiş',url:'rejectly.pro/privacy#share',d:'p',y:0,o:4,h:'İşleyen şirketler bir fiş: Supabase, OpenAI, Stripe, Resend, Vercel, Google Analytics, Microsoft. En altta "Sold to advertisers ... 0".',p:'Liste canlı kodla eşleşmeli: Clearbit ve Open-Meteo/OpenStreetMap yalnızca eski (artık kullanılmayan) oluşturucu formlarında; bu sim\'de çıkarıldı, raporda düzeltme önerisi var.',t:'İleri: şartlar.'},
+    {a:'4 · Şartlar',url:'rejectly.pro/terms',d:'t',y:1,h:'Aynı kâğıt, diğer sekme: "Terms, in yellow." 14 cümle.',p:'"Credits never expire." ve "Untouched credit packs, within 14 days." sözleri burada da aynı. Klasör sekmeleri uygulamadaki gibi.',t:'Bitti.'}
+  ],
+  render:function(st){
+    var pr=st.d==='p';
+    return '<div class="lg"><aside class="side"><span class="k">'+(pr?'Privacy Policy':'Terms of Service')+'</span><h1 class="h1" style="margin-top:14px">'+(pr?'Privacy,':'Terms,')+' in <em>yellow.</em></h1><p>'+(pr?'<b>The yellow lines are the whole policy</b>, in about a minute. The rest is the detail.':'<b>The yellow lines are the deal</b>, in about a minute. The rest is what a lawyer needs.')+'</p><div class="upd">Updated '+(pr?'Dec 8, 2026':'Dec 8, 2026')+'</div></aside>'+
+      '<div><nav class="ftabs"><a'+(pr?' aria-current="page"':'')+'>Privacy</a><a'+(pr?'':' aria-current="page"')+'>Terms</a></nav>'+doc(pr?P:T,st.y,st.o)+'</div></div>'+'<footer class="colo"><div><span class="mk">Rejectly<i></i></span><p>Shows you what an applicant tracking system reads in your resume, and what to fix before you send it.</p></div><div><b>Tools</b><a>ATS scan</a><a>Job match</a><a>Resume builder</a><a>Pricing</a></div><div><b>Read</b><a>How it works</a><a>Guides</a><a>Resumes by role</a><a>FAQ</a></div><div><b>Us</b><a>About</a><a>Contact</a><a>Privacy</a><a>Terms</a></div></footer>';
+  },
+  pill:function(st){ var n=st.d==='p'?13:14; return '<div class="segp"><button aria-pressed="'+(!!st.y)+'">Just the yellow<small>1 min</small></button><button aria-pressed="'+(!st.y)+'">Everything<small>'+(st.d==='p'?9:11)+' min</small></button></div><span class="tx" style="text-align:right"><b>'+n+' sections</b><small>Questions: privacy@rejectly.pro</small></span>'; },
+  after:function(st,c){ if(st.o!=null){ var e=c.$('open'); c.desk.scrollTop=c.rel(e,c.desk).y-110; } }
+});
+
+</script></body></html>

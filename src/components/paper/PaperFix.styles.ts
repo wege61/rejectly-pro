@@ -21,7 +21,8 @@ export const Root = styled.div`
   --ink-3: var(--rj-ink-3, #767A83);
   --line: var(--rj-line, rgba(13, 14, 16, .1));
   --pen: var(--rj-pen, #E0352B);
-  --hl: var(--rj-hl, #FFE14D);
+  --hl: var(--rj-hl, #CFE1FF);
+  --hl-ink: var(--rj-hl-dot, #2F7BFF);
   --pass: var(--rj-pass, #138A52);
   --btn: var(--rj-btn, #0D0E10);
   --btn-ink: var(--rj-btn-ink, #FFFFFF);
@@ -86,7 +87,7 @@ export const Root = styled.div`
 }
 .pf-fname small { font-weight: 400; color: var(--ink-3); font-size: inherit; }
 .pf-credits { justify-self: end; font: 500 13px var(--rj-font); color: var(--ink-3); white-space: nowrap; }
-.pf-credits b { font: 600 13px var(--rj-mono); color: var(--ink); }
+.pf-credits b { font: 600 13px var(--rj-font); color: var(--ink); }
 
 /* ---------- the desk scrolls; the page sits on it ---------- */
 .pf-desk {
@@ -171,7 +172,7 @@ export const Root = styled.div`
   background: currentColor;
   opacity: .55;
 }
-.pf-note em { font: 600 11.5px var(--rj-mono); font-style: normal; opacity: .9; }
+.pf-note em { font: 600 11.5px var(--rj-font); font-style: normal; opacity: .9; }
 @keyframes pf-noteIn { from { opacity: 0; transform: translate(-6px, -50%); } }
 .pf-noteAsk { color: var(--ink); }
 .pf-noteDim { opacity: .28; }
@@ -204,13 +205,13 @@ export const Root = styled.div`
   font: 600 12.5px var(--rj-font);
   color: #1B1C20;
   text-align: center;
-  background: linear-gradient(transparent 10%, #FFE14D 10%, #FFE14D 92%, transparent 92%);
+  background: linear-gradient(transparent 10%, #CFE1FF 10%, #CFE1FF 92%, transparent 92%);
   box-shadow: inset 0 -2px 0 #1B1C20;
   outline: none;
 }
 .pf-blank input::placeholder { color: rgba(27, 28, 32, .38); font-weight: 500; }
-.pf-blank input:placeholder-shown { background: rgba(255, 225, 77, .28); }
-.pf-blank input:focus { box-shadow: inset 0 -2px 0 #1B1C20, 0 0 0 3px rgba(255, 225, 77, .5); }
+.pf-blank input:placeholder-shown { background: rgba(47, 123, 255, 0.08); }
+.pf-blank input:focus { box-shadow: inset 0 -2px 0 #1B1C20, 0 0 0 3px rgba(47, 123, 255, 0.15); }
 
 /* ---------- the rebuild ---------- */
 .pf-working .pf-lines { opacity: .38; }
@@ -220,8 +221,8 @@ export const Root = styled.div`
   right: 0;
   top: 0;
   height: 2px;
-  background: #FFE14D;
-  box-shadow: 0 0 16px 3px rgba(255, 225, 77, .5);
+  background: #2F7BFF;
+  box-shadow: 0 0 16px 3px rgba(47, 123, 255, 0.35);
   pointer-events: none;
   animation: pf-beam 2.8s cubic-bezier(.45, 0, .55, 1) infinite;
 }
@@ -259,14 +260,14 @@ export const Root = styled.div`
 .pf-gap-entry { height: calc(3.5 * var(--mm)); }
 .pf-gap-education { height: calc(2.5 * var(--mm)); }
 .pf-gap-cert { height: calc(2 * var(--mm)); }
-.pf-after mark { background: linear-gradient(transparent 10%, #FFE14D 10%, #FFE14D 92%, transparent 92%); color: inherit; padding: 0 2px; }
+.pf-after mark { background: linear-gradient(transparent 10%, #CFE1FF 10%, #CFE1FF 92%, transparent 92%); color: inherit; padding: 0 2px; }
 
 /* ---------- notes listed under the page (narrow screens) ---------- */
 .pf-list { width: 100%; max-width: var(--sheet); margin: 18px auto 0; }
 .pf-list > div { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 11px 2px; font-size: 15px; line-height: 1.35; }
 .pf-list > div + div { border-top: 1px solid var(--line); }
 .pf-list i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--rj-font); font-style: normal; color: #fff; background: var(--pen); }
-.pf-list em { font: 600 13px var(--rj-mono); font-style: normal; color: var(--pen); }
+.pf-list em { font: 600 13px var(--rj-font); font-style: normal; color: var(--pen); }
 .pf-listPencil i { background: none; color: var(--ink-3); box-shadow: inset 0 0 0 1.5px var(--line); }
 .pf-listPencil em { color: var(--ink-3); }
 .pf-listPencil span { color: var(--ink-2); }

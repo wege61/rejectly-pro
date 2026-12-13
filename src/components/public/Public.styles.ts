@@ -15,14 +15,15 @@ export const PublicRoot = styled.div`
   --line: rgba(13, 14, 16, .10);
   --pen: #E0352B;
   --pencil: #8A8E96;
-  --hl: #FFE14D;
+  --hl: #CFE1FF;
+  --hl-ink: #2F7BFF;
   --pass: #138A52;
   --btn: #0D0E10;
   --btn-ink: #FFFFFF;
   --sheet-sh: 0 1px 0 rgba(0, 0, 0, .04), 0 10px 22px -14px rgba(0, 0, 0, .35), 0 0 0 1px rgba(0, 0, 0, .05);
   --ease: cubic-bezier(.2, .8, .2, 1);
-  --ui: var(--font-geist), -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --print: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --doc: "RjResume", Roboto, Arial, sans-serif;
 
   position: relative;
@@ -102,8 +103,7 @@ export const PublicRoot = styled.div`
   height: 7px;
   margin-left: 2px;
   border-radius: 50%;
-  background: var(--hl);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08);
+  background: var(--hl-ink);
 }
 & .pb-index { display: flex; gap: 2px; padding: 4px; border-radius: 999px; font: 500 14px var(--ui); }
 & .pb-index a { color: var(--ink-2); text-decoration: none; padding: 7px 15px; border-radius: 999px; transition: color .15s; }
@@ -157,6 +157,7 @@ export const PublicRoot = styled.div`
   border-radius: 30px;
   transform: translateX(-50%);
 }
+& .pb-pill:has(.pb-big) { border-radius: 26px; padding: 16px 16px 14px 22px; }
 & .pb-pane { display: flex; align-items: center; gap: 8px; min-height: 48px; }
 & .pb-tx { flex: 1; min-width: 0; font-size: 15px; line-height: 1.35; color: var(--ink-2); }
 & .pb-tx b { color: var(--ink); font-weight: 600; }
@@ -201,14 +202,7 @@ export const PublicRoot = styled.div`
 }
 
 /* ---------- headlines ---------- */
-& .pb-k { display: block; margin-bottom: 14px; font: 600 12px var(--mono); letter-spacing: .06em; color: var(--ink-3); text-transform: uppercase; }
-& .hl { font-style: normal; background: linear-gradient(transparent 58%, var(--hl) 58%, var(--hl) 92%, transparent 92%) 0 0 / 0% 100% no-repeat; animation: pb-hl .8s .3s cubic-bezier(.6, 0, .2, 1) forwards; }
-& .hl.still { animation: none; background-size: 100% 100%; }
 & .red { font-style: normal; color: var(--pen); }
-@keyframes pb-hl { to { background-size: 100% 100%; } }
-@media (prefers-reduced-motion: reduce) {
-  & .hl { animation: none; background-size: 100% 100%; }
-}
 
 /* ---------- paper ---------- */
 & .sheet {
@@ -229,7 +223,7 @@ export const PublicRoot = styled.div`
 & .sheet ul { margin: 3px 0 0; padding-left: 18px; list-style: disc; }
 & .sheet li { margin: 2px 0; }
 & .sheet p { margin: 0; }
-& .sheet mark { color: inherit; background: linear-gradient(transparent 52%, rgba(255, 225, 77, .9) 52%, rgba(255, 225, 77, .9) 94%, transparent 94%); padding: 0 1px; }
+& .sheet mark { color: inherit; background: linear-gradient(transparent 52%, rgba(47, 123, 255, 0.27) 52%, rgba(47, 123, 255, 0.27) 94%, transparent 94%); padding: 0 1px; }
 & .pn { text-decoration: underline wavy var(--pen); text-decoration-thickness: 1.3px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
 
 /* the grade, circled in pen */
@@ -256,7 +250,7 @@ export const PublicRoot = styled.div`
   position: relative;
   background: #fff;
   padding: 34px 34px 46px;
-  font: 400 14px/1.75 var(--mono);
+  font: 400 14px/1.75 var(--print);
   color: #222;
   box-shadow: 0 1px 0 rgba(0, 0, 0, .04), 0 18px 30px -20px rgba(0, 0, 0, .4), 0 0 0 1px rgba(0, 0, 0, .04);
   transform: rotate(-.8deg);
@@ -277,7 +271,7 @@ export const PublicRoot = styled.div`
 & .rc .rc-r.pick { background: linear-gradient(transparent 50%, var(--hl) 50%, var(--hl) 94%, transparent 94%); }
 & .rc .rc-r.alt span, & .rc .rc-r.alt b { color: #999; text-decoration: line-through; text-decoration-color: var(--pen); text-decoration-thickness: 2px; }
 & .rc hr { border: 0; border-top: 1.5px dashed #ccc; margin: 12px 0; }
-& .rc .rc-lab { color: #888; font-size: 11.5px; letter-spacing: .08em; }
+& .rc .rc-lab { color: #888; font-size: 12.5px; }
 & .rc .rc-fine { margin-top: 12px; font-size: 12.5px; color: #555; line-height: 1.55; }
 @media (prefers-reduced-motion: reduce) {
   & .rc.print { animation: none; }
@@ -301,4 +295,9 @@ export const PublicRoot = styled.div`
 & .pb-foot .pb-roles a { color: var(--ink-3); }
 
 & .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media print {
+  & .pb-bar, & .pb-edge, & .pb-pill, & .pb-sheet, & .pb-foot { display: none; }
+  & { background: #fff; }
+}
 `;

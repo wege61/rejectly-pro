@@ -11,3 +11,8 @@ also holds the brain-audit findings, which are parked for later.
 Public pages: home, how, about, pricing.
 App: wait (match moment), letters, resumes, account, builder, smalls
 (log in, 404, errors, PDFs, emails).
+
+Proposed on 2026-12-10, not yet approved: atscheck, role, guides,
+contact, legal (privacy + terms), faq. They share `public.css` and
+`simkit.js` (the studio: device switcher, steps, threads). `role.v1.html`
+is the first version of the role guide, kept for comparison.

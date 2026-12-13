@@ -73,7 +73,7 @@ const LINKS = [
 // Older pages keep a solid bar so its ink stays readable on their own backgrounds.
 const BLEND_AT_TOP = new Set<string>([ROUTES.PUBLIC.HOME, ROUTES.PUBLIC.ATS_CHECK, ROUTES.PUBLIC.PRICING, ROUTES.PUBLIC.BLOG, ROUTES.PUBLIC.FAQ, ROUTES.PUBLIC.HOW_IT_WORKS, ROUTES.PUBLIC.ABOUT, ROUTES.PUBLIC.CONTACT, ROUTES.PUBLIC.TERMS, ROUTES.PUBLIC.PRIVACY]);
 /* Pages redesigned on the paper desk bring their own bar (components/public). */
-export const OWN_BAR = new Set<string>([ROUTES.PUBLIC.HOME, ROUTES.PUBLIC.PRICING, ROUTES.PUBLIC.ABOUT, ROUTES.PUBLIC.HOW_IT_WORKS]);
+export const OWN_BAR = new Set<string>([ROUTES.PUBLIC.HOME, ROUTES.PUBLIC.PRICING, ROUTES.PUBLIC.ABOUT, ROUTES.PUBLIC.HOW_IT_WORKS, ROUTES.PUBLIC.PRIVACY, ROUTES.PUBLIC.TERMS, ROUTES.PUBLIC.ATS_CHECK, ROUTES.PUBLIC.FAQ, ROUTES.PUBLIC.CONTACT]);
 
 const blendsAtTop = (path: string) => BLEND_AT_TOP.has(path) || path.startsWith(`${ROUTES.PUBLIC.BLOG}/`);
 
@@ -119,7 +119,6 @@ const Bar = styled.div`
 
   /* A guide's reading bar takes over this row while you read (see GuideArticle). */
   transition: opacity 0.25s, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-  html[data-reading="1"] & { opacity: 0; transform: translateY(8px); pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { transition: none; }
 `;
 
@@ -136,7 +135,7 @@ const Logo = styled(Link)`
   text-decoration: none;
 
   svg { width: 22px; height: 22px; }
-  small { margin-left: -4px; font: 500 12px var(--rj-mono); letter-spacing: 0; color: var(--rj-ink-3); }
+  small { margin-left: -4px; font: 500 12px var(--rj-font); letter-spacing: 0; color: var(--rj-ink-3); }
   &:hover { color: var(--rj-ink); }
   &:focus-visible { outline: 2px solid var(--rj-ink); outline-offset: 3px; border-radius: 6px; }
 
@@ -237,12 +236,12 @@ const Credits = styled(Link)`
   padding: 0 11px;
   border-radius: 999px;
   box-shadow: inset 0 0 0 1px var(--rj-line);
-  font: 600 12px var(--rj-mono);
+  font: 600 12px var(--rj-font);
   color: var(--rj-ink);
   white-space: nowrap;
   text-decoration: none;
 
-  i { width: 7px; height: 7px; border-radius: 50%; background: var(--rj-hl); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); }
+  i { width: 7px; height: 7px; border-radius: 50%; background: var(--rj-hl-dot); }
   &:hover { color: var(--rj-ink); box-shadow: inset 0 0 0 1px var(--rj-ink-3); }
   &:focus-visible { outline: 2px solid var(--rj-ink); outline-offset: 2px; }
 `;
@@ -375,9 +374,8 @@ const Tag = styled.span<{ $free?: boolean }>`
   justify-self: end;
   padding: 4px 7px;
   border-radius: 6px;
-  font: 700 10px/1 var(--rj-mono);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font: 700 10px/1 var(--rj-font);
+
   white-space: nowrap;
   color: ${({ $free }) => ($free ? "#0d0e10" : "var(--rj-ink-2)")};
   background: ${({ $free }) => ($free ? "var(--rj-hl)" : "none")};
@@ -422,9 +420,9 @@ const Pv = styled.div<{ $on: boolean }>`
   transform: translateY(${({ $on }) => ($on ? 0 : 4)}px);
   transition: opacity 0.2s, transform 0.25s ${ease};
 
-  .h { display: flex; justify-content: space-between; align-items: center; font: 600 10px/1 var(--rj-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #81858e; }
+  .h { display: flex; justify-content: space-between; align-items: center; font: 600 10px/1 var(--rj-font); color: #81858e; }
   .h b { padding: 4px 6px; border-radius: 5px; font-weight: 600; color: #d9dbd4; background: rgba(255, 255, 255, 0.07); }
-  pre { margin: 0; overflow: hidden; white-space: pre; font: 500 11px/1.95 var(--rj-mono); }
+  pre { margin: 0; overflow: hidden; white-space: pre; font: 500 11px/1.95 var(--rj-print); }
   .ok { color: #5cd69a; }
   .no { color: #ff7468; }
   .dim { color: #81858e; }
@@ -435,8 +433,8 @@ const Pv = styled.div<{ $on: boolean }>`
     right: 0;
     top: 46px;
     height: 2px;
-    background: #ffe14d;
-    box-shadow: 0 0 14px 3px rgba(255, 225, 77, 0.45);
+    background: #2F7BFF;
+    box-shadow: 0 0 14px 3px rgba(47, 123, 255, 0.35);
     animation: ${({ $on }) => ($on ? "rj-nav-beam 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite" : "none")};
     @media (prefers-reduced-motion: reduce) { animation: none; }
   }
@@ -444,22 +442,22 @@ const Pv = styled.div<{ $on: boolean }>`
 
   .score { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 700; letter-spacing: -0.04em; color: #f2f2ef; }
   .score s { font-weight: 600; color: #81858e; text-decoration-thickness: 2px; }
-  .score em { margin-left: auto; font: 500 10.5px var(--rj-mono); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; color: #81858e; }
+  .score em { margin-left: auto; font: 500 10.5px var(--rj-font); font-style: normal; color: #81858e; }
   .big { font-size: 30px; font-weight: 700; letter-spacing: -0.04em; color: #f2f2ef; }
-  .cap { font: 500 10.5px/1.4 var(--rj-mono); letter-spacing: 0.06em; text-transform: uppercase; color: #81858e; }
+  .cap { font: 500 10.5px/1.4 var(--rj-font); color: #81858e; }
 
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chips span { padding: 5px 8px; border-radius: 6px; font: 500 11px/1 var(--rj-mono); color: #0d0e10; background: #ffe14d; }
+  .chips span { padding: 5px 8px; border-radius: 6px; font: 500 11px/1 var(--rj-font); color: #0d0e10; background: #CFE1FF; }
   .chips span.miss { color: #ff7468; background: none; box-shadow: inset 0 0 0 1px rgba(255, 116, 104, 0.5); }
 
-  ul { list-style: none; margin: 4px 0 0; padding: 12px 0 0; display: grid; gap: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); font: 500 11.5px/1.4 var(--rj-mono); }
-  li::before { content: "+ "; color: #ffe14d; }
+  ul { list-style: none; margin: 4px 0 0; padding: 12px 0 0; display: grid; gap: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); font: 500 11.5px/1.4 var(--rj-font); }
+  li::before { content: "+ "; color: #8DB8FF; }
 
   .doc { display: grid; gap: 7px; padding: 14px; border-radius: 10px; background: #fbfbf9; }
   .doc i { display: block; height: 5px; border-radius: 3px; background: #dadbd6; }
   .doc i.hd { width: 38%; height: 6px; margin-top: 4px; background: #9c9fa6; }
   .doc p { margin: 0; font: 500 10.5px/1.45 var(--rj-font); color: #22242a; }
-  .doc mark { padding: 0 2px; border-radius: 2px; color: #0d0e10; background: #ffe14d; }
+  .doc mark { padding: 0 2px; border-radius: 2px; color: #0d0e10; background: #CFE1FF; }
 `;
 
 /* ---------------------------------------------------------------- sheet */
@@ -547,7 +545,7 @@ const Big = styled(Link)<{ $ghost?: boolean }>`
 export const LogoMark = () => (
   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="#0D0E10" className="logo-tile" />
-    <path d="M7 12.5l3.2 3.2L17 8.8" stroke="#FFE14D" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M7 12.5l3.2 3.2L17 8.8" stroke="#2F7BFF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
@@ -697,7 +695,7 @@ export function Navbar() {
   const balanceLabel = balance ? (balance.pro ? "Pro" : `${balance.credits} ${balance.credits === 1 ? "credit" : "credits"}`) : null;
   const themeLabel = mode === "dark" ? "Switch to light theme" : "Switch to dark theme";
 
-  if (OWN_BAR.has(pathname ?? "")) return null;
+  if (OWN_BAR.has(pathname ?? "") || (pathname ?? "").startsWith("/resume/") || pathname === ROUTES.PUBLIC.BLOG || (pathname ?? "").startsWith(`${ROUTES.PUBLIC.BLOG}/`)) return null;
 
   return (
     <>

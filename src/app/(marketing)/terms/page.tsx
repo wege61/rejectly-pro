@@ -1,11 +1,5 @@
-import { TermsPage } from "@/components/legal/pages";
-import { Footer } from "@/components/ui/Footer";
+import { Terms as TermsPage } from "@/components/r5/legal/Legal";
 
 export default function Terms() {
-  return (
-    <>
-      <TermsPage />
-      <Footer />
-    </>
-  );
+  return <TermsPage />;
 }

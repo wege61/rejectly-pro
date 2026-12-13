@@ -190,9 +190,8 @@ export function How({ groups }: { groups: CheckGroup[] }) {
       <Root>
         <div className="hw-pg">
           <header className="hw-hero">
-            <span className="pb-k">How it works</span>
             <h1>
-              Nineteen checks, one page, no <em className="hl">secrets.</em>
+              Nineteen checks, one page, no secrets.
             </h1>
             <p>
               An applicant tracking system turns your resume into text before a person sees it. <b>Here is every check we run on that text,</b>{" "}
@@ -300,9 +299,8 @@ export function How({ groups }: { groups: CheckGroup[] }) {
 
           <section className="hw-match" ref={match} aria-labelledby="hw-match">
             <div className="hd2">
-              <span className="pb-k">Matching</span>
               <h2 id="hw-match">
-                Everything we show you is a <em className="hl">quote.</em>
+                Everything we show you is a quote.
               </h2>
               <p>
                 An AI reads the posting and your resume. Before anything reaches you, code checks both ends: the ask is in the posting, word
@@ -360,7 +358,6 @@ export function How({ groups }: { groups: CheckGroup[] }) {
           </section>
 
           <section className="hw-ai" aria-labelledby="hw-ai">
-            <span className="pb-k">Who does what</span>
             <h2 id="hw-ai">Code where it can be. AI where it helps. You decide.</h2>
             <p>Rejectly uses an AI model for reading and writing. Resumes you upload are sent to that model to do it.</p>
             <table>
@@ -382,21 +379,21 @@ export function How({ groups }: { groups: CheckGroup[] }) {
                 <tr>
                   <td>Matching</td>
                   <td>
-                    <span className="tag aiq">AI</span> <span className="tag code">CODE CHECKS IT</span>
+                    <span className="tag aiq">AI</span> <span className="tag code">Code checks it</span>
                   </td>
                   <td>The AI finds asks and answers; code drops anything it can&apos;t find word for word.</td>
                 </tr>
                 <tr>
                   <td>Fixing and tailoring</td>
                   <td>
-                    <span className="tag aiq">AI, UNDER RULES</span>
+                    <span className="tag aiq">AI, under rules</span>
                   </td>
                   <td>It rewrites your lines in the job&apos;s words. It may not add a number, a skill or a title you didn&apos;t give it.</td>
                 </tr>
                 <tr>
                   <td>Letters</td>
                   <td>
-                    <span className="tag aiq">AI, UNDER RULES</span>
+                    <span className="tag aiq">AI, under rules</span>
                   </td>
                   <td>Every sentence points to a line on your resume. Tap it to see which.</td>
                 </tr>
@@ -430,23 +427,23 @@ const Root = styled.div`
 & .hw-list { position: sticky; top: 90px; }
 & .hw-grp { margin-bottom: 18px; }
 & .hw-grp h2 { display: flex; justify-content: space-between; margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1.5px solid var(--ink); font: 600 13px var(--ui); letter-spacing: .02em; }
-& .hw-grp h2 span { font: 600 12px var(--mono); color: var(--ink-3); }
+& .hw-grp h2 span { font: 600 12px var(--ui); color: var(--ink-3); }
 & .hw-grp ul { margin: 0; padding: 0; list-style: none; }
 & .ck { width: calc(100% + 12px); display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; align-items: baseline; margin: 0 -6px; padding: 4px 6px; border: 0; border-radius: 8px; background: none; text-align: left; font: 400 14px/1.35 var(--ui); color: var(--ink-2); cursor: default; transition: background .15s; }
-& .ck i { display: grid; place-items: center; width: 20px; height: 20px; border: 1.2px solid var(--pencil); border-radius: 50%; font: 600 11px var(--mono); font-style: normal; color: var(--pencil); }
-& .ck .p { font: 500 12px var(--mono); color: var(--ink-3); }
+& .ck i { display: grid; place-items: center; width: 20px; height: 20px; border: 1.2px solid var(--pencil); border-radius: 50%; font: 600 11px var(--ui); font-style: normal; color: var(--pencil); }
+& .ck .p { font: 500 12px var(--ui); color: var(--ink-3); }
 & .ck small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink-3); }
-& .ck:hover, & .ck.on { background: rgba(255, 225, 77, .35); color: var(--ink); }
+& .ck:hover, & .ck.on { background: rgba(47, 123, 255, 0.1); color: var(--ink); }
 & .ck.on i, & .ck:hover i { border-color: var(--ink); color: var(--ink); }
 & .ck.on small { color: var(--ink-2); }
 & .hw-mk { position: relative; padding: 64px 66px 60px 58px; }
-& .m { position: absolute; z-index: 3; display: grid; place-items: center; width: 22px; height: 22px; border: 1.3px solid var(--pencil); border-radius: 50%; background: rgba(255, 255, 255, .85); font: 600 11px var(--mono); color: var(--pencil); transition: transform .2s var(--ease), background .2s, color .2s, border-color .2s, opacity .2s; }
+& .m { position: absolute; z-index: 3; display: grid; place-items: center; width: 22px; height: 22px; border: 1.3px solid var(--pencil); border-radius: 50%; background: rgba(255, 255, 255, .85); font: 600 11px var(--ui); color: var(--pencil); transition: transform .2s var(--ease), background .2s, color .2s, border-color .2s, opacity .2s; }
 & .m.on { transform: scale(1.25); background: var(--hl); color: var(--ink); border-color: var(--ink); }
 & .dim .m:not(.on) { opacity: .3; }
 & .br { position: absolute; z-index: 2; width: 10px; border: 1.3px solid var(--pencil); border-right: 0; border-radius: 6px 0 0 6px; transition: border-color .2s; }
 & .br.on { border-color: var(--ink); }
-& .zone { position: absolute; z-index: 1; border-radius: 3px; background: rgba(255, 225, 77, 0); pointer-events: none; transition: background .2s; }
-& .zone.on { background: rgba(255, 225, 77, .38); }
+& .zone { position: absolute; z-index: 1; border-radius: 3px; background: rgba(47, 123, 255, 0); pointer-events: none; transition: background .2s; }
+& .zone.on { background: rgba(47, 123, 255, 0.11); }
 & .hw-mk > *:not(.zone):not(.m):not(.br) { position: relative; z-index: 2; }
 
 /* matching */
@@ -456,12 +453,12 @@ const Root = styled.div`
 & .hd2 p, & .hw-ai > p { margin: 14px 0 0; max-width: 640px; font-size: 17px; line-height: 1.55; color: var(--ink-2); }
 & .doc { position: relative; background: #fff; box-shadow: var(--sheet-sh); padding: 28px 30px; font: 400 13.5px/1.6 var(--doc); color: #222; }
 & .doc.post { background: #0D0E10; color: rgba(255, 255, 255, .82); border-radius: 14px; }
-& .doc .lb { display: block; margin-bottom: 12px; font: 600 11px var(--ui); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
+& .doc .lb { display: block; margin-bottom: 12px; font: 600 11px var(--ui); color: var(--ink-3); }
 & .doc.post .lb { color: rgba(255, 255, 255, .45); }
 & .doc ul { margin: 0; padding-left: 18px; list-style: disc; }
 & .doc li { margin: 4px 0; }
-& .doc .q { background: linear-gradient(transparent 52%, rgba(255, 225, 77, .9) 52%, rgba(255, 225, 77, .9) 94%, transparent 94%); color: #111; }
-& .doc.post .q { background: rgba(255, 225, 77, .22); color: #fff; box-shadow: inset 0 -2px 0 var(--hl); }
+& .doc .q { background: linear-gradient(transparent 52%, rgba(47, 123, 255, 0.27) 52%, rgba(47, 123, 255, 0.27) 94%, transparent 94%); color: #111; }
+& .doc.post .q { background: rgba(47, 123, 255, 0.07); color: #fff; box-shadow: inset 0 -2px 0 var(--hl); }
 & .doc .sumline { color: #aaa; }
 & .doc .sumline s { text-decoration-color: var(--pen); }
 & .doc .tag-s { font: 500 11.5px var(--ui); color: var(--pen); }
@@ -481,10 +478,10 @@ const Root = styled.div`
 /* who does what */
 & .hw-ai { margin-top: 160px; }
 & .hw-ai table { width: 100%; margin-top: 34px; border-collapse: collapse; font-size: 15.5px; }
-& .hw-ai th { padding: 0 0 10px; text-align: left; font: 600 12px var(--ui); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+& .hw-ai th { padding: 0 0 10px; text-align: left; font: 600 12px var(--ui); color: var(--ink-3); }
 & .hw-ai td { padding: 16px 16px 16px 0; border-top: 1px solid var(--line); vertical-align: top; line-height: 1.5; color: var(--ink-2); }
 & .hw-ai td:first-child { width: 22%; font-weight: 600; color: var(--ink); }
-& .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font: 600 11.5px var(--mono); white-space: nowrap; }
+& .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font: 600 11.5px var(--ui); white-space: nowrap; }
 & .tag.code { background: #0D0E10; color: #fff; }
 & .tag.aiq { background: var(--hl); color: #111; }
 & .tag.you { background: #fff; color: #111; box-shadow: inset 0 0 0 1px rgba(13, 14, 16, .2); }

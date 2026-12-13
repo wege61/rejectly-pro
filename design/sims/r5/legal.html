@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejectly · Privacy Policy</title>
+<meta name="claude:search" content="Rejectly privacy policy and terms simulation: formal, dated, numbered sections with one-line summaries and a sticky contents list.">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* formal: a real title, a real date, contents, numbered sections. No handwriting, no motion beyond reading. */
+.lg { max-width: 1100px; margin: 0 auto; padding: 18vh 32px 12vh; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 72px; align-items: start; }
+.nav { position: sticky; top: 96px; font-size: 14px; line-height: 1.4; }
+.docs { display: grid; gap: 2px; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid rgba(13,14,16,.1); }
+.docs a { padding: 5px 0; font-size: 15px; color: var(--ink-3); text-decoration: none; }
+.docs a.on { color: var(--ink); font-weight: 600; }
+.toc { display: grid; gap: 1px; counter-reset: t; }
+.toc a { display: grid; grid-template-columns: 24px 1fr; padding: 5px 0; color: var(--ink-3); text-decoration: none; }
+.toc a::before { counter-increment: t; content: counter(t) "."; font-variant-numeric: tabular-nums; }
+.toc a.on { color: var(--ink); }
+.toc a:hover { color: var(--ink); }
+.doc h1 { margin: 0; font: 700 clamp(40px, 4.6vw, 64px)/1 var(--ui); letter-spacing: -.045em; }
+.doc .dt { margin: 14px 0 0; font-size: 15px; color: var(--ink-3); }
+.doc .intro { margin: 28px 0 0; max-width: 680px; font-size: 19px; line-height: 1.55; color: var(--ink-2); }
+.sec { margin-top: 56px; padding-top: 28px; border-top: 1px solid rgba(13,14,16,.1); max-width: 720px; scroll-margin-top: 90px; }
+.sec h2 { margin: 0; font: 700 24px/1.2 var(--ui); letter-spacing: -.02em; }
+.sec h2 span { margin-right: 10px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.sec .sum { margin: 12px 0 18px; font: 600 18px/1.45 var(--ui); }
+.sec .tx { font-size: 16.5px; line-height: 1.7; color: #2c2e33; }
+.sec .tx p { margin: 0 0 14px; }
+.sec .tx ul { margin: 0 0 14px; padding-left: 20px; }
+.sec .tx li { margin: 4px 0; }
+.sec .tx table { width: 100%; margin: 6px 0 16px; border-collapse: collapse; font-size: 15px; }
+.sec .tx th, .sec .tx td { padding: 8px 10px 8px 0; border-bottom: 1px solid rgba(13,14,16,.1); text-align: left; vertical-align: top; }
+.sec .tx a { color: var(--ink); }
+@media (max-width: 999px) {
+  .lg { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 14vh 20px 10vh; }
+  .nav { position: static; }
+  .toc { display: none; }
+  .docs { grid-auto-flow: column; justify-content: start; gap: 22px; }
+}
+</style>
+</head>
+<body>
+
+<div class="lg">
+  <nav class="nav" aria-label="Contents">
+    <div class="docs"><a href="legal.html#privacy" id="dp">Privacy Policy</a><a href="legal.html#terms" id="dt">Terms of Service</a></div>
+    <div class="toc" id="toc"></div>
+  </nav>
+  <article class="doc" id="doc"></article>
+</div>
+<footer class="foot"></footer>
+
+<script src="kit.js"></script>
+<script src="legal-data.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const pr = location.hash !== '#terms', S = pr ? L.P : L.T, name = pr ? 'Privacy Policy' : 'Terms of Service';
+  document.title = 'Rejectly · ' + name;
+  $(pr ? 'dp' : 'dt').classList.add('on');
+  $('toc').innerHTML = S.map((s) => '<a href="#' + s[0] + '">' + s[1] + '</a>').join('');
+  $('doc').innerHTML = '<h1>' + name + '</h1><p class="dt">Last updated October 31, 2026</p><p class="intro">' + (pr ? L.INTRO.p : L.INTRO.t) + '</p>' +
+    S.map((s, i) => '<section class="sec" id="' + s[0] + '"><h2><span>' + (i + 1) + '.</span>' + s[1] + '</h2><p class="sum">' + s[2] + '</p><div class="tx">' + s[3] + '</div></section>').join('');
+  const secs = [...document.querySelectorAll('.sec')], links = [...document.querySelectorAll('.toc a')];
+  let cur = -1;
+  Kit.each((y, vh) => {
+    let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < vh * .35) k = i; });
+    if (k !== cur) { cur = k; links.forEach((a, i) => a.classList.toggle('on', i === k)); }
+    Kit.pill('k' + k, '<span class="tx"><b>' + (k + 1) + '. ' + S[k][1] + '</b><small>' + name + ', last updated October 31, 2026</small></span><a class="btn two" href="' + (pr ? 'legal.html#terms' : 'legal.html#privacy') + '">' + (pr ? 'Terms' : 'Privacy') + '</a>');
+  });
+  addEventListener('hashchange', () => { if ((location.hash === '#terms') === pr) return; if (location.hash === '#terms' || location.hash === '#privacy') location.reload(); });
+  Kit.chrome('');
+  Kit.start();
+}
+</script>
+</body>
+</html>

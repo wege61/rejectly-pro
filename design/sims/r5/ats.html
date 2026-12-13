@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejectly · Free ATS scan</title>
+<meta name="claude:search" content="Rejectly free ATS scan simulation: a draggable glass shows what an ATS reads; sample result with red pen notes.">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="maya.css">
+<style>
+/* the glass: what an ATS reads, under it. Scrolling moves it down the page; so does your finger. */
+.gl .stage { height: 100%; max-width: 1240px; margin: 0 auto; padding: 84px 32px 110px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 56px; align-items: center; }
+.gl .lede { max-width: 440px; }
+.sh { position: relative; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.sh2 { -webkit-user-select: none; user-select: none; }
+.sh:active { cursor: grabbing; }
+.pg { position: absolute; left: 0; top: 0; width: 640px; height: 828px; transform-origin: 0 0; background: #fff; box-shadow: var(--sheet-sh); overflow: hidden; }
+.pg .x { background: #fff; clip-path: circle(var(--r, 120px) at var(--lx, 50%) var(--ly, 20%)); }
+.lens { position: absolute; left: 0; top: 0; width: 240px; height: 240px; margin: -120px 0 0 -120px; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 0 0 2px rgba(13,14,16,.14), 0 18px 40px -12px rgba(0,0,0,.35), inset 0 0 0 6px rgba(255,255,255,.35), inset 0 -18px 30px -18px rgba(47,123,255,.18); will-change: transform; }
+.lens::after { content: ""; position: absolute; left: 18%; top: 9%; width: 34%; height: 14%; border-radius: 50%; background: linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,0)); transform: rotate(-24deg); }
+.knob { position: absolute; right: -6px; bottom: 6px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 2px 8px rgba(0,0,0,.25); display: none; }
+
+/* now yours */
+.yours { padding: 16vh 0 10vh; text-align: center; }
+.slot { width: min(480px, 84vw); aspect-ratio: 640 / 828; margin: 6vh auto 0; border: 2px dashed rgba(13,14,16,.22); border-radius: 4px; display: grid; place-content: center; gap: 10px; padding: 24px; transition: border-color .2s, background .2s; }
+.slot b { font: 700 28px/1.15 var(--ui); letter-spacing: -.02em; }
+.slot span { color: var(--ink-3); }
+.slot .btn { justify-self: center; margin-top: 12px; }
+body.over .slot { border-color: var(--hl-ink); background: rgba(47,123,255,.05); }
+
+/* what comes back: the pen on the page */
+.back { padding: 12vh 0 6vh; }
+.bgrid { margin-top: 8vh; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 40px; align-items: start; }
+.bgrid .sh2 { position: relative; }
+.col { position: relative; }
+.col .pn { position: absolute; width: 100%; }
+.col.l .pn { text-align: right; }
+.grade { position: absolute; right: 22px; top: 18px; font: 700 40px/1 var(--ui); letter-spacing: -.04em; color: var(--pen); padding: 6px 10px; }
+.facts { padding: 10vh 0 12vh; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px; }
+.facts b { display: block; font: 700 clamp(26px, 2.8vw, 40px)/1.05 var(--ui); letter-spacing: -.035em; }
+.facts span { display: block; margin-top: 10px; color: var(--ink-2); }
+
+@media (max-width: 999px) {
+  .gl .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 18px; padding: 76px 22px 100px; align-items: start; justify-items: center; text-align: center; }
+  .gl .h1 { font-size: 50px; } .gl .lede { margin-left: auto; margin-right: auto; font-size: 17px; margin-top: 10px; }
+  .knob { display: block; }
+  .bgrid { grid-template-columns: minmax(0, 1fr); }
+  .col { display: none; }
+  .bgrid .sh2 { justify-self: center; }
+  .list { display: block !important; }
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+.list { display: none; margin: 18px 0 0; padding: 0; list-style: none; }
+.list li { margin: 0 0 10px; }
+</style>
+</head>
+<body>
+
+<section class="scene gl" id="gl">
+  <div class="stick">
+    <div class="stage">
+      <div>
+        <h1 class="h1">Drag the glass.</h1>
+        <p class="lede">Under it is what an applicant tracking system reads in this resume. Or just scroll: it moves down the page with you.</p>
+      </div>
+      <div class="sh" id="sh"><div class="pg" id="pg"></div><div class="lens" id="lens"><span class="knob"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="yours wrap">
+  <h2 class="h2">Now yours.</h2>
+  <p class="lede" style="margin-left:auto;margin-right:auto">The same 19 checks, on your own lines, in about ten seconds.</p>
+  <div class="slot"><b>Drop your resume here.</b><span>PDF or Word, up to 5 MB.</span><a class="btn" href="#">Choose a file</a></div>
+</section>
+
+<section class="back wrap">
+  <h2 class="h2">What comes back: a pen on your page.</h2>
+  <p class="lede">Your score out of 100, and a note on each line that caused a problem. Here is Maya’s.</p>
+  <div class="bgrid">
+    <div class="col l" id="cl"></div>
+    <div class="sh2" id="sh2"><div class="pg" id="pg2"></div></div>
+    <div class="col r" id="cr"></div>
+  </div>
+  <ol class="list pn" id="list"></ol>
+</section>
+
+<section class="facts wrap">
+  <div class="rise"><b>Free. No account.</b><span>No card, no email. The scan is the whole thing, not a teaser.</span></div>
+  <div class="rise"><b>Same file, same score.</b><span>The checks are code, not AI, so the answer doesn’t change if you scan twice.</span></div>
+  <div class="rise"><b>We don’t keep your file.</b><span>We read it and discard it. Save the result only if you want to come back to it.</span></div>
+</section>
+
+<footer class="foot"></footer>
+
+<script src="kit.js"></script>
+<script src="maya.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  $('pg').innerHTML = MAYA.d + MAYA.x;
+  $('pg2').innerHTML = MAYA.d + '<div class="grade" id="grade">54</div>';
+  const xr = $('pg').querySelector('.x');
+  let S = 1, man = null, lastP = 0;
+  function fit() {
+    const narrow = innerWidth < 1000, vh = innerHeight;
+    S = narrow ? Math.min((innerWidth - 44) / 640, (vh * .56) / 828) : Math.min(.86, (vh - 200) / 828);
+    $('pg').style.transform = 'scale(' + S + ')';
+    $('sh').style.width = 640 * S + 'px'; $('sh').style.height = 828 * S + 'px';
+    const s2 = narrow ? Math.min((innerWidth - 44) / 640, .62) : .62;
+    $('pg2').style.transform = 'scale(' + s2 + ')';
+    $('sh2').style.width = 640 * s2 + 'px'; $('sh2').style.height = 828 * s2 + 'px';
+  }
+  function lensAt(x, y) { // in page units
+    x = Kit.clamp(x, 60, 580); y = Kit.clamp(y, 60, 770);
+    xr.style.setProperty('--lx', x + 'px'); xr.style.setProperty('--ly', y + 'px'); xr.style.setProperty('--r', (120 / S) + 'px');
+    $('lens').style.transform = 'translate(' + x * S + 'px,' + y * S + 'px)';
+  }
+  Kit.scene($('gl'), 2.2, (p) => {
+    if (man && Math.abs(p - lastP) < .04) return;
+    man = null; lastP = p;
+    // down the page in a slow S, the way an eye reads
+    lensAt(320 + Math.sin(p * Math.PI * 2.2) * 170, 110 + Kit.io(p) * 620);
+    Kit.pill(p < .95 ? 'a' : 'b', p < .95
+      ? '<span class="tx"><b>Maya’s resume, under the glass.</b><small>She’s an example. Yours takes about ten seconds.</small></span><a class="btn" href="#">Choose a file</a>'
+      : '<span class="tx"><b>Drop your resume anywhere.</b><small>PDF or Word. Free, no account.</small></span><a class="btn" href="#">Choose a file</a>');
+  });
+  // the glass follows the pointer: anywhere on a mouse, from the glass on touch
+  $('sh').addEventListener('pointerdown', (e) => {
+    const r = $('sh').getBoundingClientRect(), move = (ev) => { man = 1; lensAt((ev.clientX - r.left) / S, (ev.clientY - r.top) / S); };
+    if (e.pointerType !== 'mouse') { const lr = $('lens').getBoundingClientRect(); if (Math.hypot(e.clientX - (lr.left + lr.width / 2), e.clientY - (lr.top + lr.height / 2)) > 130) return; }
+    e.preventDefault(); move(e); $('sh').setPointerCapture(e.pointerId);
+    const up = () => { $('sh').removeEventListener('pointermove', move); $('sh').removeEventListener('pointerup', up); };
+    $('sh').addEventListener('pointermove', move); $('sh').addEventListener('pointerup', up);
+  });
+
+  // the pen's notes beside the page; on narrow screens, a list under it
+  const NOTES = [
+    { t: 'side', c: 'l', b: 'Contact details in a side column', s: 'Read into the middle of her profile.' },
+    { t: 'sk', c: 'l', b: 'Skills in a table', s: 'Read cell by cell.' },
+    { t: 'exp', c: 'r', b: 'No dates on any job', s: 'Filters for “1+ year” can’t count it.' },
+    { t: 'resp', c: 'r', b: '“Responsible for data entry”', s: 'What she was given, not what she did.' },
+    { t: 'edu', c: 'r', b: '“In progress”, no date', s: 'Graduation filters skip her.' }
+  ];
+  $('cl').innerHTML = NOTES.filter((n) => n.c === 'l').map((n) => '<div class="pn" data-t="' + n.t + '"><b>' + n.b + '</b><span>' + n.s + '</span></div>').join('');
+  $('cr').innerHTML = NOTES.filter((n) => n.c === 'r').map((n) => '<div class="pn" data-t="' + n.t + '"><b>' + n.b + '</b><span>' + n.s + '</span></div>').join('');
+  $('list').innerHTML = NOTES.map((n) => '<li><b>' + n.b + '</b><span>' + n.s + '</span></li>').join('');
+  function notes() {
+    if (innerWidth < 1000) return;
+    ['cl', 'cr'].forEach((c) => {
+      const box = $(c).getBoundingClientRect(); let last = 0;
+      $(c).querySelectorAll('.pn').forEach((n) => {
+        const t = $('pg2').querySelector('[data-t="' + n.dataset.t + '"]').getBoundingClientRect();
+        const y = Math.max(t.top - box.top - 10, last); n.style.top = y + 'px'; last = y + n.offsetHeight + 18;
+      });
+    });
+  }
+  Kit.chrome('');
+  fit(); notes(); lensAt(320, 110);
+  document.querySelectorAll('.col .pn').forEach((n, i) => {
+    const l = n.parentElement.id === 'cl', t = $('pg2').querySelector('[data-t="' + n.dataset.t + '"]');
+    Kit.mark(n.querySelector('b'), 'arrow', { to: t, tx: l ? -6 : t.getBoundingClientRect().width + 6, fx: l ? n.querySelector('b').offsetWidth + 8 : -8, bend: l ? -.14 : .14, at: .8, delay: i * .25 });
+  });
+  Kit.mark($('grade'), 'circle', { pad: 6, padY: 4, w: 3, at: .7 });
+  addEventListener('resize', () => { fit(); notes(); });
+  addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('over'); });
+  addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('over'); });
+  addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('over'); });
+  Kit.fit(() => { fit(); notes(); });
+  Kit.start();
+}
+</script>
+</body>
+</html>

@@ -22,7 +22,22 @@ const getColorTemplateHex = (templateName?: string): string | null => {
   return template ? template.colors.primary : null;
 };
 
+/** Title and author set, so the file reads "Maya Chen · Resume" wherever it's opened. */
+export function stampPDF(doc: jsPDF, name: string | undefined, what: string) {
+  const who = (name || "").trim();
+  doc.setProperties({ title: who ? `${who} · ${what}` : what, author: who, subject: what, creator: who });
+  return doc;
+}
+
 export async function generateCVPDF(
+  cv: GeneratedCV,
+  highlightSection?: string,
+  options?: CVPDFOptions
+): Promise<jsPDF> {
+  return stampPDF(await buildCVPDF(cv, highlightSection, options), cv.contact?.name, "Resume");
+}
+
+async function buildCVPDF(
   cv: GeneratedCV,
   highlightSection?: string,
   options?: CVPDFOptions

@@ -4,58 +4,71 @@ import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { ROUTES } from '@/lib/constants';
-import { AuthShell, Field, Form, Primary, Tick } from '@/components/auth/AuthShell';
+import { AuthDesk, AuthLegal, useLeave } from '@/components/r5/auth/AuthDesk';
+
+/** What the password still needs, in words; empty when it's good. */
+function needs(pw: string) {
+  if (pw.length < 8) return 'Use at least 8 characters.';
+  if (!/[a-z]/.test(pw) || !/[A-Z]/.test(pw)) return 'Mix capitals and small letters.';
+  if (!/\d/.test(pw)) return 'Add a number.';
+  return '';
+}
 
 /* Reached from the reset email (via /auth/callback), which signs the visitor in for this one step. */
 export default function ResetPasswordPage() {
+  const { leaving, leave } = useLeave();
   const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
   const [error, setError] = useState<{ text: string; expired?: boolean } | null>(null);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (password.length < 8) return setError({ text: 'Use at least 8 characters.' });
+    const need = needs(password);
+    if (need) return setError({ text: need });
     setBusy(true);
     try {
       const supabase = createClient();
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return setError({ text: 'This reset link has expired or was already used.', expired: true });
+      if (!session) {
+        setBusy(false);
+        return setError({ text: 'This link has expired or was already used.', expired: true });
+      }
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) throw updateError;
-      setDone(true);
+      leave(ROUTES.APP.DASHBOARD);
     } catch (err) {
-      setError({ text: err instanceof Error ? err.message : 'We couldn’t save the password. Please try again.' });
-    } finally {
+      setError({ text: err instanceof Error ? err.message : 'We couldn’t save the password. Try again.' });
       setBusy(false);
     }
   };
 
   return (
-    <AuthShell context={false} info={{ kind: 'direct', redirect: ROUTES.APP.DASHBOARD, back: { href: ROUTES.AUTH.LOGIN, label: 'Back to log in' } }}>
-      {done ? (
-        <Form as="div">
-          <div className="done" role="status">
-            <Tick />
-            <h1>Password saved.</h1>
-            <p>You’re logged in with your new password.</p>
-            <Primary as={Link} href={ROUTES.APP.DASHBOARD} style={{ display: 'grid', placeItems: 'center', width: '100%', textDecoration: 'none' }}>Go to your dashboard</Primary>
-          </div>
-        </Form>
-      ) : (
-        <Form onSubmit={submit} noValidate>
-          <p className="k">Password</p>
-          <h1>Choose a new password.</h1>
-          <Field id="password" label="New password" type="password" value={password} onChange={setPassword} autoComplete="new-password" placeholder="At least 8 characters" hint="At least 8 characters. A short sentence is easy to remember and hard to guess." />
-          {error && (
-            <p className="err" role="alert">
-              {error.text}{error.expired && <> <Link href={ROUTES.AUTH.FORGOT_PASSWORD}>Send a new link →</Link></>}
-            </p>
-          )}
-          <Primary type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save the new password'}</Primary>
-        </Form>
+    <AuthDesk
+      title={['Choose a new ', 'password', '.']}
+      lead="A short sentence is easy to remember and hard to guess."
+      onSubmit={submit}
+      leaving={leaving}
+      error={error && (
+        <>
+          {error.text}
+          {error.expired && <> <Link href={ROUTES.AUTH.FORGOT_PASSWORD}>Send a new link</Link></>}
+        </>
       )}
-    </AuthShell>
+      pill={
+        <>
+          <input type={show ? 'text' : 'password'} autoComplete="new-password" placeholder="New password" aria-label="New password" value={password} onChange={(e) => { setPassword(e.target.value); setError(null); }} />
+          <button type="button" className="show" onClick={() => setShow(!show)} aria-pressed={show}>{show ? 'Hide' : 'Show'}</button>
+          <button type="submit" className="btn" disabled={busy || leaving}>{busy ? 'Saving…' : 'Save it'}</button>
+        </>
+      }
+      foot={
+        <>
+          <span>{password ? needs(password) || 'Good.' : 'At least 8 characters, with a capital and a number.'}</span>
+          <AuthLegal />
+        </>
+      }
+    />
   );
 }

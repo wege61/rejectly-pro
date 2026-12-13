@@ -25,7 +25,7 @@ const QUICK = [
   { id: "free", q: "What's free?", a: "The ATS scan with all 19 checks, and the job match demo. No account, no card." },
   { id: "expire", q: "Do credits expire?", a: "Never." },
   { id: "refunds", q: "Can I get a refund?", a: "For an untouched credit pack, within 14 days." },
-  { id: "delete", q: "Can I delete everything?", a: "Yes, from Settings. It's permanent." },
+  { id: "delete", q: "Can I delete everything?", a: "Yes, from your account page. It's permanent." },
 ];
 
 const curve = "cubic-bezier(0.32, 0.72, 0, 1)";
@@ -38,7 +38,7 @@ const Root = styled.div`
   -webkit-font-smoothing: antialiased;
   padding-top: calc(60px + env(safe-area-inset-top, 0px));
 
-  .eyebrow { margin: 0; font: 500 11.5px/1.3 var(--rj-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--rj-ink-2); }
+  .eyebrow { margin: 0; font: 500 11.5px/1.3 var(--rj-font); color: var(--rj-ink-2); }
 `;
 
 const In = styled.div`
@@ -94,8 +94,8 @@ const Letter = styled.form<{ $state: "idle" | "sending" | "sent"; $gone: boolean
     height: 2px;
     opacity: 0;
     pointer-events: none;
-    background: #ffe14d;
-    box-shadow: 0 0 14px 3px rgba(255, 225, 77, 0.6);
+    background: #2F7BFF;
+    box-shadow: 0 0 14px 3px rgba(47, 123, 255, 0.35);
     ${({ $state }) => $state !== "idle" && css`animation: ${scan} 0.7s cubic-bezier(0.45, 0, 0.55, 1) forwards;`}
   }
 
@@ -117,7 +117,7 @@ const Field = styled.div`
   @media (min-width: 640px) { grid-template-columns: 80px minmax(0, 1fr); padding: 6px 32px; }
 
   &:focus-within { background: color-mix(in srgb, var(--rj-ink) 2.5%, transparent); }
-  > label, > .l { font: 600 11px var(--rj-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--rj-ink-3); }
+  > label, > .l { font: 600 11px var(--rj-font); color: var(--rj-ink-3); }
   .to { font-size: 16px; color: var(--rj-ink); }
   input { width: 100%; height: 44px; padding: 0; border: 0; background: none; font: 400 16px var(--rj-font); color: var(--rj-ink); outline: none; }
   input::placeholder { color: var(--rj-ink-3); }
@@ -312,7 +312,7 @@ export function ContactPage() {
       <In>
         <Hero>
           <p className="eyebrow">Contact</p>
-          <h1>Write to a <mark>person</mark>.</h1>
+          <h1>Write to a person.</h1>
           <p className="sub">A question, something that broke, a refund, an idea. Your message goes to the people who build Rejectly, and the reply comes from them.</p>
         </Hero>
 

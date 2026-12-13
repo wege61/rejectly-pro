@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { downloadResume } from "./download";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { track } from "@/lib/analytics";
 import { ROUTES } from "@/lib/constants";
-import { INK, cvBlocks } from "@/lib/pdf/cvLayout";
+import { cvBlocks } from "@/lib/pdf/cvLayout";
 import { FIXED_SUFFIX, resumeText } from "@/lib/match/resumeText";
 import type { Asks } from "@/lib/match/asks";
 import type { GeneratedCV } from "@/types/cv";
@@ -362,10 +363,8 @@ export function Resumes() {
     return () => document.removeEventListener("pointerdown", down);
   }, [menu]);
 
-  const pdf = useCallback(async (cv: GeneratedCV, name: string) => {
-    const { generateCVPDF } = await import("@/lib/pdf/cvGenerator");
-    const who = (cv.contact?.name || "Resume").replace(/[^\p{L}\p{N} ]/gu, "").trim().replace(/\s+/g, "_");
-    (await generateCVPDF({ ...cv, themeColor: cv.themeColor || INK })).save(`${who}_Resume${name ? `_${name.replace(/[^\p{L}\p{N}]/gu, "")}` : ""}.pdf`);
+  const pdf = useCallback(async (cv: GeneratedCV) => {
+    await downloadResume(cv);
     track("resume_downloaded", { from: "resumes" });
   }, []);
 
@@ -538,7 +537,7 @@ export function Resumes() {
           <Link className="dk-btn dk-two dk-hideP" href={`/jobs/${version.reportId}`}>
             Open the job
           </Link>
-          <button type="button" className="dk-btn" onClick={() => pdf(version.cv, version.company)}>
+          <button type="button" className="dk-btn" onClick={() => pdf(version.cv)}>
             Download
           </button>
         </div>
@@ -566,7 +565,7 @@ export function Resumes() {
             <small className="dk-hideP">Your base for every job you paste.</small>
           </span>
           {dots}
-          <button type="button" className="dk-btn" onClick={() => pdf((mine.fixed ?? mine.built)!.cv, "")}>
+          <button type="button" className="dk-btn" onClick={() => pdf((mine.fixed ?? mine.built)!.cv)}>
             Download
           </button>
         </div>

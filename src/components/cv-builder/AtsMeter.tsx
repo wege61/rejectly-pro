@@ -55,8 +55,8 @@ const Card = styled.div`
   .n { font-size: 13px; color: var(--rj-ink-2); }
   ul { grid-column: 1 / -1; list-style: none; margin: 10px 0 0; padding: 10px 0 0; display: grid; gap: 6px; border-top: 1px solid var(--rj-line); }
   li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; font-size: 13px; line-height: 1.4; color: var(--rj-ink-2); }
-  li em { font: 600 11.5px var(--rj-mono); font-style: normal; color: var(--rj-ink); }
-  .src { grid-column: 1 / -1; margin: 8px 0 0; font: 500 11px var(--rj-mono); color: var(--rj-ink-3); }
+  li em { font: 600 11.5px var(--rj-font); font-style: normal; color: var(--rj-ink); }
+  .src { grid-column: 1 / -1; margin: 8px 0 0; font: 500 11px var(--rj-font); color: var(--rj-ink-3); }
 
   @media (prefers-reduced-motion: reduce) { .arc { transition: none; } }
 `;

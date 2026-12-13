@@ -12,7 +12,6 @@ type Action = "file" | "job";
 
 interface Chapter {
   key: string;
-  kicker?: string;
   title: ReactNode;
   copy: ReactNode;
   fine?: ReactNode;
@@ -26,7 +25,7 @@ const CHAPTERS: Chapter[] = [
     key: "hero",
     title: (
       <>
-        See your resume the way an ATS <em className="hl">reads</em> it.
+        See your resume the way an ATS reads it.
       </>
     ),
     copy: "Drop it on the page. We run the 19 checks applicant tracking systems trip on, and show you each one on your own lines.",
@@ -47,10 +46,9 @@ const CHAPTERS: Chapter[] = [
   },
   {
     key: "scan",
-    kicker: "01 · The scan",
     title: (
       <>
-        Red pen where it <em className="red">trips.</em>
+        Red pen where it trips.
       </>
     ),
     copy: (
@@ -70,10 +68,9 @@ const CHAPTERS: Chapter[] = [
   },
   {
     key: "job",
-    kicker: "02 · The job",
     title: (
       <>
-        Paste a job. Every ask finds its <em className="hl">line.</em>
+        Paste a job. Every ask finds its line.
       </>
     ),
     copy: (
@@ -93,10 +90,9 @@ const CHAPTERS: Chapter[] = [
   },
   {
     key: "fix",
-    kicker: "03 · The fix",
     title: (
       <>
-        Fixed on the page. <em className="hl">Nothing</em> invented.
+        Fixed on the page. Nothing invented.
       </>
     ),
     copy: (
@@ -117,10 +113,9 @@ const CHAPTERS: Chapter[] = [
   },
   {
     key: "letter",
-    kicker: "04 · The letter",
     title: (
       <>
-        Every line from your <em className="hl">resume.</em>
+        Every line from your resume.
       </>
     ),
     copy: "Tap a yellow phrase and the page opens on the resume line it came from. What you haven’t done is named as a gap, not claimed.",
@@ -130,10 +125,9 @@ const CHAPTERS: Chapter[] = [
   },
   {
     key: "price",
-    kicker: "05 · The price",
     title: (
       <>
-        Pay for the jobs you <em className="hl">apply</em> to.
+        Pay for the jobs you apply to.
       </>
     ),
     copy: (
@@ -341,7 +335,6 @@ export function Home() {
           <div className="hm-stg" ref={stage}>
             <div className="hm-mg" aria-hidden="true">
               <div className="hm-swap" key={c.key}>
-                {c.kicker && <span className="pb-k">{c.kicker}</span>}
                 <div className={ch === 0 ? "t1" : "t2"}>{c.title}</div>
                 <p className="s">{c.copy}</p>
                 {c.fine && <p className="fine">{c.fine}</p>}
@@ -383,7 +376,6 @@ export function Home() {
           {CHAPTERS.map((k, i) => (
             <section className="hm-ci" key={k.key} aria-labelledby={`hm-${k.key}`}>
               <div className="hm-mg">
-                {k.kicker && <span className="pb-k">{k.kicker}</span>}
                 {i === 0 ? <h1 id={`hm-${k.key}`}>{k.title}</h1> : <h2 id={`hm-${k.key}`}>{k.title}</h2>}
                 <p className="s">{k.copy}</p>
                 {k.fine && <p className="fine">{k.fine}</p>}
@@ -417,7 +409,7 @@ export function Home() {
           </div>
           <div className="hm-end">
             <h2>
-              Your <em className="hl still">turn.</em>
+              Your turn.
             </h2>
             <p>Drop your resume. 19 checks, free, no account.</p>
           </div>

@@ -1,26 +1,41 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { track } from '@/lib/analytics';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { track } from '@/lib/analytics';
 import { signUp, signInWithGoogle } from '@/lib/auth';
 import { useAuth } from '@/hooks/useAuth';
 import { ROUTES } from '@/lib/constants';
 import { Turnstile, type TurnstileRef } from '@/components/ui/Turnstile';
-import { AuthShell, Field, Form, GoogleButton, Primary } from '@/components/auth/AuthShell';
 import { contextCopy, useAuthContext } from '@/components/auth/context';
+import { AuthDesk, GoogleMark, useLeave } from '@/components/r5/auth/AuthDesk';
 
 const needsCaptcha = () => !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && process.env.NODE_ENV !== 'development';
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** What the password still needs, in words; empty when it's good. */
+function needs(pw: string) {
+  if (pw.length < 8) return 'Use at least 8 characters.';
+  if (!/[a-z]/.test(pw) || !/[A-Z]/.test(pw)) return 'Mix capitals and small letters.';
+  if (!/\d/.test(pw)) return 'Add a number.';
+  return '';
+}
+
+/*
+ * Sign up: the same pill as log in. Email, then a password. No name field: the name is asked when
+ * it's needed, and read from the first resume you drop.
+ */
 export default function SignupPage() {
   const info = useAuthContext();
   const copy = contextCopy(info);
   const router = useRouter();
   const { user, loading } = useAuth();
-  const [name, setName] = useState('');
+  const { leaving, leave } = useLeave();
+  const [step, setStep] = useState<'email' | 'password'>('email');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
   const [error, setError] = useState<{ text: string; taken?: boolean } | null>(null);
@@ -29,60 +44,89 @@ export default function SignupPage() {
 
   // Already signed in: go where they were headed.
   useEffect(() => {
-    if (!loading && user) router.replace(info.redirect);
-  }, [loading, user, info.redirect, router]);
+    if (!loading && user && !leaving) router.replace(info.redirect);
+  }, [loading, user, info.redirect, router, leaving]);
 
   const loginHref = info.redirect === ROUTES.APP.DASHBOARD ? ROUTES.AUTH.LOGIN : `${ROUTES.AUTH.LOGIN}?redirect=${encodeURIComponent(info.redirect)}`;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!name.trim()) return setError({ text: 'Add your name.' });
-    if (password.length < 8) return setError({ text: 'Use at least 8 characters for your password.' });
+    if (step === 'email') {
+      if (!EMAIL.test(email.trim())) return setError({ text: 'That doesn’t look like an email yet.' });
+      return setStep('password');
+    }
+    const need = needs(password);
+    if (need) return setError({ text: need });
     if (needsCaptcha() && !token) return setError({ text: 'One moment: we’re checking you’re not a bot. Try again in a second.' });
-
     setBusy(true);
     try {
-      await signUp(email.trim(), password, name.trim(), token);
+      await signUp(email.trim(), password, '', token);
       track('sign_up', { method: 'email' });
-      router.push(info.redirect);
+      leave(info.redirect);
     } catch (err) {
-      const text = err instanceof Error ? err.message : 'We couldn’t create your account. Please try again.';
+      const text = err instanceof Error ? err.message : 'We couldn’t make your account. Try again.';
       setError({ text, taken: /already exists/i.test(text) });
       turnstile.current?.reset();
       setToken(null);
-    } finally {
       setBusy(false);
     }
   };
 
-  const google = () => {
-    setGoogleBusy(true);
-    signInWithGoogle(info.redirect);
-  };
+  const pill =
+    step === 'email' ? (
+      <>
+        <input type="email" inputMode="email" autoComplete="email" placeholder="you@school.edu" aria-label="Email" value={email} onChange={(e) => { setEmail(e.target.value); setError(null); }} />
+        <button type="submit" className="btn">Continue</button>
+      </>
+    ) : (
+      <>
+        <input type="email" autoComplete="username" value={email} readOnly hidden />
+        <button type="button" className="who" onClick={() => { setStep('email'); setError(null); }} title="Change the email">
+          {email.trim()}
+        </button>
+        <input type={show ? 'text' : 'password'} autoComplete="new-password" placeholder="Choose a password" aria-label="Password" value={password} onChange={(e) => { setPassword(e.target.value); setError(null); }} />
+        <button type="button" className="show" onClick={() => setShow(!show)} aria-pressed={show}>{show ? 'Hide' : 'Show'}</button>
+        <button type="submit" className="btn" disabled={busy || leaving}>{busy ? 'Making it…' : <><span className="hp">Create account</span><span className="sp">Create</span></>}</button>
+      </>
+    );
 
-  const [a, mark, b] = copy.signup.title;
   return (
-    <AuthShell info={info}>
-      <Form onSubmit={submit} noValidate>
-        <p className="k">{copy.eyebrow}</p>
-        <h1>{a}<mark>{mark}</mark>{b}</h1>
-        <p className="lead">{copy.signup.lead}</p>
-        <GoogleButton onClick={google} busy={googleBusy} />
-        <div className="or">or</div>
-        <Field id="name" label="Name" value={name} onChange={setName} autoComplete="name" placeholder="Your name" />
-        <Field id="email" label="Email" type="email" inputMode="email" value={email} onChange={(v) => { setEmail(v); setError(null); }} autoComplete="email" placeholder="you@school.edu" invalid={error?.taken} />
-        <Field id="password" label="Password" type="password" value={password} onChange={setPassword} autoComplete="new-password" placeholder="At least 8 characters" />
-        <Turnstile ref={turnstile} onVerify={setToken} onError={() => setToken(null)} onExpire={() => setToken(null)} />
-        {error && (
-          <p className="err" role="alert">
-            {error.text}{error.taken && <> <Link href={loginHref}>Log in instead →</Link></>}
-          </p>
-        )}
-        <Primary type="submit" disabled={busy || googleBusy}>{busy ? 'Creating your account…' : copy.signup.button}</Primary>
-        <p className="legal">By creating an account you agree to the <Link href={ROUTES.PUBLIC.TERMS}>Terms</Link> and <Link href={ROUTES.PUBLIC.PRIVACY}>Privacy Policy</Link>.</p>
-        <p className="switch">Already have an account? <Link href={loginHref}>Log in</Link></p>
-      </Form>
-    </AuthShell>
+    <AuthDesk
+      aux={{ href: loginHref, label: 'Log in' }}
+      kicker={copy.kicker}
+      title={copy.signup.title}
+      lead={copy.signup.lead}
+      onSubmit={submit}
+      step={step}
+      pill={pill}
+      leaving={leaving}
+      error={error && (
+        <>
+          {error.text}
+          {error.taken && <> <Link href={loginHref}>Log in instead</Link></>}
+        </>
+      )}
+      foot={
+        <>
+          {step === 'email' ? (
+            <>
+              <span className="or">or</span>
+              <button type="button" className="g glass" disabled={googleBusy} onClick={() => { setGoogleBusy(true); signInWithGoogle(info.redirect); }}>
+                <GoogleMark />
+                {googleBusy ? 'Opening Google…' : 'Continue with Google'}
+              </button>
+              <span>Have an account? <Link href={loginHref}>Log in</Link></span>
+            </>
+          ) : (
+            <span className={needs(password) ? '' : 'ok'}>{password ? needs(password) || 'Good.' : 'At least 8 characters, with a capital and a number.'}</span>
+          )}
+          <Turnstile ref={turnstile} theme="light" onVerify={setToken} onError={() => setToken(null)} onExpire={() => setToken(null)} />
+          <small>
+            By making an account you agree to the <Link href={ROUTES.PUBLIC.TERMS}>Terms</Link> and <Link href={ROUTES.PUBLIC.PRIVACY}>Privacy Policy</Link>.
+          </small>
+        </>
+      }
+    />
   );
 }

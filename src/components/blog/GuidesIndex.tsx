@@ -1,413 +1,243 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import styled from "styled-components";
-import { useReducedMotion } from "framer-motion";
 import { ROUTES } from "@/lib/constants";
-import { ALL_FEATURED, TOPICS, type GuideListItem } from "./topics";
-import { GuideCard } from "./GuideCard";
+import { PublicFoot, PublicShell } from "@/components/public/Public";
+import { ALL_FEATURED, START_WITH, TOPICS, guideTitle, type GuideListItem } from "./topics";
 
 /*
- * /blog index. One featured guide (image, category, title, excerpt, date, one
- * button) and the plain guide cards below it. The chips are the reader's
- * problem; picking one rewrites the heading ("I'm stuck on my format."), the
- * featured guide and the list, with the homepage guides' soft switch: the image
- * slips out with a slight zoom and settles back, the copy fades down and back,
- * the cards rise in turn.
- *
- * Every card is rendered, extras hidden, so every guide is linked from the page.
+ * /blog. "I'm stuck on my resume." Pick what you're stuck on: the short answer
+ * first, then the guide to start with, large, with its own picture, and the
+ * rest as a plain list. On desktop the picture of the row you're on sits
+ * beside the list; on tablets and phones each row carries a small one.
+ * Every guide is in the page, so every guide is linked from it.
  */
 
-const STEP = 9;
-
 const Root = styled.div`
-  background: var(--rj-paper);
-  color: var(--rj-ink);
-  font-family: var(--rj-font);
-  -webkit-font-smoothing: antialiased;
-  padding-top: calc(60px + env(safe-area-inset-top, 0px));
-`;
+  padding: calc(112px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 40px max(20px, env(safe-area-inset-left, 0px));
+  @media (max-width: 560px) { padding-top: calc(92px + env(safe-area-inset-top, 0px)); }
 
-const In = styled.div`
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0 max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px));
+  .in { max-width: 1240px; margin: 0 auto; }
+  .cv { display: block; position: relative; aspect-ratio: 1200 / 630; overflow: hidden; border-radius: 18px; background: #e8e8e4; }
+  .cv img { object-fit: cover; }
 
-  @media (min-width: 640px) { padding: 0 40px; }
-`;
+  .gi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 56px; align-items: center; min-height: 470px; }
+  h1 { margin: 0; font: 700 76px/1.02 var(--ui); letter-spacing: -0.045em; color: var(--ink); text-wrap: balance; }
+  h1 .ghost { color: rgba(13, 14, 16, 0.24); }
+  .sugs { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 2px 24px; font: 500 20px/1.55 var(--ui); letter-spacing: -0.01em; }
+  .sugs a { color: var(--ink-3); text-decoration: none; text-underline-offset: 6px; }
+  .sugs a:hover, .sugs a[aria-current] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; }
+  .sugs a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+  .short { margin: 30px 0 0; max-width: 520px; font: 600 25px/1.32 var(--ui); letter-spacing: -0.02em; color: var(--ink); animation: g-rise 0.5s var(--ease) both; }
+  .short small { display: block; margin-bottom: 8px; font: 500 15px var(--ui); letter-spacing: 0; color: var(--ink-3); }
 
-const Head = styled.header`
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-  padding-top: 40px;
+  .hero { display: block; color: inherit; text-decoration: none; animation: g-rise 0.55s var(--ease) both; }
+  .hero .cv { box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.35); }
+  .hero .cv img { transition: transform 0.9s cubic-bezier(0.25, 1, 0.5, 1); }
+  .hero:hover .cv img { transform: scale(1.02); }
+  .cap { display: block; margin-top: 14px; }
+  .cap b { display: block; font: 600 17px/1.35 var(--ui); letter-spacing: -0.01em; color: var(--ink); }
+  .cap p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-3); }
+  .cap span { display: block; margin-top: 8px; font-size: 14px; color: var(--ink-3); }
+  .hero:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 18px; }
+  @keyframes g-rise { from { opacity: 0; transform: translateY(10px); } }
 
-  @media (min-width: 640px) { padding-top: 64px; }
-  @media (min-width: 1000px) { padding-top: 80px; }
+  .gl { margin-top: 72px; display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: 64px; align-items: start; }
+  .gl h2 { margin: 0 0 4px; font: 600 15px var(--ui); color: var(--ink-3); }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; padding: 22px 0; border-top: 1px solid rgba(13, 14, 16, 0.1); color: inherit; text-decoration: none; }
+  .row[hidden] { display: none; }
+  .row b { font: 600 21px/1.32 var(--ui); letter-spacing: -0.015em; color: var(--ink); text-wrap: pretty; }
+  .row span { grid-column: 1; font-size: 15px; color: var(--ink-3); }
+  .row .th { display: none; }
+  .row i { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; font-size: 22px; color: transparent; transition: transform 0.2s var(--ease), color 0.2s; }
+  .row.on i, .row:focus-visible i { color: var(--ink); transform: translateX(4px); }
+  .row:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+  .more { margin-top: 8px; height: 46px; padding: 0 20px; border: 0; border-radius: 999px; font: 600 15px var(--ui); color: var(--ink); background: rgba(255, 255, 255, 0.75); box-shadow: inset 0 0 0 0.5px rgba(13, 14, 16, 0.14); cursor: pointer; }
+  .peek { position: sticky; top: 110px; }
+  .peek .cv { animation: g-swap 0.35s var(--ease) both; }
+  @keyframes g-swap { from { opacity: 0.3; transform: scale(0.985); } }
+  @media (prefers-reduced-motion: reduce) { .short, .hero, .peek .cv { animation: none; } }
 
-  > * { min-width: 0; }
-
-  .eyebrow { margin: 0; font: 500 11.5px/1.3 var(--rj-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--rj-ink-2); }
-
-  h1 {
-    margin: 12px 0 0;
-    font-size: clamp(36px, 9.6vw, 72px);
-    font-weight: 700;
-    line-height: 1.02;
-    letter-spacing: -0.045em;
-    color: var(--rj-ink);
-    text-wrap: balance;
-    transition: opacity 0.25s, transform 0.3s cubic-bezier(0.3, 0, 0.2, 1);
-
-    @media (min-width: 640px) { font-size: clamp(44px, 7.4vw, 72px); }
-    /* Highlight only the x-height band, so a wrapped line never covers the descenders above it. */
-    mark { padding: 0 0.06em; margin: 0 -0.03em; border-radius: 0.08em; color: var(--rj-hl-ink); background: linear-gradient(transparent 14%, var(--rj-hl) 14%, var(--rj-hl) 90%, transparent 90%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-    &.out { opacity: 0; transform: translateY(6px); }
+  @media (max-width: 999px) {
+    .gi { grid-template-columns: minmax(0, 1fr); gap: 28px; min-height: 0; }
+    h1 { font-size: 56px; }
+    .gl { grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+    .peek { display: none; }
+    .row { grid-template-columns: minmax(0, 1fr) 150px; align-items: center; }
+    .row i { display: none; }
+    .row .th { display: block; grid-row: 1 / span 2; grid-column: 2; }
+    .row .th .cv { border-radius: 8px; }
   }
-
-  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; }
-  .row > * { min-width: 0; }
-`;
-
-const Chips = styled.div`
-  flex: 1 1 auto;
-  display: flex;
-  gap: 8px;
-  margin: -2px;
-  padding: 2px;
-  overflow-x: auto;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar { display: none; }
-
-  button, a {
-    flex: none;
-    height: 42px;
-    padding: 0 18px;
-    display: inline-flex;
-    align-items: center;
-    border: 0;
-    border-radius: 999px;
-    font: 500 15px var(--rj-font);
-    white-space: nowrap;
-    text-decoration: none;
-    color: var(--rj-ink);
-    background: var(--rj-surface);
-    box-shadow: inset 0 0 0 1px var(--rj-line);
-    cursor: pointer;
-    transition: background 0.2s, color 0.2s;
-
-    &[aria-pressed="true"] { color: var(--rj-paper); background: var(--rj-ink); box-shadow: none; }
-    &:focus-visible { outline: 2px solid var(--rj-ink); outline-offset: 2px; }
+  @media (max-width: 560px) {
+    h1 { font-size: 42px; }
+    .sugs { font-size: 18px; gap: 2px 18px; }
+    .short { font-size: 21px; }
+    .row { grid-template-columns: minmax(0, 1fr) 104px; gap: 4px 14px; padding: 18px 0; }
+    .row b { font-size: 17px; }
   }
 `;
 
-const Search = styled.label`
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  height: 42px;
-  border-radius: 999px;
-  background: var(--rj-surface);
-  box-shadow: inset 0 0 0 1px var(--rj-line);
+const meta = (g: GuideListItem) => [g.category, g.minutes ? `${g.minutes} min` : null].filter(Boolean).join(" – ");
 
-  @media (min-width: 1000px) { flex: none; width: 280px; }
-  &:focus-within { outline: 2px solid var(--rj-ink); outline-offset: 2px; }
+function Cover({ g, sizes, priority }: { g: GuideListItem; sizes: string; priority?: boolean }) {
+  return <span className="cv">{g.image && <Image src={g.image} alt={g.imageAlt || ""} fill sizes={sizes} priority={priority} />}</span>;
+}
 
-  svg { position: absolute; left: 15px; width: 16px; height: 16px; color: var(--rj-ink-3); }
-  input { width: 100%; height: 100%; padding: 0 16px 0 40px; border: 0; background: none; font: 500 15px var(--rj-font); color: var(--rj-ink); outline: none; }
-  input::placeholder { color: var(--rj-ink-3); }
-  input::-webkit-search-cancel-button { cursor: pointer; }
-`;
-
-const Featured = styled(Link)`
-  margin-top: 28px;
-  display: grid;
-  gap: 4px;
-  padding: 12px;
-  border-radius: 28px;
-  color: inherit;
-  text-decoration: none;
-  background: var(--rj-surface);
-  box-shadow: 0 0 0 1px var(--rj-line);
-
-  @media (min-width: 640px) { padding: 16px; }
-  @media (min-width: 1000px) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0; align-items: stretch; }
-  &:hover { color: inherit; }
-  &:focus-visible { outline: 2px solid var(--rj-ink); outline-offset: 3px; }
-
-  .im { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 18px; background: var(--rj-tile); }
-  @media (min-width: 1000px) { .im { aspect-ratio: auto; min-height: 420px; } }
-  .im img { transition: opacity 0.35s, transform 0.9s cubic-bezier(0.25, 1, 0.5, 1); }
-  .im img.out { opacity: 0; transform: scale(1.04); }
-  &:hover .im img:not(.out) { transform: scale(1.03); }
-
-  .bd { display: flex; flex-direction: column; padding: 16px 10px 10px; transition: opacity 0.25s, transform 0.3s cubic-bezier(0.3, 0, 0.2, 1); }
-  @media (min-width: 640px) { .bd { padding: 20px 12px 12px; } }
-  @media (min-width: 1000px) { .bd { justify-content: center; padding: 32px 40px 32px 48px; } }
-  .bd.out { opacity: 0; transform: translateY(6px); }
-
-  .c { font: 600 11px/1 var(--rj-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--rj-ink-3); }
-  h2 { margin: 12px 0 0; font-size: clamp(26px, 6.4vw, 42px); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; color: var(--rj-ink); text-wrap: balance; }
-  @media (min-width: 1000px) { h2 { font-size: clamp(30px, 3vw, 42px); } }
-  p { margin: 14px 0 0; max-width: 32em; font-size: 16.5px; line-height: 1.55; color: var(--rj-ink-2); }
-  .ft { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
-  .go { height: 48px; padding: 0 22px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--rj-btn-ink); background: var(--rj-btn); }
-  .go svg { width: 15px; height: 15px; }
-  time { font-size: 14px; color: var(--rj-ink-3); }
-
-  @media (prefers-reduced-motion: reduce) { .im img, .bd { transition: none; } }
-`;
-
-const Grid = styled.div`
-  margin-top: 20px;
-  display: grid;
-  gap: 20px;
-  transition: opacity 0.2s;
-
-  @media (min-width: 640px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  @media (min-width: 1000px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-
-  &.out { opacity: 0; }
-  &.in > a:not([hidden]) { animation: rj-guide-rise 0.55s cubic-bezier(0.3, 0, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 45ms); }
-  @keyframes rj-guide-rise { from { opacity: 0; transform: translateY(14px); } }
-  @media (prefers-reduced-motion: reduce) { transition: none; &.in > a { animation: none; } }
-`;
-
-const More = styled.button`
-  margin: 28px auto 0;
-  height: 48px;
-  padding: 0 24px;
-  display: flex;
-  align-items: center;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  box-shadow: inset 0 0 0 1.5px var(--rj-line);
-  color: var(--rj-ink);
-  font: 600 15px var(--rj-font);
-  cursor: pointer;
-
-  &[hidden] { display: none; }
-  &:focus-visible { outline: 2px solid var(--rj-ink); outline-offset: 3px; }
-`;
-
-const Empty = styled.p`
-  margin: 24px 0 0;
-  padding: 40px 20px;
-  border-radius: 20px;
-  text-align: center;
-  color: var(--rj-ink-2);
-  background: var(--rj-surface);
-  box-shadow: 0 0 0 1px var(--rj-line);
-`;
-
-const End = styled.div`
-  margin: 56px 0 72px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px 24px;
-  padding: 28px 24px;
-  border-radius: 24px;
-  color: var(--rj-bridge-ink);
-  background: var(--rj-bridge);
-
-  @media (min-width: 640px) { padding: 32px 36px; }
-
-  p { margin: 0; font-size: clamp(22px, 5vw, 30px); font-weight: 700; line-height: 1.15; letter-spacing: -0.035em; }
-  p span { color: var(--rj-bridge-ink-2); }
-  a { height: 50px; padding: 0 24px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; font-weight: 600; color: #0d0e10; background: #f2f2ef; text-decoration: none; }
-  a svg { width: 15px; height: 15px; }
-  a:hover { color: #0d0e10; }
-  a:focus-visible { outline: 2px solid #f2f2ef; outline-offset: 3px; }
-`;
-
-const Arrow = () => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M3 8h10M9 4l4 4-4 4" />
-  </svg>
-);
+const FIRST = 8;
 
 interface Props {
   guides: GuideListItem[];
-  /** Set when the URL filters by category or tag (?category= / ?tag=): no chips then. */
+  /** The topic in the URL (?stuck=keywords). */
+  stuck?: string;
+  /** Set when the URL filters by category or tag (?category= / ?tag=). */
   filterLabel?: string;
 }
 
-export function GuidesIndex({ guides, filterLabel }: Props) {
-  const reduce = useReducedMotion();
-  const bySlug = useMemo(() => new Map(guides.map((g) => [g.slug, g])), [guides]);
+export function GuidesIndex({ guides, stuck, filterLabel }: Props) {
+  const bySlug = useMemo(() => new Map(guides.map((g) => [g.slug, { ...g, title: guideTitle(g.slug, g.title) }])), [guides]);
+  const all = useMemo(() => guides.map((g) => bySlug.get(g.slug)!), [guides, bySlug]);
   const topics = useMemo(
-    () => TOPICS.map((t) => ({ ...t, slugs: t.slugs.filter((s) => bySlug.has(s)) })).filter((t) => t.slugs.length > 0),
+    () => TOPICS.map((t) => ({ ...t, slugs: t.slugs.filter((s) => bySlug.has(s)) })).filter((t) => t.slugs.length > 1),
     [bySlug]
   );
+  const [key, setKey] = useState(stuck && topics.some((t) => t.key === stuck) ? stuck : "");
+  const [on, setOn] = useState(0);
+  const [open, setOpen] = useState(false);
+  const topic = topics.find((t) => t.key === key);
 
-  const [topic, setTopic] = useState("all"); // what's shown
-  const [picked, setPicked] = useState("all"); // chip state, ahead of the switch
-  const [query, setQuery] = useState("");
-  const [limit, setLimit] = useState(STEP);
-  const [leaving, setLeaving] = useState(false);
-  const [entering, setEntering] = useState(false);
-  const [settling, setSettling] = useState(false); // new image mounts zoomed out, then settles
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const enterTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-    if (enterTimer.current) clearTimeout(enterTimer.current);
-  }, []);
+  // Keep the address in step, so a topic can be linked and Back still works as expected.
   useEffect(() => {
-    if (!settling) return;
-    let raf = requestAnimationFrame(() => { raf = requestAnimationFrame(() => setSettling(false)); });
-    return () => cancelAnimationFrame(raf);
-  }, [settling]);
+    const url = new URL(window.location.href);
+    if (key) url.searchParams.set("stuck", key);
+    else url.searchParams.delete("stuck");
+    window.history.replaceState(null, "", url);
+  }, [key]);
 
-  const current = topics.find((t) => t.key === topic);
-  const list = current ? current.slugs.map((s) => bySlug.get(s)!) : guides;
-  const featuredSlug = filterLabel ? list[0]?.slug : current ? current.slugs[0] : bySlug.has(ALL_FEATURED) ? ALL_FEATURED : guides[0]?.slug;
-  const featured = featuredSlug ? bySlug.get(featuredSlug) : undefined;
-
-  const term = query.trim().toLowerCase();
-  const pool = term ? list : list.filter((g) => g.slug !== featuredSlug);
-  const hits = new Set(
-    pool.filter((g) => !term || `${g.title} ${g.excerpt}`.toLowerCase().includes(term)).slice(0, limit).map((g) => g.slug)
-  );
-  const total = pool.filter((g) => !term || `${g.title} ${g.excerpt}`.toLowerCase().includes(term)).length;
-  // Cards follow the topic's order; the rest keep their place, hidden.
-  const order = [...pool, ...guides.filter((g) => !pool.includes(g))];
-
-  const pick = (key: string, chip: HTMLElement) => {
-    if (key === picked) return;
-    const row = chip.parentElement;
-    if (row && (chip.offsetLeft < row.scrollLeft || chip.offsetLeft + chip.offsetWidth > row.scrollLeft + row.clientWidth)) {
-      row.scrollTo({ left: chip.offsetLeft - 20, behavior: reduce ? "auto" : "smooth" });
-    }
-    setPicked(key);
-    if (timer.current) clearTimeout(timer.current);
-    if (reduce) {
-      setTopic(key);
-      setLimit(STEP);
-      return;
-    }
-    setLeaving(true);
-    setEntering(false);
-    timer.current = setTimeout(() => {
-      setTopic(key);
-      setLimit(STEP);
-      setLeaving(false);
-      setSettling(true);
-      setEntering(true);
-      if (enterTimer.current) clearTimeout(enterTimer.current);
-      enterTimer.current = setTimeout(() => setEntering(false), 1400);
-    }, 260);
+  const pick = (k: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    setKey(k);
+    setOn(0);
+    setOpen(false);
   };
 
-  let shown = 0;
-  const headline = filterLabel ? (
-    <>Guides on <mark>{filterLabel}</mark>.</>
-  ) : current ? (
-    <>{current.lead} <mark>{current.word}</mark>.</>
-  ) : (
-    <>Everything we&apos;ve <mark>written</mark>.</>
+  let top: GuideListItem | undefined;
+  let rows: GuideListItem[];
+  if (filterLabel) {
+    [top, ...rows] = all;
+  } else if (topic) {
+    top = bySlug.get(topic.slugs[0]);
+    rows = topic.slugs.slice(1).map((s) => bySlug.get(s)!);
+  } else {
+    top = bySlug.get(ALL_FEATURED) ?? all[0];
+    const first = START_WITH.filter((s) => bySlug.has(s)).map((s) => bySlug.get(s)!);
+    rows = [...first, ...all.filter((g) => g !== top && !first.includes(g))];
+  }
+  const shown = topic || filterLabel || open ? rows.length : Math.min(FIRST - 1, rows.length);
+  // Rows a topic doesn't use stay in the page, hidden, so every guide is linked.
+  const rest = topic ? all.filter((g) => g !== top && !rows.includes(g)) : [];
+  const peek = rows[Math.min(on, rows.length - 1)];
+
+  const pill = (
+    <div className="pb-pane">
+      <span className="pb-tx">
+        <b>{guides.length} guides.</b>
+        <small>Or skip the reading: see what an ATS reads in yours.</small>
+      </span>
+      <Link className="pb-btn" href={ROUTES.PUBLIC.ATS_CHECK}>Scan free</Link>
+    </div>
   );
 
   return (
-    <Root>
-      <In>
-        <Head>
-          <div>
-            <p className="eyebrow">Guides</p>
-            <h1 className={leaving ? "out" : undefined} aria-live="polite">{headline}</h1>
-          </div>
-          <div className="row">
-            <Chips role="group" aria-label="What are you stuck on?">
+    <PublicShell current="guides" pill={pill}>
+      <Root>
+        <div className="in">
+          <div className="gi">
+            <div>
+              <h1 aria-live="polite">
+                {filterLabel ? (
+                  <>Guides on {filterLabel}.</>
+                ) : topic ? (
+                  <>I’m stuck on {topic.word}.</>
+                ) : (
+                  <>I’m stuck on <span className="ghost">my resume.</span></>
+                )}
+              </h1>
               {filterLabel ? (
-                <Link href={ROUTES.PUBLIC.BLOG}>All guides</Link>
+                <nav className="sugs" aria-label="Guides"><Link href={ROUTES.PUBLIC.BLOG}>All guides</Link></nav>
               ) : (
-                <>
-                  <button type="button" aria-pressed={picked === "all"} onClick={(e) => pick("all", e.currentTarget)}>All</button>
+                <nav className="sugs" aria-label="What are you stuck on?">
+                  <a href={ROUTES.PUBLIC.BLOG} aria-current={!topic ? "true" : undefined} onClick={pick("")}>my resume</a>
                   {topics.map((t) => (
-                    <button key={t.key} type="button" aria-pressed={picked === t.key} onClick={(e) => pick(t.key, e.currentTarget)}>
-                      {t.label}
-                    </button>
+                    <a key={t.key} href={`${ROUTES.PUBLIC.BLOG}?stuck=${t.key}`} aria-current={t.key === key ? "true" : undefined} onClick={pick(t.key)}>
+                      {t.word}
+                    </a>
                   ))}
-                </>
+                </nav>
               )}
-            </Chips>
-            <Search>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => { setQuery(e.target.value); setLimit(STEP); }}
-                placeholder={`Search ${guides.length} guides`}
-                aria-label="Search guides"
-              />
-            </Search>
+              {topic && (
+                <p className="short" key={topic.key}>
+                  <small>The short answer</small>
+                  {topic.ans}
+                </p>
+              )}
+            </div>
+            {top && (
+              <Link className="hero" key={top.slug} href={ROUTES.PUBLIC.BLOG_POST(top.slug)}>
+                <Cover g={top} sizes="(min-width: 1000px) 620px, 100vw" priority />
+                <span className="cap">
+                  <b>{topic ? `Start here: ${top.title}` : top.title}</b>
+                  <span>{meta(top)}{top.minutes ? " read" : ""}</span>
+                </span>
+              </Link>
+            )}
           </div>
-        </Head>
 
-        {featured && !term && (
-          <Featured href={ROUTES.PUBLIC.BLOG_POST(featured.slug)} aria-label={featured.title}>
-            <span className="im">
-              {featured.image && (
-                <Image
-                  key={featured.slug}
-                  className={leaving || settling ? "out" : undefined}
-                  src={featured.image}
-                  alt={featured.imageAlt || ""}
-                  fill
-                  sizes="(min-width: 1000px) 640px, 100vw"
-                  style={{ objectFit: "cover" }}
-                  priority
-                />
+          {guides.length === 0 ? (
+            <p className="cap">The guides didn’t load. Refresh the page in a moment.</p>
+          ) : (
+            <div className="gl">
+              <div>
+                <h2>{topic ? `${rows.length === 1 ? "One more" : "More"} on ${topic.word}` : filterLabel ? "More guides" : "Or start with these"}</h2>
+                {[...rows, ...rest].map((g, i) => (
+                  <Link
+                    key={g.slug}
+                    className={`row ${i === on ? "on" : ""}`}
+                    href={ROUTES.PUBLIC.BLOG_POST(g.slug)}
+                    hidden={i >= shown}
+                    onMouseEnter={() => setOn(i)}
+                    onFocus={() => setOn(i)}
+                  >
+                    <b>{g.title}</b>
+                    <span>{meta(g)}</span>
+                    <i aria-hidden="true">→</i>
+                    <span className="th" aria-hidden="true"><Cover g={g} sizes="150px" /></span>
+                  </Link>
+                ))}
+                {!topic && !filterLabel && !open && rows.length > shown && (
+                  <button type="button" className="more" onClick={() => setOpen(true)}>All {guides.length} guides</button>
+                )}
+              </div>
+              {peek && (
+                <aside className="peek" aria-hidden="true">
+                  <Cover key={peek.slug} g={peek} sizes="470px" />
+                  <div className="cap">
+                    <b>{peek.title}</b>
+                    <p>{peek.excerpt}</p>
+                    <span>{meta(peek)}{peek.minutes ? " read" : ""}</span>
+                  </div>
+                </aside>
               )}
-            </span>
-            <span className={`bd${leaving ? " out" : ""}`}>
-              {featured.category && <span className="c">{featured.category}</span>}
-              <h2>{featured.title}</h2>
-              <p>{featured.excerpt}</p>
-              <span className="ft">
-                <span className="go">Read the guide <Arrow /></span>
-                {featured.date && <time>{featured.date}</time>}
-              </span>
-            </span>
-          </Featured>
-        )}
-
-        <Grid className={leaving ? "out" : entering ? "in" : undefined}>
-          {order.map((g) => {
-            const on = hits.has(g.slug);
-            return (
-              <GuideCard
-                key={g.slug}
-                guide={g}
-                hidden={!on}
-                style={{ "--i": on ? shown++ : 0 } as React.CSSProperties}
-              />
-            );
-          })}
-        </Grid>
-
-        {guides.length === 0 ? (
-          <Empty>The guides didn&apos;t load. Refresh the page in a moment.</Empty>
-        ) : (
-          total === 0 && <Empty>No guides match that. Try &quot;keywords&quot; or &quot;interview&quot;.</Empty>
-        )}
-        <More type="button" hidden={total <= limit} onClick={() => setLimit((l) => l + STEP)}>
-          Show more guides
-        </More>
-
-        <End>
-          <p>Read enough? <span>See what the ATS sees in yours.</span></p>
-          <Link href={ROUTES.PUBLIC.ATS_CHECK}>Scan my resume free <Arrow /></Link>
-        </End>
-      </In>
-    </Root>
+            </div>
+          )}
+        </div>
+      </Root>
+      <div style={{ padding: "48px 20px 140px" }}>
+        <PublicFoot />
+      </div>
+    </PublicShell>
   );
 }
 

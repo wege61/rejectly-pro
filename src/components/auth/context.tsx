@@ -32,9 +32,9 @@ const PLANS = {
 } as const;
 
 function readBuilderDraft(): GeneratedCV | null {
+  // The free builder keeps its draft here (components/desk/Builder).
   try {
-    const raw = localStorage.getItem("rejectly-cv-builder-storage");
-    const cv = raw ? (JSON.parse(raw)?.state?.cv as GeneratedCV | undefined) : undefined;
+    const cv = JSON.parse(localStorage.getItem("rj-builder-public") || "null") as GeneratedCV | null;
     return cv?.contact?.name?.trim() ? cv : null;
   } catch {
     return null;
@@ -101,32 +101,38 @@ export function useAuthContext(): AuthContextInfo {
   return info;
 }
 
-/** The words that change with where the visitor came from. */
-export function contextCopy(info: AuthContextInfo) {
+type Title = [string, string, string];
+
+/** The words that change with where the visitor came from. The middle of each title gets the yellow pen. */
+export function contextCopy(info: AuthContextInfo): {
+  kicker?: string;
+  signup: { title: Title; lead: string; button: string };
+  login: { title: Title; lead: string; button: string };
+} {
   switch (info.kind) {
-    case "builder":
+    case "builder": {
+      const who = info.builder?.name.split(/\s+/)[0];
       return {
-        eyebrow: "Step 2 of 2 · Download",
-        signup: { title: ["Create a free account to ", "download", " your resume."], lead: "Your resume is saved to your account, then the PDF downloads.", button: "Create account and download" },
-        login: { title: "Log in to download your resume.", button: "Log in and download" },
+        kicker: "Step 2 of 2 · Download",
+        signup: { title: ["One step to the ", "PDF", "."], lead: `A free account keeps ${who ? `${who}’s` : "your"} resume, then the PDF downloads.`, button: "Create account" },
+        login: { title: ["Log in for the ", "PDF", "."], lead: "Your resume is saved to your desk, then the PDF downloads.", button: "Log in" },
       };
+    }
     case "scan":
       return {
-        eyebrow: "Save your scan",
-        signup: { title: ["Keep your scan and its ", "fixes", "."], lead: "Your score and all 19 checks go to your dashboard. The scan stays free.", button: "Create account and save" },
-        login: { title: "Log in to save your scan.", button: "Log in and save" },
+        signup: { title: ["Keep your scan and its ", "fixes", "."], lead: "Your score and all 19 checks go to your desk. The scan stays free.", button: "Create account" },
+        login: { title: ["Log in to keep your ", "scan", "."], lead: "Your score and all 19 checks go to your desk.", button: "Log in" },
       };
     case "pricing":
       return {
-        eyebrow: `${info.plan?.step} · ${info.plan?.name}, $${info.plan?.price}`,
-        signup: { title: ["One step before ", "checkout", "."], lead: "Credits are added to your account, so we need one first.", button: "Create account and continue" },
-        login: { title: "Log in to continue to checkout.", button: "Log in and continue" },
+        kicker: `${info.plan?.step} · ${info.plan?.name}, $${info.plan?.price}`,
+        signup: { title: ["One step before ", "checkout", "."], lead: info.plan?.id === "pro" ? "Pro goes on your account, so you need one first. Cancel anytime." : "Credits go on your account, so you need one first. They never expire.", button: "Create account" },
+        login: { title: ["Log in to ", "check out", "."], lead: "Payment is by Stripe on the next page.", button: "Log in" },
       };
     default:
       return {
-        eyebrow: "Free account",
-        signup: { title: ["Create your ", "free", " account."], lead: "No card. Your scans, resumes and reports in one place.", button: "Create account" },
-        login: { title: "Welcome back.", button: "Log in" },
+        signup: { title: ["See what an ATS ", "reads", "."], lead: "Free. No card. Credits never expire.", button: "Create account" },
+        login: { title: ["Welcome ", "back", "."], lead: "Your resume and jobs are right where you left them.", button: "Log in" },
       };
   }
 }

@@ -1,0 +1,56 @@
+/*
+ * Public pages, round 2. Rules this file keeps:
+ * - one typeface, the system's (SF Pro on Apple devices); a monospace only for text a machine printed;
+ * - no eyebrows, no tracked capitals, no 01/02 counters, no chip rows, no checkmark lists;
+ * - yellow means something (a match, an answer), never decoration on a headline;
+ * - the foot of the page is one quiet line.
+ */
+.desk { padding: 0 !important; }
+.app[data-dev="desktop"] .edge { display: none; }
+.mbar .rt { justify-self: end; display: flex; gap: 8px; align-items: center; }
+.mbar .rt a { font: 500 14px var(--font-ui); color: var(--ink); text-decoration: none; padding: 9px 14px; border-radius: 999px; }
+.mbar .rt a.cta { background: var(--ink); color: #fff; font-weight: 600; }
+.mbar .index a[aria-current] { color: var(--ink); font-weight: 600; background: rgba(255,255,255,.9); box-shadow: 0 1px 3px rgba(13,14,16,.14); }
+.app:not([data-dev="desktop"]) .mbar .index { display: none; }
+.app[data-dev="iphone"] .mbar .rt a:not(.cta) { display: none; }
+.pg { position: relative; max-width: 1200px; margin: 0 auto; padding: 112px 48px 200px; }
+.app:not([data-dev="desktop"]) .pg { padding: 96px 28px 180px; }
+.app[data-dev="iphone"] .pg { padding: 104px 18px 170px; }
+
+.h1 { margin: 0; font: 700 64px/1.02 var(--font-ui); letter-spacing: -.04em; text-wrap: balance; }
+.h2 { margin: 0; font: 700 40px/1.08 var(--font-ui); letter-spacing: -.03em; text-wrap: balance; }
+.lede { margin: 16px 0 0; max-width: 480px; font-size: 19px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.lede b { color: var(--ink); font-weight: 600; }
+.small { font-size: 14px; line-height: 1.5; color: var(--ink-3); }
+.app:not([data-dev="desktop"]) .h1 { font-size: 46px; }
+.app[data-dev="iphone"] .h1 { font-size: 36px; }
+.app[data-dev="iphone"] .h2 { font-size: 28px; }
+.app[data-dev="iphone"] .lede { font-size: 17px; }
+
+/* pens */
+.pn { font: 400 15px/1.42 var(--font-ui); color: var(--ink-2); }
+.pn b { display: block; color: var(--ink); font-weight: 600; }
+.rn { font: 400 15px/1.42 var(--font-ui); color: #9A3A33; }
+.rn b { display: block; font-weight: 600; color: var(--pen); }
+.threads g.red path { stroke: var(--pen); opacity: .55; }
+.threads g.red circle { fill: var(--pen); }
+.hl { background: linear-gradient(transparent 52%, rgba(47,123,255,0.27) 52%, rgba(47,123,255,0.27) 94%, transparent 94%); }
+.grade { position: absolute; width: 74px; height: 74px; display: grid; place-items: center; font: 700 30px var(--font-ui); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.grade svg { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); overflow: visible; }
+.grade svg path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .8s .2s cubic-bezier(.5,0,.3,1) forwards; }
+.grade.red { color: var(--pen); } .grade.ok { color: var(--pass); } .grade.pencil { color: var(--pencil); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes blink { 50% { opacity: 0; } }
+.car { display: inline-block; width: 2px; height: .9em; margin-left: 2px; background: var(--ink); vertical-align: -.1em; animation: blink 1s steps(1) infinite; }
+
+/* the foot: one line */
+.foot { margin-top: 120px; padding-top: 18px; border-top: 1px solid rgba(13,14,16,.12); display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; font-size: 13px; color: var(--ink-3); }
+.foot b { color: var(--ink); font-weight: 700; letter-spacing: -.01em; margin-right: 6px; }
+.foot a { color: var(--ink-3); text-decoration: none; }
+.foot span { margin-left: auto; }
+.app[data-dev="iphone"] .foot span { margin-left: 0; flex-basis: 100%; }
+
+/* Apple segmented control */
+.segc { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(13,14,16,.07); }
+.segc button { border: 0; background: none; padding: 9px 16px; border-radius: 999px; font: 500 14px var(--font-ui); color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.segc button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(13,14,16,.16); }

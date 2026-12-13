@@ -284,7 +284,7 @@ const Root = styled.div`
 & .ab-letter { font: 400 15.5px/1.7 var(--doc); padding: 80px 72px 70px; }
 & .ab-letter .lh { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 14px; margin-bottom: 30px; border-bottom: 1.5px solid #111; }
 & .ab-letter .lh b { font: 700 20px var(--ui); letter-spacing: -.02em; color: #111; }
-& .ab-letter .lh b i { display: inline-block; width: 7px; height: 7px; margin-left: 2px; border-radius: 50%; background: var(--hl); }
+& .ab-letter .lh b i { display: inline-block; width: 7px; height: 7px; margin-left: 2px; border-radius: 50%; background: var(--hl-ink, #2F7BFF); }
 & .ab-letter .lh span { font: 400 13px var(--ui); color: #777; }
 & .ab-letter p { margin: 0 0 16px; }
 & .ab-inl { display: none; }

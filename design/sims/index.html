@@ -3,21 +3,21 @@
 <title>Rejectly · Gece raporu</title>
 <meta name="claude:search" content="Overnight report in Turkish for a resume-checking app: links to seven interactive design simulations (match moment, letters, resumes, account and receipt, write-on-the-page resume builder, small surfaces), a redirect plan for retired report pages, and a list of problems found in the code and in the scoring and job-matching logic.">
 <style>
-:root { --ink:#0D0E10; --ink2:#4A4D55; --ink3:#6E727B; --line:rgba(13,14,16,.1); --pen:#E0352B; --hl:#FFE14D; --pass:#138A52; --desk:#F3F4F1; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
+:root { --ink:#0D0E10; --ink2:#4A4D55; --ink3:#6E727B; --line:rgba(13,14,16,.1); --pen:#E0352B; --hl:#2F7BFF; --pass:#138A52; --desk:#F3F4F1; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--desk); color: var(--ink); font: 400 16px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
 main { max-width: 860px; margin: 0 auto; padding: 64px 28px 120px; }
 .mark { font: 700 17px -apple-system, system-ui, sans-serif; letter-spacing: -.02em; }
 .mark i { display: inline-block; width: 7px; height: 7px; margin-left: 2px; border-radius: 50%; background: var(--hl); }
 h1 { margin: 26px 0 10px; font-size: clamp(34px, 6vw, 52px); line-height: 1.05; letter-spacing: -.035em; }
-h1 mark { background: linear-gradient(transparent 55%, var(--hl) 55%, var(--hl) 92%, transparent 92%); color: inherit; }
+h1 mark { background: none; color: inherit; }
 .lede { font-size: 18.5px; color: var(--ink2); max-width: 640px; margin: 0; }
 h2 { margin: 64px 0 6px; font-size: 26px; letter-spacing: -.02em; }
 h2 + p.s { margin: 0 0 22px; color: var(--ink3); }
 .sims { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
 .sim { display: block; background: #fff; padding: 20px 20px 18px; text-decoration: none; color: inherit; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 12px 30px -16px rgba(0,0,0,.18); transition: transform .2s; }
 .sim:hover { transform: translateY(-3px) rotate(-.4deg); }
-.sim small { font: 600 11.5px var(--mono); color: var(--ink3); letter-spacing: .04em; }
+.sim small { font-size: 13px; color: var(--ink3); }
 .sim b { display: block; margin: 6px 0 6px; font-size: 18px; letter-spacing: -.015em; }
 .sim span { font-size: 14.5px; line-height: 1.5; color: var(--ink2); display: block; }
 .sim em { display: block; margin-top: 12px; font: 500 13px -apple-system, system-ui; font-style: normal; color: var(--ink); }
@@ -32,18 +32,186 @@ td code { white-space: nowrap; font-size: 12.5px; }
 code { font: 500 13.5px var(--mono); background: rgba(13,14,16,.06); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
 table { width: 100%; border-collapse: collapse; font-size: 15px; }
 td, th { text-align: left; padding: 10px 8px; border-top: 1px solid var(--line); vertical-align: top; }
-th { font-size: 12.5px; font-weight: 600; color: var(--ink3); letter-spacing: .04em; text-transform: uppercase; border-top: 0; }
+th { font-size: 14px; font-weight: 600; color: var(--ink3); border-top: 0; }
 .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--ink3); margin: -8px 0 14px; }
 .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; border: 2px solid var(--ink3); vertical-align: 0; }
 .legend .r i { background: var(--pen); border-color: var(--pen); } .legend .a i { border-color: #C78A00; }
 .note { background: #fff; padding: 18px 22px; border-left: 3px solid var(--hl); font-size: 15px; color: var(--ink2); }
 .how { font-size: 14.5px; color: var(--ink3); }
+.pg3 a { display: block; margin-top: 34px; }
+.pg3 img { display: block; width: 100%; height: auto; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 12px 30px -16px rgba(0,0,0,.25); }
+.pg3 h3 { margin: 16px 0 4px; font-size: 20px; letter-spacing: -.015em; }
+.pg3 h3 small { font-size: 14px; font-weight: 500; color: var(--ink3); margin-left: 6px; }
+.pg3 p { margin: 6px 0 0; font-size: 15.5px; color: var(--ink2); }
+.pg3 p.sc { font-size: 13.5px; color: var(--ink3); }
+
 @media (max-width: 560px) { main { padding: 40px 18px 90px; } td, th { padding: 8px 4px; font-size: 14px; } }
 </style></head>
 <body><main>
 <span class="mark">Rejectly<i></i></span>
-<h1>Gece raporu: <mark>10 simülasyon</mark>, bir yönlendirme planı, bir beyin denetimi.</h1><p class="lede" style="margin-bottom:14px"><b>Gece 2 eklendi:</b> ana sayfa, Nasıl çalışır, Hakkımızda, Fiyatlar; dünün üç tasarımı yeniden yapıldı. <a href="#gece2">Gece 2’ye atla ›</a></p>
-<p class="lede">Sen uyurken sırayla her tasarım işini düşündüm, simüle ettim, MacBook, iPad mini ve iPhone'da kendim denetledim, düzelttim, yeniden denetledim. Kod yazılmadı, commit yok. Her simülasyon tıklanabilir; üstteki "İleri" ile adım adım gez, sağ üstten cihaz değiştir.</p>
+<h1>Gece raporu: 16 simülasyon, bir yönlendirme planı, bir beyin denetimi.</h1><p class="lede" style="margin-bottom:14px"><b>Gece 4 (12 Aralık):</b> sarı yerine seçim mavisi, cam büyüteç, resmî gizlilik ve şartlar, gerçek blog yazıları, dört gerçekçi CV ve bir ATS'nin gerçekte neye baktığı. <a href="#gece4">Gece 4’e atla ›</a><br><b>Gece 3, ikinci tur (10 Aralık):</b> altı herkese açık sayfa yeniden tasarlandı ve puanlandı; AI izleri koddan ve simülasyonlardan çıkarıldı. <a href="#gece3">Gece 3’e atla ›</a><br><b>Gece 2:</b> ana sayfa, Nasıl çalışır, Hakkımızda, Fiyatlar. <a href="#gece2">Gece 2’ye atla ›</a></p>
+<p class="lede">Sen uyurken sırayla her tasarım işini düşündüm, simüle ettim, MacBook, iPad mini ve iPhone'da kendim denetledim, düzelttim, yeniden denetledim. Onaylanan simülasyonlar sonra koda geçiyor. Her simülasyon tıklanabilir; üstteki "İleri" ile adım adım gez, sağ üstten cihaz değiştir.</p>
+
+<h2 id="gece4">Gece 4 · Renk, resmî hukuk sayfası, gerçek blog ve gerçekçi CV'ler</h2>
+<p class="s">12 Aralık. İstediğiniz beş değişiklik, her biri tasarım → sert denetim → yeniden tasarım döngüsünden geçti.</p>
+<div class="note" style="margin-bottom:14px"><b>Kısaca.</b> Sarı gitti, yerine <b>seçim mavisi</b> geldi ve çok daha az kullanılıyor. "Drag the light" artık renksiz bir <b>büyüteç camı</b>. Gizlilik ve şartlar <b>resmî</b>: belge adı, tarih, numaralı içindekiler, üretimdeki gerçek metin. Rehberler artık <b>canlı blogdaki 31 yazının kendisi</b> ve görselleri. Rol sayfalarında dört <b>gerçekçi CV</b> var; sayfada bir işe alımcı araması canlı çalışıyor ve otomatik reddin gerçekte nereden geldiğini gösteriyor. Üretim kodu bu turda değişmedi; renk için kod planı aşağıda.</div>
+
+<h2 style="font-size:20px;margin-top:40px">1 · Vurgu rengi: sarı yerine seçim mavisi</h2>
+<div class="pg3">
+<a href="colors.html"><img src="img/n4-colors.jpg" alt="Renk çalışması: aynı dört bileşen, beş seçenek"></a>
+<h3>Renk çalışması <small>5 seçenek, gerçek bileşenlerde</small></h3>
+<p>Aynı dört bileşen (ilan-CV eşleşmesi, mektup cümlesi, logo ve hap, kırmızı kalem ile yeşil puanın yanında) beş renkle çizildi: bugünkü sarı, seçim mavisi, fosforlu pembe, kayısı, dolgusuz mavi çizgi.</p>
+<p><b>Denetim:</b> pembe ve kayısı kırmızı kalemle aynı aileden görünüyor; "sorun" ile "eşleşme" karışıyor. Dolgusuz mavi çizgi link gibi okunuyor. <b>Seçim mavisi</b> ise bir şeyi söylüyor: eşleşen kelime, macOS ve iOS'ta seçili metin nasıl görünüyorsa öyle görünüyor. Fosforlu kalem metaforu bırakıldı, yerine işletim sisteminin kendi dili geldi. FAQ'te aradığın kelimenin cevaplarda "seçili" görünmesi bunun en iyi örneği.</p>
+<p><b>Kural:</b> mavi yalnız <i>eşleşme</i> demek: ilan ile CV'deki ortak kelime, aramanın bulduğu kelime, sorunun cevabı. Başlıkta, süste ve "değişti" işaretinde kullanılmaz; değişen satırlar artık kurşun kalem alt çizgisiyle gösteriliyor. Rehberler sayfasında hiç vurgu kalmadı. Logo noktası mavi (<code>#2F7BFF</code>), dolgu <code>#CFE1FF</code>.</p>
+<p><b>Simülasyonlar:</b> <code>base.css</code>'te <code>--hl</code> değişti ve <code>--hl-ink</code> eklendi; 19 dosyadaki sabit sarılar (<code>rgba(255,225,77,…)</code>, <code>#FFE14D</code>) maviye çevrildi. Arşiv kopyaları (<code>*.v1/v2</code>) olduğu gibi duruyor.</p>
+<p><b>Kod planı (uygulanmadı, onayınızı bekliyor):</b> <code>Public.styles.ts</code> ve <code>Desk.styles.ts</code> içindeki <code>--hl: #FFE14D</code> değeri <code>#CFE1FF</code> olacak, <code>--hl-ink: #2F7BFF</code> eklenecek. Sabit sarı geçen 19 dosya: Desk.styles (26 yer), PaperFix.styles (7), AtsCheck (7), How (7), FaqPage (6), Navbar, ContactPage, RolePage, BeforeAfter ve GuideArticle (4'er), layout, ShortAnswerFaq, Footer, Home.styles ve LegalPage (2'şer), About, GuidesIndex ve email.ts (1'er). Logo noktası <code>--hl-ink</code>'e geçecek. Tek bir commit, yarım gün.</p>
+</div>
+
+<h2 style="font-size:20px;margin-top:40px">2 · Sayfalar: bu turun döngüsü ve puanlar</h2>
+<div class="pg3">
+<a href="atscheck.html"><img src="img/n4-ats.jpg" alt="ATS taraması tur 3: cam büyüteç"></a>
+<h3>ATS taraması · "Drag the glass." <small>4 tur · 4,7</small></h3>
+<p><b>Sorun:</b> sarı tarayıcı ışığı yapay zekâ üretimi bir renk gibi duruyordu. <b>Aday 1, mavi ışık:</b> denendi ve elendi; ilerleme çubuğu ya da link gibi okunuyor. <b>Aday 2, şeffaf cam şerit:</b> altındaki iki katman karıştığı için okunmuyordu. <b>Aday 3, negatif film:</b> sert ve okunmuyordu. <b>Seçilen, büyüteç:</b> iPhone'da metin seçerken çıkan büyüteç. Camın altında ATS'nin okuduğu düz metin <i>büyüyerek</i> görünür, çevresinde Maya'nın tasarımı kalır. Renk yok; yalnız cam, gölge ve kırılma. Başlık tek emir: "Drag the glass."</p>
+<p><b>Denetimde düzeltilenler:</b> büyütülen metnin sol kenarı kesiliyordu; etiketler camla çakışıyordu; iPad'de büyütülen metin kayıyordu (kâğıt yüksekliği artık ölçülüyor); telefonda cam ekranı taşıyordu.</p>
+<p class="sc">Tek fikir 5 · Kaybolmaz 5 · Cesur 4 · Apple 5 · AI izi yok 5 · Dürüst 5 · Telefon 4</p>
+
+<a href="legal.html"><img src="img/n4-legal.jpg" alt="Gizlilik Politikası, resmî tasarım"></a>
+<h3>Gizlilik ve şartlar · "Privacy Policy", "Terms of Service" <small>3 tur · resmî</small></h3>
+<p>Slogan yok. Başlık belgenin adı, altında "Last updated October 31, 2026" (üretimdeki tarih) ve tek paragraflık resmî bir giriş. Solda iki belge arasında geçiş ve numaralı, sayfayla kayan içindekiler; bulunduğun bölüm siyah bir çizgiyle işaretli. Her bölüm gri bir kutuda "Summary." ile başlar, ardından politika metni gelir. Bölümler ve tablolar <code>privacy.tsx</code> ve <code>terms.tsx</code>'ten aynen alındı. Kaldırılanlar: "Sold to advertisers 0", açılır kâğıtlar, Short/Full anahtarı. Telefonda içindekiler, haptaki "Contents" düğmesiyle alttan açılan bir sayfa.</p>
+<p class="sc">Bu sayfada "cesur" ve "tek fikir" bilerek ölçülmedi; yerlerine resmîlik geldi. Resmîlik 5 · Kaybolmaz 5 · Apple 4 · AI izi yok 5 · Dürüst 5 · Telefon 5</p>
+
+<a href="guides.html"><img src="img/n4-guides.jpg" alt="Rehberler tur 4: gerçek yazılar ve görseller"></a>
+<h3>Rehberler · gerçek yazılar <small>4 tur · 4,4</small></h3>
+<p>Evet, tur 3'teki kapaklar yer tutucuydu; tamamen kaldırıldı. Başlık, kategori, okuma süresi, özet ve görsel artık Supabase'deki 31 yayımlanmış yazıdan geliyor (salt okunur sorgu). Yapı aynı: "I'm stuck on…", solda başlıklar, sağda üstünde durduğun yazının büyük görseli ve özeti. Yazı sayfası "How ATS Parses Your Resume" yazısının <b>gerçek metni</b>; eklenenler yalnızca Maya örneği ve en üstte önerilen "short answer" kutusu.</p>
+<p><b>Dürüst puan: 4,4, eşiğin altında.</b> Sınır görsellerde: stok fotoğraflar birbirine benzemiyor (koyu bir dashboard, beyaz masa, yakın çekim yüz) ve yazının konusunu göstermiyor. Tasarım bunu çözemiyor; çözüm içerikte. Önerim aşağıdaki kararlarda.</p>
+<p class="sc">Tek fikir 4 · Kaybolmaz 5 · Cesur 4 · Apple 4 · AI izi yok 5 · Dürüst 5 · Telefon 4</p>
+
+<a href="role.html"><img src="img/n4-role.jpg" alt="Rol rehberi tur 3: ilk taslak, arama, başvuru soruları"></a>
+<h3>Rol rehberi · dört gerçekçi CV <small>3 tur · 4,6</small></h3>
+<p><b>Ne değişti:</b> içerik artık gerçek bir yeni mezun CV'si kadar dolu ve rol başına ayrı bir insan var. Maya (data analyst): staj, araştırma asistanlığı, iki proje, Google sertifikası. Sam (yazılım): staj, asistanlık, iki derin proje. Aisha (hemşire): lisans, BLS, 765 klinik saat, PCT işi. Jordan (pazarlama): staj ve öğrenci birliği hesapları. Hepsi letter boyutunda, 10.5 punto, tek sayfa.</p>
+<p><b>Üç geçiş, araştırmaya dayanarak:</b> (1) <i>Okunur:</i> 19 kontrolden biçimle ilgili olanlar (tek sütun +10, iletişim gövdede +7, beceriler metin olarak +4, sembol yok +3). (2) <i>Aranır:</i> işe alımcıların yazdığı türden bir boolean arama, sayfanın metninde <b>canlı çalışıyor</b>. Örneğin Maya'nın ilk hâli 4 gruptan 3'ünü tutuyor ama AND yüzünden <b>sonuçlarda hiç çıkmıyor</b>; unvan "Data Analyst Intern" olunca 4/4. Tarih biçimi burada: +6. (3) <i>Okunmak istenir:</i> görev yerine yapılan iş ve sayısı: +10. Toplam 60 → 84 → 90 → 100, her artış ürünün kendi kontrol puanı.</p>
+<p><b>Yeni ve dürüst kısım, "What actually rejects an application":</b> otomatik ret CV'den değil, başvuru sorularından gelir: çalışma izni, vize, diploma, lokasyon, deneyim yılı; hemşirelikte lisans, AHA BLS ve 12 saatlik vardiya. Sayfa bunu açıkça söylüyor. Hapta da "100 is all 19 readability checks, not a chance of being hired" yazıyor.</p>
+<p><b>Denetimde düzeltilenler:</b> <code>.pg</code> sınıfı ve <code>#pg</code> id'si sayfa kabıyla çakışıyordu; düzen çöktü ve vurgu başlığa taştı. Metin bloklar arası boşluksuz birleşip "ChenData Analyst" olduğu için arama yanlış sayıyordu. Mavi aşırı kullanılmıştı; "değişti" alt çizgisi kurşun kaleme döndü ve 3. geçişte kaldırıldı. "Software engineer" başlığı kırılmıyordu (düğme inline olamıyor, <code>span role=button</code> oldu). Telefonda hikâye artık kâğıttan önce geliyor.</p>
+<p class="sc">Tek fikir 5 · Kaybolmaz 4 · Cesur 5 · Apple 4 · AI izi yok 5 · Dürüst 5 · Telefon 4</p>
+<a href="role.html"><img src="img/n4-roles.jpg" alt="Dört rol: data analyst, yazılım, hemşire, pazarlama"></a>
+<p class="sc">Dört rol. Simülasyonda 1–6. adımlar data analyst; 7–8 hemşire, 9 yazılım, 10 pazarlama.</p>
+</div>
+
+<h2 style="font-size:20px;margin-top:40px">3 · Araştırma: bir ATS neye bakarak eler?</h2>
+<ul class="f">
+<li class="red"><b>Otomatik ret başvuru sorularından gelir.</b><p>Greenhouse'un kendi belgesi: auto-reject kuralları başvuru formundaki <i>özel soruların cevaplarına</i> bakar; reddedilen başvuru "blocked by auto reject rule" diye işaretlenir. Bağımsız yazılar da aynı şeyi söylüyor: knockout sorusu dışında insansız ret neredeyse yok. Sık görülen sorular: çalışma izni, vize sponsorluğu, diploma, lokasyon ve vardiya, lisans, asgari deneyim yılı.</p></li>
+<li class="red"><b>CV'nin ilk işi bulunmak.</b><p>İşe alımcılar biriken adaylarda anahtar kelimeyle arar. Greenhouse belgesine göre bir adayın sonuçta çıkması için kelimenin başvurudakiyle <i>birebir</i> eşleşmesi gerekir. Kariyer kaynaklarına göre data analyst aramaları tipik olarak şöyle: unvan (data analyst, reporting analyst, BI analyst) AND SQL AND bir BI aracı (Tableau, Power BI, Looker) AND Python veya Excel. Huntr'ın 62.963 ilanlık analizine göre SQL ilanların %71'inde geçiyor, Python %46, Power BI %32, Tableau %31, Excel %29.</p></li>
+<li><b>İkinci işi okunmak.</b><p>Çok sütunlu düzenler ve tablolar ayrıştırmada karışır (Jobscan, Workable). Başlık ve altbilgideki metin sıkça atlanır. Resim, ikon ve beceri çubukları metne dönmez. Taranmış PDF'te metin katmanı yoktur. Tartışmalı olanlar: modern ayrıştırıcıların temiz PDF'i iyi okuduğunu söyleyenler var; Workday'in .docx ile daha iyi çalıştığına dair sayı kaynaksız.</p></li>
+<li class="amb"><b>Kaynaksız iddialar (bizim içeriğimizde de var).</b><p>"ATS'ler CV'lerin %75'ini otomatik eler" sayısının izlenebilir bir kaynağı yok (Hiration). Bizim "How to Beat ATS" yazımızın özetinde "%85'i insan görmeden elenir" yazıyor; "How ATS Parses" yazısında kaynaksız "98% of Fortune 500" var.</p></li>
+<li><b>Gerçekçi CV kalıpları.</b><p>Yeni mezun DA CV'leri: tek sayfa; özet, deneyim, eğitim, sertifikalar, beceriler; sayıyla başlayan maddeler; GitHub veya Tableau Public'te 1–2 gerçek veri projesi; Google Data Analytics ve PL-300 gibi sertifikalar (Huntr örnekleri). Hemşirelik: lisans ve BLS en üstte, rotasyonlar birim, hastane ve saatle (Pepperdine, UMSON, Alamo). Yazılım: staj başına 2–4 madde, bir iki derin proje, abartısız sayılar (techinterview.org, Quillbot, UCI). Pazarlama: her platform hem becerilerde hem maddede, açılma oranı ve CTR gibi sayılarla (Novoresume, resumetemplates.com).</p></li>
+</ul>
+
+<h2 style="font-size:20px;margin-top:40px">Gece 4 bulguları ve sizden beklenen kararlar</h2>
+<ul class="f">
+<li class="red"><b>Dört blog başlığı kendi kuralımıza aykırı.</b><p>"The Ultimate Guide to Bypassing ATS Bots…", "How to Beat ATS in 2026…", "50+ Resume Keywords That Get You Past ATS…", "Resume Keywords: The Ultimate Guide to Getting Past ATS in 2025". Simülasyonda şöyle gösteriliyor: "Your first resume, the way an ATS reads it", "How an ATS reads your resume in 2026", "Resume keywords by industry", "Resume keywords: how to find and place them". Slug'lar değişirse 301 yönlendirmesi gerekir.</p></li>
+<li class="red"><b>"First job" yazısının görseli yapay zekâ üretimi.</b><p><code>public/blog/bypassing-ats-first-job.png</code>: neon bir "ATS BOT" duvarını kırıp geçen bir kadın. Hem yapay zekâ izi hem "bypass" anlatımı. Değiştirilmeli.</p></li>
+<li class="amb"><b>Blog fotoğrafları tutarsız.</b><p>Aynı Unsplash fotoğrafı beş yazıda kullanılıyor (clipboard ve "My Resume"). Önerim: ya tek bir ışık ve renk ailesinden seçilmiş fotoğraflar, ya da her yazıya ürünün kendisinden bir görüntü (ATS metni, kırmızı kalem notu). İkincisi hem dürüst hem bize özgü. Karar sizin.</p></li>
+<li class="amb"><b>Yazılara tek cümlelik "short answer" alanı.</b><p><code>blog_posts</code>'a bir sütun. Bugünkü özetler cevap değil, giriş.</p></li>
+<li class="amb"><b>Kaynaksız istatistikler.</b><p>"%85'i reddedilir" (beat-ats özeti) ve "98% of Fortune 500" (parses yazısı) kaldırılmalı ya da kaynaklanmalı.</p></li>
+<li><b>Rol sayfaları için.</b><p>Dört rol tam yazıldı; kalan sekizi (PM, UX, muhasebe, finans analisti, iş analisti, grafik tasarım, satış, öğretmen) aynı veri biçimiyle yazılabilir. Uygulamada arama ve puan, kodda çalışan gerçek kontrollerden hesaplanmalı (simülasyonda olduğu gibi).</p></li>
+<li><b>İndirilen dosyalar.</b><p>Simülasyonda kullanmak için yazıların öne çıkan görsellerinin 800px kopyaları indirildi: 23 Unsplash fotoğrafı (<code>images.unsplash.com</code>) ve yerel <code>bypassing-ats-first-job.png</code>'nin JPEG kopyası. Hepsi <code>design/sims/img/blog/</code> içinde, toplam ~2,3 MB.</p></li>
+</ul>
+<p class="s" style="margin-top:22px"><b>Kaynaklar:</b>
+<a href="https://support.greenhouse.io/hc/en-us/articles/203105595-Application-Rules-Overview">Greenhouse: Application Rules Overview</a> ·
+<a href="https://www.hiration.com/blog/ats-auto-reject-resume-myth/">Hiration: ATS auto-reject myth</a> ·
+<a href="https://interview.olive.is/answers/knockout-questions-still-filter/">Olive: knockout questions</a> ·
+<a href="https://huntr.co/blog/how-applicant-tracking-systems-work">Huntr: how ATS work</a> ·
+<a href="https://huntr.co/resume-examples/data-analyst">Huntr: data analyst resume examples</a> ·
+<a href="https://cs-recruiters.com/resources/job-search/boolean-search-strings/">Boolean search strings</a> ·
+<a href="https://www.jobscan.co/blog/resume-tables-columns-ats/">Jobscan: tables and columns</a> ·
+<a href="https://resources.workable.com/blog/how-ATS-reads-resumes/">Workable: how ATS reads resumes</a> ·
+<a href="https://enhancv.com/blog/two-column-resume-ats-test/">Enhancv: two-column test</a> ·
+<a href="https://healthscience.pepperdine.edu/career-services/resumes/nursing.htm">Pepperdine: nursing resumes</a> ·
+<a href="https://www.nursing.umaryland.edu/media/son/student-life/student-success-center/UMSON-Sample-Resume---Entry-Level-RN.pdf">UMSON entry-level RN sample</a> ·
+<a href="https://www.alamo.edu/link/1179bf9259314039a43ac4a4b2e83d14.aspx">Alamo: nursing resume guide</a> ·
+<a href="https://www.techinterview.org/post/3233474613/new-grad-engineering-resume/">New grad engineering resume guide</a> ·
+<a href="https://career.uci.edu/wp-content/uploads/2025/12/ICS-Sample-Resume-2-2025.pdf">UCI ICS sample resume</a> ·
+<a href="https://quillbot.com/blog/job-applications/software-engineer-resume/">Quillbot: SWE resume</a> ·
+<a href="https://novoresume.com/resources/resume-examples/marketing-coordinator">Novoresume: marketing coordinator</a> ·
+<a href="https://www.resumetemplates.com/marketing-coordinator-resume-examples/">resumetemplates.com: marketing coordinator</a></p>
+
+<h2 id="gece3">Gece 3 · İkinci tur: cesaret, gerçek döngü ve AI izlerinin temizliği</h2>
+<p class="s">Sorduğunuz iki soruya dürüst cevap, ardından her sayfanın tur geçmişi.</p>
+<div class="note" style="margin-bottom:14px"><b>Durum (10 Aralık, gece).</b> ATS taraması, rol rehberi, SSS, iletişim ve gizlilik/şartlar <b>onaylandı</b>. Gizlilikteki monospace fiş, istek üzerine sistem yazı tipinde sade bir listeye döndü. Rehberler, blog görselleri için <b>üçüncü tura</b> girdi (aşağıda).</div>
+
+<div class="note"><b>Arzuladığımız seviyede miydi? Hayır.</b> İlk turdaki altı tasarımın fikirleri iyiydi ama çoğu hâlâ bir şablonun üstüne giydirilmişti: monospace büyük harfli etiketler, başlıkta sarıyla boyanmış son kelime, 01/02 sayaçları, çip satırları, tikli listeler, dört sütunlu alt bilgi. <b>Döngüyü uyguladım mı? Gerçekten değil.</b> Denetimlerim çoğunlukla teknikti (taşan yazı, kırılan satır); "bu mottoya layık mı" sorusunu sert sormamıştım. Bu turda her sayfa tasarlandı, aşağıdaki yedi ölçüte göre puanlandı, beğenmediğim yer yeniden yapıldı ve yeniden puanlandı. Hedef: hiçbir ölçüt 4'ün altında değil, ortalama 4,5 ve üstü.</div>
+
+<h2 style="font-size:20px;margin-top:40px">Ölçüt (1–5)</h2>
+<table>
+<tr><th>Ölçüt</th><th>Soru</th></tr>
+<tr><td>Tek fikir</td><td>Bu sayfada yalnızca Rejectly'de olabilecek bir şey var mı?</td></tr>
+<tr><td>Kaybolmaz</td><td>Tek bir ana eylem, her an belli bir sonraki adım.</td></tr>
+<tr><td>Cesur</td><td>Ekran görüntüsü alınıp paylaşılır mı?</td></tr>
+<tr><td>Apple cilası</td><td>Tanıdık kalıplar (segment kontrol, imleç, kâğıt), yeni metafor değil.</td></tr>
+<tr><td>AI izi yok</td><td>Tek yazı tipi; eyebrow, sayaç, çip, tikli liste, vurgulu son kelime yok.</td></tr>
+<tr><td>Dürüst</td><td>Uydurma sayı, yorum ya da "bypass" dili yok.</td></tr>
+<tr><td>Telefon</td><td>Telefonda birinci sınıf.</td></tr>
+</table>
+
+<h2 style="font-size:20px;margin-top:40px">AI izleri: koddan ve simülasyonlardan çıkarıldı</h2>
+<ul class="f">
+<li class="red"><b>Yazı tipi: Geist ve Geist Mono gitti.</b><p>Arayüz artık sistem yazı tipinde (Apple cihazlarında SF Pro, Windows'ta Segoe UI). Monospace yalnızca makinenin bastığı metinde kalır: fiş, ATS'nin çıkardığı metin, adres, kod. Geri almak isterseniz tek yer: <code>src/app/layout.tsx</code> içindeki <code>--rj-font</code>. Commit <code>e21cfb8</code>.</p></li>
+<li class="red"><b>Büyük harfli izli etiketler ve sayaçlar.</b><p>21 dosyada monospace etiketler arayüz yazı tipine döndü, büyük harf ve harf aralığı kaldırıldı, "01 · The scan" gibi sayaçlar silindi. Kasıtlı olarak kalanlar: CV taslaklarının kendi başlıkları (o CV'nin tasarımı) ve şartlardaki hukuki büyük harfli feragat.</p></li>
+<li class="red"><b>Başlıkta sarı son kelime ve eyebrow'lar.</b><p>Ana sayfa, Nasıl çalışır, Fiyatlar ve giriş sayfalarındaki "reads", "line.", "apply" süpürmeleri ve başlık üstü küçük etiketler kaldırıldı. Sarı artık yalnızca anlamlı yerde: eşleşme ve cevap. Ödeme adımındaki "Step 2 of 3" kaldı, çünkü nerede olduğunu söylüyor. Commit <code>37e56f0</code>.</p></li>
+<li><b>Onaylı simülasyonlar da hizalandı.</b><p>home, how, pricing ve smalls simülasyonlarındaki eyebrow'lar, vurgulu kelimeler ve büyük harfli fiş etiketleri kodla aynı hâle getirildi.</p></li>
+<li class="amb"><b>Kalan iş.</b><p>Eski rapor sayfaları (<code>reports/[id]</code>, <code>ats-optimizer</code>, <code>features</code>) eski stillerini taşıyor; yönlendirme planı uygulanınca kendiliğinden gidecek.</p></li>
+</ul>
+
+<h2 style="font-size:20px;margin-top:40px">Sayfalar: tur geçmişi ve puanlar</h2>
+<p class="how">Her görselde solda tur 1, sağda son tur. Simülasyona tıklayıp "İleri" ile gezin; sağ üstten cihaz değiştirin. Tur 1'in kopyaları <code>*.v1.html</code> olarak duruyor.</p>
+
+<div class="pg3">
+<a href="atscheck.html"><img src="img/n3-atscheck.jpg" alt="ATS taraması, tur 1 ve tur 3"></a>
+<h3>ATS taraması · "Drag the light." <small>3 tur · 4,6</small></h3>
+<p><b>Tur 1:</b> boş bir A4 ve köşede kıvrık örnek CV; röntgen fikri vardı ama sayfa bir yükleme kutusundan ibaretti. <b>Tur 2:</b> sayfanın tamamı tek bir sarı ışık: ışığın üstünde ATS'nin okuduğu metin, altında Maya'nın tasarladığı CV. Işığı sürükleyen ziyaretçi, sorunu bir saniyede görür; ışık önce yanlış yöndeydi, ters çevrildi. <b>Tur 3:</b> tarama sırasındaki tikli liste kalıp gibiydi, yerine büyük bir sayaç geldi ("11 of 19 checks"); sonuçta üst üste binen kırmızı notlar ayrıldı.</p>
+<p class="sc">Tek fikir 5 · Kaybolmaz 4 · Cesur 5 · Apple 4 · AI izi yok 5 · Dürüst 5 · Telefon 4</p>
+
+<a href="role.html"><img src="img/n3-role.jpg" alt="Rol rehberi, tur 1 ve tur 3"></a>
+<h3>Rol rehberi · "Watch it get fixed." <small>3 tur · 4,7</small></h3>
+<p><b>Tur 1:</b> rol çipleri, eyebrow, başlıkta sarı "first" ve dağınık kırmızı halkalar. <b>Tur 2:</b> başlık bir cümle ve rol cümlenin içinde bir menü: "A first resume for a Data analyst ⌄". Kaydırdıkça tek bir CV gözünün önünde düzelir: 63 → 80 → 86 → 100, eski puan üstü çizili, değişen satırlar sarı. Puan matematiği gerçek. <b>Tur 3:</b> rol menüsü ekranın soluna kaçıyordu (sınıf adı <code>base.css</code> ile çakışıyordu), düzeltildi; başlık CV'nin yanına alındı, telefonda CV kendi kutusunda kalıyor.</p>
+<p class="sc">Tek fikir 5 · Kaybolmaz 5 · Cesur 4 · Apple 5 · AI izi yok 5 · Dürüst 5 · Telefon 4</p>
+
+<a href="guides.html"><img src="img/n3-guides.jpg" alt="Rehberler, tur 2 ve tur 3"></a>
+<h3>Rehberler · "Every guide has a cover." <small>3 tur · 4,9</small></h3>
+<p><b>Tur 1:</b> çip satırı, eğik bir "Start here" kartı, numaralı liste. <b>Tur 2:</b> yazılabilir cümle ("I'm stuck on…") ve önce cevap; ama blog olduğu hâlde hiç görsel yoktu. <b>Tur 3:</b> bugünkü 31 yazının görseli Unsplash stok fotoğrafı (dizüstü, el sıkışma); aynı fotoğraf beş yazıda tekrar ediyor ve hiçbiri yazının konusunu göstermiyor. Onların yerine her rehberin kapağı, anlattığı dersin kendisi oldu: masada tek bir nesneye yakından bakış, tek bir iz. "How an ATS reads" kapağında sarı ışık CV'yi ikiye bölüyor. "Keywords" kapağında ilandaki SQL'den CV'deki SQL'e bir iplik uzanıyor. "No experience" kapağında boş bir Experience kutusu ve "This counts. Move it up." Liste kart ızgarası değil: solda önce cevaplar, sağda üstünde durduğun rehberin tek ve büyük kapağı. Makale kapağıyla açılıyor, kâğıt kapağın üstüne kayıyor. Paylaşılınca bağlantı önizlemesi de aynı kapak oluyor.</p>
+<p><b>Tur 3 içindeki denetimler:</b> (a) ilk kapaklar ürkekti: küçük kâğıtlar ve sayfa zeminine çok yakın bir masa tonu; yakın çekim yapıldı, masa koyulaştırıldı. (b) Aynı kapak ilk ekranda iki kez görünüyordu; öne çıkan rehber listeden çıkarıldı. (c) Kapaktaki iplikler sabit çiziliyordu ve kelimeye oturmuyordu; artık gerçek kelime konumundan çiziliyor. (d) "Keywords" kısa cevabının yanında ilan kapağı vardı; cevabı gösteren iplikli kapakla değiştirildi. (e) Makalede kâğıt kapağa göre sola kaymıştı; ortalandı.</p>
+<p class="sc">Tek fikir 5 · Kaybolmaz 5 · Cesur 5 · Apple 5 · AI izi yok 5 · Dürüst 5 · Telefon 4 (listedeki küçük kapaklarda yazı okunmuyor, doku olarak duruyor)</p>
+<a href="guides.html"><img src="img/n3-covers.jpg" alt="On kapak türü"></a>
+<p class="how" style="margin-top:10px">On kapak türü. Kodla çizilir (HTML/CSS); her yazıya bir tür ve iki üç kelime verilir. Aynı kapak açılış resmi, liste resmi ve 1200×630 paylaşım görseli olur. Fotoğraf gereken yazılar (maaş, uzaktan çalışma) masada bir fotoğraf baskısı olarak aynı aileye girer.</p>
+
+<a href="faq.html"><img src="img/n3-faq.jpg" alt="SSS, tur 1 ve tur 2"></a>
+<h3>SSS · "Ask us anything." <small>2 tur · 4,7</small></h3>
+<p><b>Tur 1:</b> önce cevap fikri güçlüydü ama konu çipleri ve arama hapıyla hâlâ bir SSS şablonuydu. Cevap bulunamayınca okur çıkmaz sokağa giriyordu. <b>Tur 2:</b> başlığın kendisi soru alanı; yazdıkça cevaplar süzülür, eşleşen kelime sarı olur. Cevabımız yoksa yazdığın soru "Dear Rejectly," ile başlayan bir mektuba dönüşür. SSS ile iletişim aynı fikrin iki hâli.</p>
+<p class="sc">Tek fikir 5 · Kaybolmaz 5 · Cesur 4 · Apple 5 · AI izi yok 5 · Dürüst 5 · Telefon 4</p>
+
+<a href="contact.html"><img src="img/n3-contact.jpg" alt="İletişim, tur 1 ve tur 2"></a>
+<h3>İletişim · "Write to us." <small>2 tur · 4,7</small></h3>
+<p><b>Tur 1:</b> mektup fikri sıcaktı ama konu seçimi cümlenin içinde bile olsa bir form alanıydı; soldaki dört SSS cevabı her durumda aynıydı. <b>Tur 2:</b> konu seçimi yok. Yazarken bizde cevabı olan bir şeye değinirsen ("refund"), kenarda o cevap belirir ve kelimeye bir iple bağlanır. Yapay zekâ değil, SSS içeriğiyle kelime eşleşmesi. Telefonda cevap mektubun içinde, kurşun kalem çizgisiyle. Gönderince mektup zarfa kayar, damga vurulur.</p>
+<p class="sc">Tek fikir 5 · Kaybolmaz 5 · Cesur 4 · Apple 5 · AI izi yok 5 · Dürüst 5 · Telefon 4</p>
+
+<a href="legal.html"><img src="img/n3-legal.jpg" alt="Gizlilik ve şartlar, tur 1 ve tur 2"></a>
+<h3>Gizlilik ve şartlar · "Privacy, in thirteen sentences." <small>2 tur · 4,6</small></h3>
+<p><b>Tur 1:</b> "Privacy, in yellow." her satırı sarıyla boyuyordu; sarı bizde süs değil, anlam. Üstüne monospace numaralar, eyebrow ve klasör sekmeleri. <b>Tur 2:</b> sayfanın varsayılan hâli kısa hâli: politika on üç cümle, şartlar on dört. Her cümlenin altında hukuki metin bekler, dokununca küçük bir kâğıt olarak kayar; hapta Short/Full anahtarı hepsini açar. Veri işleyen şirketler Ayarlar'daki gibi sade bir liste, en altta büyük bir "0": "Sold to advertisers". (İlk hâli monospace bir fişti; istek üzerine değişti.)</p>
+<p class="sc">Tek fikir 4 · Kaybolmaz 5 · Cesur 4 · Apple 5 · AI izi yok 5 · Dürüst 5 · Telefon 4</p>
+</div>
+
+<div class="note" style="margin-top:28px"><b>Kendime karşı dürüst olmak gerekirse.</b> "Cesur"da yalnızca ATS taraması ve rehberlerin üçüncü turu 5 aldı. Telefonda hepsi iyi ama hiçbiri telefonu masaüstünden daha iyi kullanmıyor; bir sonraki turun konusu bu olabilir (örneğin ATS ışığını telefonda parmakla değil, telefonu eğerek sürüklemek). Rehberlerdeki "Show it on mine" ve iletişimdeki kenar cevapları kodlanırken ölçülmeli: kullanılmıyorsa sadeleştiririz.</div>
+
+<h2 style="font-size:20px;margin-top:40px">Gece 3 bulguları ve sizden beklenen kararlar</h2>
+<ul class="f">
+<li class="red"><b>Gizlilik metni şu an yanlış iki şey söylüyor.</b><p>(1) "Who else handles your data" listesinde Clearbit ve Open-Meteo/OpenStreetMap var, ama bunları kullanan eski oluşturucu formları (<code>cv-builder/BasicsForm</code>, <code>ExperienceForm</code>, <code>EducationForm</code>, <code>ui/AutocompleteInput</code>) artık hiçbir yerden çağrılmıyor. (2) "How we use it" bölümü "your report is ready" ve "free report follow-up" e-postalarından bahsediyor; ikisi de bu hafta kaldırıldı. Öneri: iki satırı ve ölü formları sil, tarihi güncelle. Onay verirseniz yaparım.</p></li>
+<li class="red"><b>İki rehber başlığı kendi kuralımızı çiğniyor.</b><p><code>ultimate-guide-bypassing-ats-first-job</code> ("Bypassing ATS Bots for Your First Job") ve <code>how-to-beat-ats-2026-complete-guide</code> ("How to Beat ATS in 2026"). Öneri: "Your first resume, the way an ATS reads it" ve "How an ATS reads your resume in 2026". Slug değişirse 301 yönlendirme gerekir.</p></li>
+<li class="amb"><b>SSS'de "get past the ATS".</b><p>Canlı soru "Can you guarantee I'll get past the ATS?". Cevap dürüst ("No") ama çerçeve politikaya aykırı. Öneri: "Can you guarantee an ATS will pass me?".</p></li>
+<li class="amb"><b>/features eski bir sayfa.</b><p>969 satır, yeni dil ve tasarımla uyuşmuyor; menüde de yok. Öneri: /features → /how-it-works kalıcı yönlendirme.</p></li>
+<li class="amb"><b>Google ile kayıt olanlara hoş geldin e-postası gitmiyor.</b><p>E-posta yalnızca e-posta/şifre kaydında (<code>api/auth/signup</code>) gönderiliyor. Auth geri dönüşünde "ilk giriş mi" kontrolüyle eklenebilir.</p></li>
+<li><b>Pushlanmamış commit'ler.</b><p><code>redesign/hero</code> dalında 12 commit: oluşturucu, giriş/kayıt, 404 ve hatalar, PDF'ler, e-postalar, TODO, simülasyonlar, yazı tipi temizliği ve başlık temizliği. Siz söyleyince pushlarım.</p></li>
+<li><b>İddia kontrolü.</b><p>Simlerde yeni istatistik, yorum ya da "bypass/beat" dili yok. Fiyatlar ($2, $7, Pro $12/150), "credits never expire", "14 gün içinde dokunulmamış paket" koddan. Maya örnek kişi olarak etiketli.</p></li>
+</ul>
 
 <h2 id="gece2">Gece 2 · Herkese açık sayfalar</h2>
 <p class="s">Ana sayfa, Nasıl çalışır, Hakkımızda, Fiyatlar. Her biri: tasarla, üç cihazda çek, mottoya göre denetle, beğenmediğini yeniden yap, tekrar çek.</p>

@@ -14,11 +14,11 @@
 .jobB { padding-top: 40px; }
 [contenteditable] { outline: none; border-radius: 2px; transition: background .2s, box-shadow .2s; cursor: text; }
 [contenteditable]:hover { background: rgba(13,14,16,.03); box-shadow: 0 0 0 4px rgba(13,14,16,.03); }
-[contenteditable]:focus { background: rgba(255,225,77,.16); box-shadow: 0 0 0 4px rgba(255,225,77,.16); }
+[contenteditable]:focus { background: rgba(47,123,255,0.05); box-shadow: 0 0 0 4px rgba(47,123,255,0.05); }
 /* empty = drawn in pencil: a wobbly line with a small label sitting on it */
 [contenteditable]:empty { display: inline-block; min-width: 120px; min-height: 1.9em; vertical-align: bottom; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.6 C 30 2.4, 60 4.4, 100 3.2 S 170 2.6, 199 3.8' fill='none' stroke='%23A9ADB4' stroke-width='1.3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 100% / 100% 6px no-repeat; }
 [contenteditable]:empty::before { content: attr(data-ph); display: block; padding-top: .5em; font: 400 11px/1.2 var(--font-ui); letter-spacing: .02em; color: #9A9EA6; pointer-events: none; white-space: nowrap; }
-[contenteditable]:empty:focus { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.6 C 30 2.4, 60 4.4, 100 3.2 S 170 2.6, 199 3.8' fill='none' stroke='%230D0E10' stroke-width='1.3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 100% / 100% 6px no-repeat, rgba(255,225,77,.16); }
+[contenteditable]:empty:focus { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.6 C 30 2.4, 60 4.4, 100 3.2 S 170 2.6, 199 3.8' fill='none' stroke='%230D0E10' stroke-width='1.3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 100% / 100% 6px no-repeat, rgba(47,123,255,0.05); }
 .sheet h3[contenteditable]:empty { min-width: 300px; min-height: 40px; }
 .sheet h3[contenteditable]:empty::before { padding-top: 22px; font-size: 12px; }
 .sheet p > [contenteditable]:empty, .sheet p[contenteditable]:empty, .sheet li > [contenteditable]:empty { display: block; width: 100%; }

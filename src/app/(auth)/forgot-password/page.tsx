@@ -1,11 +1,11 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { resetPassword } from '@/lib/auth';
 import { ROUTES } from '@/lib/constants';
 import { Turnstile, type TurnstileRef } from '@/components/ui/Turnstile';
-import { AuthShell, Field, Form, Primary, Tick } from '@/components/auth/AuthShell';
+import { AuthDesk, AuthLegal } from '@/components/r5/auth/AuthDesk';
 
 const needsCaptcha = () => !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && process.env.NODE_ENV !== 'development';
 
@@ -21,17 +21,24 @@ export default function ForgotPasswordPage() {
   const [token, setToken] = useState<string | null>(null);
   const turnstile = useRef<TurnstileRef>(null);
 
+  // The email typed on the log in page comes along.
+  useEffect(() => {
+    const typed = sessionStorage.getItem('rj-auth-email');
+    if (typed) setEmail(typed);
+  }, []);
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Enter the email on your account.');
+    if (sent) return setSent(false);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Type the email on your account.');
     if (needsCaptcha() && !token) return setError('One moment: we’re checking you’re not a bot. Try again in a second.');
     setBusy(true);
     try {
       await resetPassword(email.trim(), token);
       setSent(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'We couldn’t send the link. Please try again.');
+      setError(err instanceof Error ? err.message : 'We couldn’t send the link. Try again.');
       turnstile.current?.reset();
       setToken(null);
     } finally {
@@ -40,28 +47,39 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <AuthShell context={false} info={{ kind: 'direct', redirect: ROUTES.APP.DASHBOARD, back: { href: ROUTES.AUTH.LOGIN, label: 'Back to log in' } }}>
-      {sent ? (
-        <Form as="div">
-          <div className="done" role="status">
-            <Tick />
-            <h1>Check your email.</h1>
-            <p>If there’s an account for <b>{email.trim()}</b>, a link to reset the password is on its way. It can take a minute; check spam too.</p>
-            <p className="switch">Didn’t get it? <a href="#" onClick={(e) => { e.preventDefault(); setSent(false); }}>Send it again</a> · <Link href={ROUTES.AUTH.LOGIN}>Back to log in</Link></p>
-          </div>
-        </Form>
-      ) : (
-        <Form onSubmit={submit} noValidate>
-          <p className="k">Password</p>
-          <h1>Reset your password.</h1>
-          <p className="lead">Enter the email on your account and we’ll send you a link to choose a new one.</p>
-          <Field id="email" label="Email" type="email" inputMode="email" value={email} onChange={setEmail} autoComplete="email" placeholder="you@school.edu" />
-          <Turnstile ref={turnstile} onVerify={setToken} onError={() => setToken(null)} onExpire={() => setToken(null)} />
-          {error && <p className="err" role="alert">{error}</p>}
-          <Primary type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send the link'}</Primary>
-          <p className="switch"><Link href={ROUTES.AUTH.LOGIN}>Back to log in</Link></p>
-        </Form>
-      )}
-    </AuthShell>
+    <AuthDesk
+      aux={{ href: ROUTES.AUTH.LOGIN, label: 'Log in' }}
+      title={sent ? ['Check your ', 'email', '.'] : ['A new ', 'password', '.']}
+      lead={
+        sent ? (
+          <>If there’s an account for <b>{email.trim()}</b>, a link is on its way. It can take a minute; look in spam too.</>
+        ) : (
+          'Type the email on your account and we’ll send a link to choose a new one.'
+        )
+      }
+      onSubmit={submit}
+      step={sent ? 'sent' : 'email'}
+      error={error}
+      pill={
+        sent ? (
+          <>
+            <span className="tx"><b>Link sent.</b><small>Didn’t come? Send it again.</small></span>
+            <button type="submit" className="btn two">Send it again</button>
+          </>
+        ) : (
+          <>
+            <input type="email" inputMode="email" autoComplete="email" placeholder="you@school.edu" aria-label="Email" value={email} onChange={(e) => { setEmail(e.target.value); setError(''); }} />
+            <button type="submit" className="btn" disabled={busy}>{busy ? 'Sending…' : 'Send the link'}</button>
+          </>
+        )
+      }
+      foot={
+        <>
+          <span>Remembered it? <Link href={ROUTES.AUTH.LOGIN}>Log in</Link></span>
+          {!sent && <Turnstile ref={turnstile} theme="light" onVerify={setToken} onError={() => setToken(null)} onExpire={() => setToken(null)} />}
+          <AuthLegal />
+        </>
+      }
+    />
   );
 }

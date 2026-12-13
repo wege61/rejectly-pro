@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rejectly · ATS taraması</title>
+<meta name="claude:search" content="Simulation of a free ATS resume checker where a glass loupe slides over a resume: under the glass the plain text an applicant tracking system reads is magnified, around it is the designed resume; drag the glass, then drop your own file to see red-pen notes and a score. Laptop, tablet and phone views.">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="public.css">
+<style>
+/* her Canva file, drawn */
+.cv2 { position: absolute; inset: 0; display: grid; grid-template-columns: 210px 1fr; font-family: var(--font-doc); }
+.cv2 .sd { background: #3b2c5a; color: #EEE; padding: 44px 24px; font-size: 12px; line-height: 1.6; }
+.cv2 .sd h5 { margin: 26px 0 8px; font: 700 11px var(--font-doc); letter-spacing: .14em; text-transform: uppercase; color: #f7b32b; }
+.cv2 .sd .ic { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-top: 8px; border-radius: 4px; background: #f7b32b; color: #3b2c5a; font: 700 11px var(--font-doc); }
+.cv2 .pie { width: 120px; height: 120px; margin: 6px 0 10px; border-radius: 50%; background: conic-gradient(#f7b32b 0 35%, #e76f51 35% 60%, #8ecae6 60% 80%, #cdb4db 80%); }
+.cv2 .lg { font-size: 11px; color: #CCC; } .cv2 .lg i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 2px; }
+.cv2 .mn { padding: 44px 34px; color: #333; font-size: 12.5px; line-height: 1.55; }
+.cv2 .mn h3 { margin: 0; font: 700 34px/1 var(--font-doc); color: #3b2c5a; letter-spacing: -.01em; }
+.cv2 .mn .tgl { margin: 6px 0 0; font-size: 13px; letter-spacing: .3em; text-transform: uppercase; color: #f7b32b; }
+.cv2 .mn h5 { margin: 24px 0 8px; font: 700 12px var(--font-doc); letter-spacing: .12em; text-transform: uppercase; color: #3b2c5a; display: flex; align-items: center; gap: 8px; }
+.cv2 .mn h5::after { content: ""; flex: 1; height: 2px; background: #f7b32b; }
+.cv2 .mn ul { margin: 4px 0; padding-left: 16px; }
+/* what the ATS read: plain text, in the order it came out */
+.atx { padding: 46px 44px; font: 400 13px/1.75 var(--font-mono); color: #222; white-space: pre-wrap; }
+.atx .l { position: relative; display: block; min-height: 1.75em; }
+.atx .bad { background: rgba(224,53,43,.08); box-shadow: inset 0 -2px 0 rgba(224,53,43,.5); }
+.atx .gap { display: block; height: 70px; margin: 4px 0; border: 1.5px dashed rgba(224,53,43,.55); border-radius: 3px; }
+.atx .dim { color: #AAA; }
+.xs .gpos { position: absolute; z-index: 6; right: 24px; top: 22px; }
+
+/* round 2: the page is the demo. One sheet, one light you drag. */
+/* round 3: no yellow light. Three candidates, picked by ?lens= : glass (default), line, film */
+.xs { --h: 170px; }
+.xs.done .lay.file { display: none; }
+.xs.m-line .light::before { background: linear-gradient(90deg, transparent, #2F6BFF 22%, #2F6BFF 78%, transparent); box-shadow: 0 0 22px 6px rgba(47,107,255,.35); }
+.xs.m-glass .lay.file, .xs.m-film .lay.file { clip-path: none; -webkit-mask: linear-gradient(to bottom, #000 calc(var(--y) - var(--h) / 2), transparent calc(var(--y) - var(--h) / 2), transparent calc(var(--y) + var(--h) / 2), #000 calc(var(--y) + var(--h) / 2)); mask: linear-gradient(to bottom, #000 calc(var(--y) - var(--h) / 2), transparent calc(var(--y) - var(--h) / 2), transparent calc(var(--y) + var(--h) / 2), #000 calc(var(--y) + var(--h) / 2)); }
+.xs.m-glass .light, .xs.m-film .light { display: none; }
+.lens { display: none; position: absolute; z-index: 6; left: -40px; right: -40px; top: calc(var(--y) - var(--h) / 2); height: var(--h); border-radius: 28px; pointer-events: none; }
+.xs.m-glass .lens, .xs.m-film .lens { display: block; }
+.xs.m-glass .lens { background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.08) 22%, rgba(255,255,255,0) 60%, rgba(255,255,255,.22) 100%); box-shadow: inset 0 1.5px 0 rgba(255,255,255,1), inset 0 -1.5px 0 rgba(255,255,255,.8), inset 1.5px 0 0 rgba(255,255,255,.7), inset -1.5px 0 0 rgba(255,255,255,.7), 0 0 0 .5px rgba(13,14,16,.22), 0 30px 50px -24px rgba(20,20,30,.45), 0 3px 10px rgba(0,0,0,.08); -webkit-backdrop-filter: saturate(1.3) contrast(1.06); backdrop-filter: saturate(1.3) contrast(1.06); }
+.xs.m-glass .lens::after { content: ""; position: absolute; left: 22px; right: 22px; top: 7px; height: 30%; border-radius: 20px 20px 50% 50% / 20px 20px 18px 18px; background: linear-gradient(180deg, rgba(255,255,255,.65), rgba(255,255,255,0)); }
+.xs.m-film .lens { left: 0; right: 0; border-radius: 0; background: #fff; mix-blend-mode: difference; }
+.xs.m-glass .knob, .xs.m-film .knob { right: -64px; }
+.xs.m-glass .tagu, .xs.m-film .tagu { top: calc(var(--y) - 24px); } .xs.m-glass .tagd, .xs.m-film .tagd { top: calc(var(--y) + var(--h) / 2 + 12px); }
+/* the loupe: a glass that magnifies what the ATS reads, like the iOS text loupe */
+.xs { --xh: 780px; --yn: 30; }
+.app[data-dev="ipad"] .xs { --xh: 900px; } .app[data-dev="iphone"] .xs { --xh: 640px; }
+.xs.m-loupe .lay.file { clip-path: none; -webkit-mask: linear-gradient(to bottom, #000 calc(var(--y) - var(--h) / 2), transparent calc(var(--y) - var(--h) / 2), transparent calc(var(--y) + var(--h) / 2), #000 calc(var(--y) + var(--h) / 2)); mask: linear-gradient(to bottom, #000 calc(var(--y) - var(--h) / 2), transparent calc(var(--y) - var(--h) / 2), transparent calc(var(--y) + var(--h) / 2), #000 calc(var(--y) + var(--h) / 2)); }
+.xs.m-loupe .light { display: none; }
+.xs.m-loupe .lens { display: block; left: -34px; right: -34px; border-radius: 34px; background: #fff; overflow: hidden;
+  box-shadow: 0 0 0 .5px rgba(13,14,16,.25), 0 34px 60px -26px rgba(20,20,40,.55), 0 6px 16px rgba(0,0,0,.10); }
+.lz { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; display: none; }
+.xs.m-loupe .lz { display: block; }
+.lzc { position: absolute; left: 34px; width: 600px; height: var(--xh); top: calc(var(--h) / 2 - var(--yn) * var(--xh) / 100); transform: scale(1.32); transform-origin: 300px calc(var(--yn) * var(--xh) / 100); background: #fff; }
+.app[data-dev="iphone"] .lzc { width: calc(100% - 68px); transform-origin: 50% calc(var(--yn) * var(--xh) / 100); }
+.xs.m-loupe .lens::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,1), inset 0 -2px 0 rgba(255,255,255,.9), inset 0 0 0 1.5px rgba(255,255,255,.85), inset 0 0 22px 2px rgba(40,50,80,.16), inset 0 10px 18px -10px rgba(255,255,255,.9);
+  background: linear-gradient(180deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 26%, rgba(255,255,255,0) 78%, rgba(255,255,255,.35) 100%); }
+.xs.m-loupe .knob { right: -60px; }
+.xs.m-loupe .tagu { top: calc(var(--y) - 24px); } .xs.m-loupe .tagd { top: calc(var(--y) + var(--h) / 2 + 12px); }
+.lzc { transform-origin: 24px calc(var(--yn) * var(--xh) / 100) !important; }
+.xs.m-loupe .tagu, .xs.m-loupe .tagd { left: -250px; width: 196px; }
+.xs.m-loupe .lzc { width: calc(100% - 68px); }
+.app:not([data-dev="desktop"]) .xs.m-loupe { --h: 132px; }
+.app:not([data-dev="desktop"]) .xs.m-loupe .lens { left: -8px; right: -8px; border-radius: 26px; }
+.app:not([data-dev="desktop"]) .xs.m-loupe .lzc { left: 8px; width: calc(100% - 16px); }
+.app:not([data-dev="desktop"]) .xs.m-loupe .tagu { top: calc(var(--y) - var(--h) / 2 - 34px); left: 0; width: auto; }
+.app:not([data-dev="desktop"]) .xs.m-loupe .tagd { top: calc(var(--y) + var(--h) / 2 + 10px); left: 0; width: auto; }
+.app:not([data-dev="desktop"]) .xs.m-loupe .knob { right: 14px; }
+.app[data-dev="iphone"] .xs.m-loupe .lzc { transform: scale(1.14); }
+.they { display: none; }
+.app .res.scanning .they { display: none !important; }
+.app:not([data-dev="desktop"]) .res .they { display: block; margin: 6px 0 6px -10px; padding: 1px 0 1px 10px; border-left: 2px solid var(--pen); font: 500 12.5px/1.4 var(--font-ui); color: var(--pen); white-space: normal; }
+.app[data-dev="desktop"] .hero + .stagez { transform: scale(.8); transform-origin: top center; margin-bottom: -156px; margin-top: 34px; }
+.app[data-dev="desktop"] .hero + .stagez .knob { transform: scale(1.25); }
+.app[data-dev="desktop"] .hero + .stagez .tagu, .app[data-dev="desktop"] .hero + .stagez .tagd { font-size: 17px; }
+.hero { text-align: center; }
+.hero .h1 { font-size: 72px; }
+.app[data-dev="desktop"] .pg { padding-top: 96px; }
+.hero .lede { margin: 14px auto 0; max-width: 560px; }
+.stagez { position: relative; width: 600px; margin: 48px auto 0; transition: transform .7s var(--ease); }
+.xs { position: relative; height: 780px; }
+.lay { position: absolute; inset: 0; background: #fff; overflow: hidden; }
+.lay.text { box-shadow: var(--sheet-sh); }
+.lay.file { clip-path: inset(var(--y) 0 0 0); }
+/* the light: it runs right across the desk, past the paper */
+.light { position: absolute; z-index: 6; left: -420px; right: -420px; top: var(--y); height: 0; pointer-events: none; }
+.light::before { content: ""; position: absolute; left: 0; right: 0; top: -1.5px; height: 3px; background: linear-gradient(90deg, transparent, var(--hl) 22%, var(--hl) 78%, transparent); box-shadow: 0 0 24px 7px rgba(255,225,77,.55); }
+.knob { position: absolute; z-index: 7; right: -62px; top: var(--y); width: 46px; height: 46px; margin-top: -23px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.82); backdrop-filter: blur(16px) saturate(1.6); -webkit-backdrop-filter: blur(16px) saturate(1.6); box-shadow: 0 0 0 .5px rgba(13,14,16,.12), 0 8px 22px -6px rgba(0,0,0,.35); cursor: ns-resize; }
+.knob svg { width: 18px; height: 18px; stroke: var(--ink); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.tagu, .tagd { position: absolute; z-index: 7; left: -200px; width: 170px; text-align: right; font: 500 14px/1.35 var(--font-ui); color: var(--ink-3); }
+.tagu { top: calc(var(--y) - 46px); } .tagd { top: calc(var(--y) + 14px); }
+.tagu b, .tagd b { display: block; color: var(--ink); font-weight: 600; }
+.hand { position: absolute; z-index: 8; right: -90px; top: calc(var(--y) + 8px); font-size: 26px; transform: rotate(-12deg); filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+/* result: the sheet moves right, the margin fills with red pen */
+.res { display: grid; grid-template-columns: minmax(0,1fr) 600px; gap: 64px; align-items: start; }
+.res .stagez { margin: 0; width: auto; }
+.res .lft { position: relative; padding-top: 10px; min-height: 700px; }
+.verd h1 { margin: 0; font: 700 46px/1.05 var(--font-ui); letter-spacing: -.035em; text-wrap: balance; }
+.verd p { margin: 14px 0 0; font-size: 17px; line-height: 1.5; color: var(--ink-3); max-width: 420px; }
+.verd p b { color: var(--ink); font-weight: 600; }
+.fname { display: inline-flex; gap: 8px; align-items: center; margin-bottom: 18px; padding: 6px 12px 6px 8px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px rgba(13,14,16,.07); font-size: 13.5px; color: var(--ink-2); }
+.fname i { width: 18px; height: 22px; border-radius: 3px; background: #E9EAE6; position: relative; }
+.fname i::after { content: ""; position: absolute; right: 0; top: 0; border: 4px solid; border-color: #fff #fff #CFD1CB #CFD1CB; }
+.rns { position: absolute; left: 0; right: 0; top: 0; }
+.rns .rn { position: absolute; left: 0; max-width: 360px; }
+.rns .rn small { margin-left: 6px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.xs .gpos { position: absolute; z-index: 6; right: 24px; top: 22px; }
+.xs.orig .lay.file { clip-path: none; z-index: 4; }
+.cnt { margin-top: 30px; }
+.cnt .n { font: 700 96px/1 var(--font-ui); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.cnt .of { font: 600 28px var(--font-ui); letter-spacing: -.02em; color: var(--ink-3); margin-left: 8px; }
+.cnt .now { display: block; margin-top: 14px; min-height: 1.5em; font-size: 17px; color: var(--ink-2); }
+.cnt .now.x { color: var(--pen); }
+@keyframes in { to { opacity: 1; } }
+.c19 { margin-top: 26px; display: grid; gap: 20px; max-width: 430px; }
+.c19 h4 { margin: 0 0 6px; display: flex; justify-content: space-between; font: 600 15px var(--font-ui); color: var(--ink); }
+.c19 h4 span { color: var(--ink-3); font-weight: 500; font-variant-numeric: tabular-nums; }
+.c19 .r { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; padding: 5px 0; font-size: 14.5px; color: var(--ink-2); border-bottom: 1px solid rgba(13,14,16,.07); }
+.c19 .r i { font-style: normal; color: var(--pass); font-weight: 600; } .c19 .r.x, .c19 .r.x i { color: var(--pen); }
+.c19 .r em { font-style: normal; font-size: 13.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; } .c19 .r.x em { color: var(--pen); }
+.fixp { display: grid; gap: 10px; width: 100%; padding: 8px 4px 2px; }
+.fixp p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); } .fixp p b { color: var(--ink); }
+.fixp .row2 { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+.fixp .row2 small { flex: 1; font-size: 13px; color: var(--ink-3); }
+.pill.big { border-radius: 26px; padding: 16px 16px 14px 22px; }
+.app .pane .price { opacity: .7; margin-left: 4px; font-variant-numeric: tabular-nums; }
+/* narrow */
+.app:not([data-dev="desktop"]) .hero .h1 { font-size: 48px; }
+.app[data-dev="iphone"] .hero .h1 { font-size: 40px; } .app[data-dev="iphone"] .hero { padding-top: 16px; }
+.app:not([data-dev="desktop"]) .stagez { width: auto; margin-top: 34px; }
+.app:not([data-dev="desktop"]) .tagu, .app:not([data-dev="desktop"]) .tagd { left: 12px; width: auto; text-align: left; z-index: 8; padding: 3px 8px; border-radius: 8px; background: rgba(255,255,255,.88); font-size: 12.5px; }
+.app:not([data-dev="desktop"]) .tagu b, .app:not([data-dev="desktop"]) .tagd b { display: inline; }
+.app:not([data-dev="desktop"]) .knob { right: 10px; }
+.app:not([data-dev="desktop"]) .hand { right: 4px; top: calc(var(--y) + 18px); }
+.app:not([data-dev="desktop"]) .res { grid-template-columns: minmax(0,1fr); gap: 26px; }
+.app:not([data-dev="desktop"]) .res .lft { min-height: 0; }
+.app:not([data-dev="desktop"]) .rns, .app:not([data-dev="desktop"]) .threads { display: none; }
+.app[data-dev="ipad"] .xs { height: 900px; }
+.app[data-dev="iphone"] .xs { height: 640px; }
+.app[data-dev="iphone"] .atx { padding: 28px 18px; font-size: 11px; }
+.app[data-dev="iphone"] .cv2 { grid-template-columns: 112px 1fr; } .app[data-dev="iphone"] .cv2 .sd { padding: 24px 10px; font-size: 9.5px; } .app[data-dev="iphone"] .cv2 .mn { padding: 24px 14px; font-size: 10px; } .app[data-dev="iphone"] .cv2 .mn h3 { font-size: 21px; } .app[data-dev="iphone"] .cv2 .pie { width: 66px; height: 66px; }
+.app[data-dev="iphone"] .verd h1 { font-size: 32px; }
+.app[data-dev="iphone"] .xs .gpos { transform: scale(.72); right: 4px; top: 4px; }
+.app:not([data-dev="desktop"]) .atx .they { white-space: normal; font-family: var(--font-ui); margin-left: -10px; }
+.app[data-dev="iphone"] .fixp p { font-size: 13.5px; } .app[data-dev="iphone"] .fixp .row2 small { flex-basis: 100%; }
+
+</style></head>
+<body><div class="wrap">
+  <header class="studio">
+    <h1>Rejectly · ATS taraması <span>tur 3 · camı sürükle: camın altı ATS'nin okuduğu, çevresi senin yaptığın</span></h1>
+    <div class="controls">
+      <a class="nav prev" href="index.html#gece3" style="text-decoration:none">‹ Rapor</a>
+      <button class="nav prev" id="prev" type="button">‹ Geri</button><span class="dots" id="dots"></span><button class="nav" id="next" type="button">İleri ›</button>
+      <span style="flex:1"></span>
+      <div class="seg" role="group" aria-label="Cihaz"><button data-dev="desktop">MacBook Air</button><button data-dev="ipad">iPad mini</button><button data-dev="iphone">iPhone 16 Pro</button></div>
+    </div>
+    <div class="cap"><div class="n" id="cn">1</div><div class="act" id="ca"></div><h2 id="ch"></h2><p id="cp"></p><p class="try" id="ct"></p></div>
+  </header>
+  <div class="stage" id="stage"><div class="stage-inner" id="stageInner"><div class="device mac" id="device">
+    <div class="chrome"><i></i><i></i><i></i><span id="url">rejectly.pro/ats-check</span></div><div class="island"></div>
+    <div class="screen" id="screen">
+      <div class="app" lang="en" id="app">
+        <header class="bar mbar">
+          <span class="mark" style="display:block">Rejectly<i></i></span>
+          <nav class="index glass"><a href="#">How it works</a><a href="#">Pricing</a><a href="#">Guides</a><a href="#">About</a></nav>
+          <span class="rt"><a href="#">Log in</a><a class="cta" href="#">Scan free</a></span>
+        </header>
+        <div class="desk" id="desk"><div class="pg" id="pg"></div></div>
+        <div class="edge" id="edge"></div>
+        <div class="pill glass" id="pill"><div class="pane" id="pane"></div></div>
+      </div>
+    </div>
+  </div></div></div>
+  <section class="notes">
+
+    <h2>Tur 3 <small>"Drag the glass": sarı ışık yerine büyüteç</small></h2>
+    <ol>
+      <li><b>Neden:</b> sarı tarayıcı ışığı yapay zekâ üretimi bir renk gibi duruyordu. Rengi maviye çevirmek sorunu çözmüyordu (mavi çizgi denendi: link gibi, "loading" gibi görünüyor).</li>
+      <li><b>Fikir:</b> iPhone'da metin seçerken çıkan büyüteç. Herkes onu tanır ve "yakından bak" demektir. Camın altında ATS'nin okuduğu düz metin <i>büyüyerek</i> görünür; çevresinde Maya'nın tasarımı kalır. Renk yok, yalnız cam, gölge ve kırılma.</li>
+      <li><b>Elenen adaylar:</b> mavi çizgi (link/yükleme çubuğu gibi), şeffaf cam şerit (altındaki iki katman karışıyor, okunmuyor), ters renk film (negatif fotoğraf gibi sert, okunmuyor).</li>
+      <li><b>Kalan:</b> taramada cam yukarıdan aşağı kendiliğinden iner; sonuçta cam kalkar, kenar kırmızı kalemle dolar.</li>
+    </ol>
+    <h2>Tur 2 <small>"Drag the light": sayfanın kendisi demo</small></h2>
+    <ol>
+      <li><b>Tur 1'in sorunu:</b> solda başlık, sağda kesik çizgili bir bırakma kutusu. Her CV denetleyicinin ana sayfası böyle. Ürünün en güçlü anı olan "makine ne okuyor" ancak dosya yükledikten sonra görünüyordu.</li>
+      <li><b>Tur 2:</b> o an artık ilk ekranda. Maya'nın CV'si masada, üstünden masanın bir ucundan öbürüne sarı bir ışık geçiyor. Işığın altı tasarım, üstü ATS'nin okuduğu düz metin. Başlık tek emir: "Drag the light."</li>
+      <li><b>Tanıdık hareket:</b> önce/sonra kaydırıcısı herkesin bildiği bir kalıp. Onu dikey ve bir tarayıcı ışığı olarak kullanmak hem tanıdık hem yeni. Açılışta ışık bir kez aşağı inip geri gelir, böylece hareketi öğretir.</li>
+      <li><b>Kutu yok:</b> bütün sayfa bırakma alanı. Hap tek cümle: "Now try yours."</li>
+      <li><b>Temizlenenler:</b> etiket satırları, tik işaretli özellik listesi, 4 sütunlu altbilgi, başlıktaki sarı kelime.</li>
+    </ol>
+
+  </section>
+</div>
+<script src="simkit.js"></script>
+<script>
+var FILE='<div class="cv2"><div class="sd"><h5>Contact Me</h5>(555) 014-2290<br>maya.chen@mail.com<br>Lakeside, CA<br>linkedin.com/in/mayachen<h5>Computer Skills</h5><div class="pie"></div><div class="lg"><i style="background:#f7b32b"></i>Excel<br><i style="background:#e76f51"></i>SQL<br><i style="background:#8ecae6"></i>Python<br><i style="background:#cdb4db"></i>Tableau</div></div>'+
+  '<div class="mn"><h3>Maya Chen ◆</h3><p class="tgl">Student</p><h5>Profile</h5>Economics student who loves working with data.<h5>Experience</h5><b>Halden Analytics</b><br>Intern<ul><li>Helped the team with weekly reports in Tableau</li><li>Responsible for data entry tasks</li><li>Attended client meetings</li></ul><h5>Projects</h5><b>Group project predicting churn</b><ul><li>Used Python and made charts for class</li></ul><b>Social media for Marketing Society</b><h5>Education</h5><b>Lakeside University</b><br>Economics, in progress</div></div>';
+function L(t,id,c){ return '<span class="l'+(c?' '+c:'')+'"'+(id?' id="'+id+'"':'')+'>'+t+'</span>'; }
+function TY(t,red){ return '<span class="they'+(red?' red':'')+'">'+t+'</span>'; }
+var TEXT='<div class="atx">'+
+  L('Maya Chen <span class="bad" id="t-sym">◆</span>','t-name')+TY('Decorative symbols come out as noise.',1)+L('Student')+L('')+
+  L('<span class="bad">Contact Me          Profile</span>','t-col')+TY('Two columns read as one: the sidebar runs into your profile.',1)+
+  L('<span class="bad">(555) 014-2290      Economics student who loves</span>')+L('<span class="bad">maya.chen@mail.com  working with data.</span>')+L('Lakeside, CA')+L('linkedin.com/in/mayachen')+L('')+
+  L('Computer Skills','t-sk')+'<span class="gap"></span>'+TY('A chart is a picture. Excel, SQL, Python and Tableau never reach it.',1)+
+  L('Experience')+L('Halden Analytics <span class="dim">· no dates</span>','t-dt')+TY('No dates: it can’t tell when, or for how long.',1)+L('Intern')+
+  L('• Helped the team with weekly reports in Tableau')+L('• <span class="bad">Responsible for data entry tasks</span>','t-num')+TY('No numbers anywhere. “Responsible for” is a duty, not what you did.',1)+L('• Attended client meetings')+L('')+
+  L('Projects')+L('Group project predicting churn')+L('• Used Python and made charts for class')+L('Social media for Marketing Society')+L('')+
+  L('Education')+L('Lakeside University')+L('Economics, in progress','t-len')+TY('Short: most of the page is a sidebar and empty space.',1)+'</div>';
+var NOTES=[['t-sym','Decorative symbols come out as noise.','◆ after her name.',3],['t-col','Two columns read as one.','The sidebar runs into her profile, line by line.',10],['t-sk','A chart is a picture.','Excel, SQL, Python and Tableau never reach the ATS.',4],['t-dt','No dates.','It can’t tell when, or for how long.',6],['t-num','No numbers anywhere.','“Responsible for” is a duty, not what she did.',10],['t-len','Short.','Most of the page is a sidebar and empty space.',4]];
+var G=[['Format and parsing','22 / 35',[['One column',0,10],['No table pipes',1,8],['Contact in the body',1,7],['Plain bullets',1,4],['No emoji or symbols',0,3],['Plain section lines',1,3]].map(function(r,i){r[3]=i+1;return r;})],
+  ['Sections','35 / 35',[['Experience or Projects heading',1,10],['Education heading',1,8],['Skills heading',1,8],['An email',1,3],['A phone number',1,3],['A LinkedIn link',1,2],['A summary',1,1]].map(function(r,i){r[3]=i+7;return r;})],
+  ['Content','0 / 20',[['Numbers you can back up',0,10],['One date format',0,6],['Skills listed one by one',0,4]].map(function(r,i){r[3]=i+14;return r;})],
+  ['Readability','6 / 10',[['A sensible length',0,4],['Space between sections',1,3],['Bullets that end',1,3]].map(function(r,i){r[3]=i+17;return r;})]];
+function grade(v,c){ return '<div class="grade gpos '+c+'">'+v+'<svg viewBox="0 0 100 100"><path pathLength="1" d="M60 6 C 28 2, 4 22, 6 52 C 8 82, 40 98, 70 90 C 96 82, 100 46, 86 24 C 78 12, 64 6, 50 8"/></svg></div>'; }
+function list19(){ return '<div class="c19">'+G.map(function(g){ return '<div><h4>'+g[0]+'<span>'+g[1]+'</span></h4>'+g[2].map(function(r){ return '<div class="r'+(r[1]?'':' x')+'"><i>'+(r[1]?'✓':'✗')+'</i><span>'+r[0]+'</span><em>'+(r[1]?'+'+r[2]:'−'+r[2])+'</em></div>'; }).join('')+'</div>'; }).join('')+'</div>'; }
+
+
+var LENS=(new URLSearchParams(location.search).get('lens'))||'loupe';
+var ARR='<svg viewBox="0 0 24 24"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>';
+function sheet(v,y){
+  var done=v==='result'||v==='all'||v==='fix';
+  return '<div class="stagez"><div class="xs m-'+LENS+(v==='orig'?' orig':'')+(done?' done':'')+'" id="xs" style="--y:'+(done?100:y)+'%;--yn:'+(done?100:y)+'"><div class="lay text">'+TEXT+'</div><div class="lay file">'+FILE+'</div>'+
+    (done||v==='orig'?grade(63,'red'):'<div class="light"></div><div class="lens"><div class="lz"><div class="lzc">'+TEXT+'</div></div></div>'+(v==='scan'?'':'<div class="knob">'+ARR+'</div>'+(LENS==='line'?'<div class="tagu"><b>Above the line</b>what an ATS reads</div><div class="tagd"><b>Below it</b>what Maya made</div>':'<div class="tagu"><b>Under the glass</b>what an ATS reads</div><div class="tagd"><b>Around it</b>what Maya made</div>')+(v==='drag'?'<div class="hand">☝︎</div>':'')))+'</div></div>';
+}
+SIM({
+  steps:[
+    {a:'1 · Camı sürükle',url:'rejectly.pro/ats-check',v:'hero',y:30,h:'Kutu yok, form yok. Masada Maya\'nın CV\'si; üstünde iOS\'un metin büyütecine benzeyen bir cam şerit duruyor.',p:'Camın altından ATS\'nin okuduğu düz metin büyüyerek görünür, çevresinde Maya\'nın tasarımı kalır. Başlık tek emir: "Drag the glass." Sayfa açılınca cam bir kez aşağı inip geri gelir, böylece ne yapılacağını öğretir. Hap: dosyanı sayfanın herhangi bir yerine bırak.',t:'İleri: sürükle.'},
+    {a:'2 · Sürükle',url:'rejectly.pro/ats-check',v:'drag',y:60,h:'Camı aşağı çektikçe altındaki satırlar makinenin gözüyle okunur: iki sütun birbirine karışır, pasta grafik boş bir kutu olur.',p:'Bilinen bir hareket (iOS metin büyüteci, önce/sonra kaydırıcısı); sarı ışık yok, renk yok, yalnız cam. Kimseye bir şey anlatmak gerekmiyor: göz farkı kendisi görüyor.',t:'İleri: kendi dosyan.'},
+    {a:'3 · Senin dosyan',url:'rejectly.pro/ats-check',v:'scan',y:0,h:'Dosyanı bırakınca kâğıt seninkiyle değişir, cam kendiliğinden yukarıdan aşağı iner.',p:'Kenarda 19 kontrol tek tek geçer. Ayrı bir yükleme ekranı, ilerleme çubuğu ya da bekleme sayfası yok.',t:'İleri: sonuç.'},
+    {a:'4 · Sonuç',url:'rejectly.pro/ats-check',v:'result',h:'Kâğıt sağa kayar, kenar kırmızı kalemle dolar. Her not kendi satırına bir iple bağlı. Köşede 63.',p:'Başlık kararı söyler: "Readable, but it\'s losing points." Hap tek şey önerir: Fix it for me · $2. Sayfayı basılı tutunca kendi dosyan geri gelir.',t:'İleri: on dokuzu da.'},
+    {a:'5 · On dokuzu da',url:'rejectly.pro/ats-check',v:'all',h:'"All 19": kenar 19 kontrolün listesi olur, her biri puanıyla. 22 + 35 + 0 + 6 = 63.',p:'Gruplar ve puanlar <code>lib/ats</code> ile aynı. Etiket yok, büyük harf yok: grup adı bir satır başlığı.',t:'İleri: düzelt.'},
+    {a:'6 · Düzelt',url:'rejectly.pro/ats-check',v:'fix',h:'"Fix it for me" hapın içinde açılır: ne olacağı, fiyatı ve tek düğme.',p:'Ücretsiz yol hep orada: "Save the scan". Düzeltilmiş sonucu ödemeden göstermiyoruz, çünkü üretmeden bilemeyiz.',t:'Bitti.'}
+  ],
+  render:function(st,c){
+    var v=st.v;
+    if(v==='hero'||v==='drag') return '<div class="hero"><h1 class="h1">Drag the glass.</h1><p class="lede">Under the glass is what an applicant tracking system reads from Maya’s resume. Around it is what she designed. Then drop yours on the page.</p></div>'+sheet(v,st.y)+'<footer class="foot"><b>Rejectly</b><a>ATS scan</a><a>Job match</a><a>Resume builder</a><a>Pricing</a><a>Guides</a><a>Questions</a><a>About</a><a>Privacy</a><a>Terms</a><span>© 2026 Bulbul Labs LLC</span></footer>';
+    var lft;
+    if(v==='scan') lft='<span class="fname"><i></i>maya_chen_resume.pdf</span><div class="verd"><h1>Reading it…</h1></div><div class="cnt"><span class="n" id="cnum">0</span><span class="of">of 19 checks</span><span class="now" id="cnow"></span></div>';
+    else lft='<span class="fname"><i></i>maya_chen_resume.pdf</span><div class="verd"><h1>Readable, but it’s losing points.</h1><p>'+(v==='all'?'<b>13 of 19 pass.</b> Every check, with what it’s worth.':'<b>Six things it trips on,</b> each tied to its line. Hold the page to see your file.')+'</p></div>'+(v==='all'?list19():'<div class="rns" id="rns"></div>');
+    return '<div class="res'+(v==='scan'?' scanning':'')+'"><div class="lft" id="lft">'+lft+'</div>'+sheet(v,0)+'</div><svg class="threads" id="th"></svg>';
+  },
+  pill:function(st){
+    if(st.v==='hero'||st.v==='drag') return '<span class="tx"><b>Now try yours.</b><small>Drop a PDF or Word file anywhere. Free, and we don’t keep it.</small></span><button class="btn" type="button">Choose a file</button>';
+    if(st.v==='scan') return '<span class="tx"><b>Reading your resume.</b><small>A few seconds.</small></span>';
+    if(st.v==='fix') return '<div class="fixp"><p><b>We rebuild it as one clean column</b> with standard headings and plain bullets, keep every fact you wrote, and score it again.</p><div class="row2"><small>1 credit. Credits never expire.</small><button class="btn two" type="button">Save the scan, free</button><button class="btn" type="button">Fix it · $2</button></div></div>';
+    return '<span class="tx"><b>63. Six things to fix.</b><small>'+(st.v==='all'?'All 19 checks are free.':'Or save the scan, free.')+'</small></span><button class="btn two" type="button">'+(st.v==='all'?'Notes':'All 19')+'</button><button class="btn" type="button">Fix it for me <span class="price">$2</span></button>';
+  },
+  after:function(st,c){
+    document.getElementById('pill').classList.toggle('big',st.v==='fix');
+    var xs=c.$('xs'); if(xs){ var fx=function(){ xs.style.setProperty('--xh',xs.offsetHeight+'px'); }; fx(); setTimeout(fx,400); }
+    if(st.v==='hero'){ var t0=performance.now(); (function run(now){ var k=Math.min(1,(now-t0)/2400), e=30+(92-30)*Math.sin(k*Math.PI); xs.style.setProperty('--y',e+'%'); xs.style.setProperty('--yn',e); if(k<1&&c.step()===1) requestAnimationFrame(run); else { xs.style.setProperty('--y','30%'); xs.style.setProperty('--yn',30); } })(t0); }
+    if(st.v==='scan'){
+      var cn=c.$('cnum'), cnow=c.$('cnow'), all=[], done=0; G.forEach(function(g){ g[2].forEach(function(r){ all.push(r); }); });
+      var t0=performance.now();
+      (function run(now){ var k=Math.min(1,(now-t0)/3600); xs.style.setProperty('--y',(k*100)+'%'); xs.style.setProperty('--yn',k*100);
+        var n=Math.floor(k*all.length); while(done<n){ var r=all[done++]; cn.textContent=done; cnow.textContent=r[0]+(r[1]?'':', costs points'); cnow.className='now'+(r[1]?'':' x'); }
+        if(k<1&&c.step()===3) requestAnimationFrame(run); })(t0);
+    }
+    if(st.v==='result'){
+      var R=c.$('rns'), lft=c.$('lft'); if(!R||c.narrow()) return;
+      var last=250, h='';
+      NOTES.forEach(function(n){ h+='<div class="rn" data-to="'+n[0]+'" data-cls="red"><b>'+n[1]+'<small>−'+n[3]+'</small></b>'+n[2]+'</div>'; });
+      R.innerHTML=h; R.querySelectorAll('.rn').forEach(function(e){ var r=c.rel(c.$(e.dataset.to),lft); var y=Math.max(r.y-4,last); e.style.top=y+'px'; last=y+e.offsetHeight+14; }); c.threads('th','.rn[data-to]');
+    }
+  }
+});
+
+</script></body></html>

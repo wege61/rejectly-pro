@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { downloadLetter, downloadResume } from "./download";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent, type CSSProperties, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -8,7 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCredits } from "@/contexts/CreditsContext";
 import { track } from "@/lib/analytics";
 import { ROUTES } from "@/lib/constants";
-import { INK, contactLine, cvBlocks } from "@/lib/pdf/cvLayout";
+import { contactLine, cvBlocks } from "@/lib/pdf/cvLayout";
 import type { GeneratedCV } from "@/types/cv";
 import type { Ask, Asks } from "@/lib/match/asks";
 import { FIXED_SUFFIX } from "@/lib/match/resumeText";
@@ -694,29 +695,16 @@ export function JobPage({ id, initial, letters }: { id: string; initial?: string
     }
   }, [job?.letter, setJob]);
 
-  const fileName = (what: string) => `${(job?.cv?.contact?.name || "Resume").replace(/[^\p{L}\p{N} ]/gu, "").trim().replace(/\s+/g, "_")}_${what}_${(company || "job").replace(/[^\p{L}\p{N}]/gu, "")}.pdf`;
-
   const resumePdf = useCallback(async () => {
     if (!job?.cv) return;
-    const { generateCVPDF } = await import("@/lib/pdf/cvGenerator");
-    // The same ink as the page; without a colour of its own the PDF would fall back to blue.
-    (await generateCVPDF({ ...job.cv, themeColor: job.cv.themeColor || INK })).save(fileName("Resume"));
+    await downloadResume(job.cv);
     track("resume_downloaded", { score: job.tailored ?? undefined });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [job?.cv, job?.tailored, company]);
+  }, [job?.cv, job?.tailored]);
 
   const letterPdf = useCallback(async () => {
     if (!job?.letter) return;
-    const { generateLetterPDF } = await import("@/lib/pdf/letterPdf");
-    const doc = await generateLetterPDF({
-      paragraphs: letterParagraphs(job.letter.content),
-      name: job.cv?.contact?.name,
-      contact: job.cv ? contactLine(job.cv) : undefined,
-      date: longDate(job.letter.created_at),
-    });
-    doc.save(fileName("Cover_Letter"));
+    await downloadLetter({ paragraphs: letterParagraphs(job.letter.content), cv: job.cv, date: longDate(job.letter.created_at), company });
     track("letter_downloaded", {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [job?.letter, job?.cv, company]);
 
   const downloadBoth = useCallback(async () => {

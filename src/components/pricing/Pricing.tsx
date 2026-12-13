@@ -98,7 +98,7 @@ export function Pricing() {
         <div className="pr-pg">
           <div className="pr-mg">
             <h1>
-              Pay for the jobs you <em className="hl">apply</em> to.
+              Pay for the jobs you apply to.
             </h1>
             <p className="s">
               Looking is free: the scan, matching and letters. <b>You pay when you tailor a resume to send.</b> Tell us how many, and the
@@ -128,17 +128,17 @@ export function Pricing() {
                 <b>
                   Rejectly<i className="pb-dot" aria-hidden="true" />
                 </b>
-                <span>{s(n, "JOB", "JOBS")} · YOUR RECEIPT</span>
+                <span>Your receipt for {s(n, "job", "jobs")}</span>
               </div>
-              <div className="rc-lab">FREE</div>
+              <div className="rc-lab">Free</div>
               <Row z label="ATS scan, 19 checks" price="$0" />
               <Row z label={`Match ${s(n, "job", "jobs")}`} price="$0" />
               <Row z label={s(n, "cover letter", "cover letters")} price="$0" />
               <hr />
-              <div className="rc-lab">TAILOR A RESUME FOR EACH</div>
+              <div className="rc-lab">Tailor a resume for each</div>
               <Row label={n === 1 ? "Tailored resume" : "Tailored resumes"} price={`× ${n}`} />
               <hr />
-              <div className="rc-lab">CHEAPEST WAY</div>
+              <div className="rc-lab">Cheapest way</div>
               {all.map((w) => (
                 <Row key={w.key} pick={w === best} alt={w !== best} label={w.label} price={`${money(w.cost)}${w.monthly ? "/mo" : ""}`} />
               ))}
@@ -150,7 +150,7 @@ export function Pricing() {
               {best.key === "single" && n > 1 && <p className="pr-note">Buy one each time you apply.</p>}
               <hr />
               <div className="pr-tot">
-                <span>TOTAL</span>
+                <span>Total</span>
                 <b>
                   {money(best.cost)}
                   {best.monthly && <small>/mo</small>}
@@ -191,7 +191,7 @@ const Root = styled.div`
 & p.s { margin: 18px 0 0; font-size: 17.5px; line-height: 1.55; color: var(--ink-2); }
 & p.s b { color: var(--ink); font-weight: 600; }
 & .pr-big { margin-top: 40px; display: flex; align-items: baseline; gap: 14px; }
-& .pr-big b { font: 700 96px/1 var(--mono); letter-spacing: -.06em; }
+& .pr-big b { font: 700 96px/1 var(--print); letter-spacing: -.06em; }
 & .pr-big span { font-size: 17px; line-height: 1.3; color: var(--ink-3); }
 & .pr-qa { margin: 40px 0 0; display: grid; gap: 14px; }
 & .pr-qa div { border-top: 1px solid var(--line); padding-top: 10px; font-size: 14.5px; line-height: 1.5; }
@@ -201,9 +201,9 @@ const Root = styled.div`
 & .rc .rc-hd b { font-size: 18px; }
 & .pr-note { margin: 2px 0 0; font: 400 13.5px/1.4 var(--ui); color: var(--ink-3); }
 & .pr-tot { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; }
-& .pr-tot span { font: 700 16px var(--mono); }
-& .pr-tot b { font: 700 44px/1 var(--mono); letter-spacing: -.04em; }
-& .pr-tot small { font: 400 13px var(--mono); color: #777; }
+& .pr-tot span { font: 700 16px var(--print); }
+& .pr-tot b { font: 700 44px/1 var(--print); letter-spacing: -.04em; }
+& .pr-tot small { font: 400 13px var(--print); color: #777; }
 & .rc .rc-fine { margin-top: 14px; }
 & .pr-foot { padding: 0 40px 200px; }
 

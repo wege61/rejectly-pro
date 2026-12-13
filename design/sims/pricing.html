@@ -34,7 +34,7 @@
 .rc .r.alt { color: #999; } .rc .r.alt span, .rc .r.alt b { text-decoration: line-through; text-decoration-color: var(--pen); text-decoration-thickness: 2px; color: #999; }
 .rc .r.pick { background: linear-gradient(transparent 50%, var(--hl) 50%, var(--hl) 94%, transparent 94%); }
 .rc hr { border: 0; border-top: 1.5px dashed #ccc; margin: 14px 0; }
-.rc .lab { color: #888; font-size: 11.5px; letter-spacing: .08em; }
+.rc .lab { color: #888; font-size: 12.5px; }
 .rc .tot { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; } .rc .tot span { font: 700 16px var(--font-mono); } .rc .tot b { font: 700 44px/1 var(--font-mono); letter-spacing: -.04em; }
 .rc .tot small { font: 400 13px var(--font-mono); color: #777; }
 .rc .fine { margin-top: 14px; font-size: 12.5px; color: #555; line-height: 1.6; }
@@ -112,14 +112,14 @@
   }
   function receipt(n,print){
     var p=plan(n), b=p.best;
-    var h='<div class="rc'+(print?' print':'')+'"><div class="hd"><b>Rejectly<i></i></b><span>'+n+' '+(n===1?'JOB':'JOBS')+' · YOUR RECEIPT</span></div>';
-    h+='<div class="lab">FREE</div><div class="r z"><span>ATS scan, 19 checks</span><em></em><b>$0</b></div><div class="r z"><span>Match '+n+' '+(n===1?'job':'jobs')+'</span><em></em><b>$0</b></div><div class="r z"><span>'+n+' cover '+(n===1?'letter':'letters')+'</span><em></em><b>$0</b></div>';
-    h+='<hr><div class="lab">TAILOR A RESUME FOR EACH</div><div class="r"><span>Tailored '+(n===1?'resume':'resumes')+'</span><em></em><b>× '+n+'</b></div>';
-    h+='<hr><div class="lab">CHEAPEST WAY</div>';
+    var h='<div class="rc'+(print?' print':'')+'"><div class="hd"><b>Rejectly<i></i></b><span>Your receipt for '+n+' '+(n===1?'job':'jobs')+'</span></div>';
+    h+='<div class="lab">Free</div><div class="r z"><span>ATS scan, 19 checks</span><em></em><b>$0</b></div><div class="r z"><span>Match '+n+' '+(n===1?'job':'jobs')+'</span><em></em><b>$0</b></div><div class="r z"><span>'+n+' cover '+(n===1?'letter':'letters')+'</span><em></em><b>$0</b></div>';
+    h+='<hr><div class="lab">Tailor a resume for each</div><div class="r"><span>Tailored '+(n===1?'resume':'resumes')+'</span><em></em><b>× '+n+'</b></div>';
+    h+='<hr><div class="lab">Cheapest way</div>';
     p.opts.forEach(function(o){ if(o.cost===Infinity) return; h+='<div class="r '+(o===b?'pick':'alt')+'"><span>'+o.label+'</span><em></em><b>'+money(o.cost)+(o.k==='pro'?'/mo':'')+'</b></div>'; });
     if(b.left>0) h+='<div class="pnote" style="color:var(--ink-3)">'+b.left+' '+(b.left===1?'credit':'credits')+' left over. They never expire.</div>';
     if(b.k==='pro') h+='<div class="pnote" style="color:var(--ink-3)">150 runs this month. Cancel any time.</div>';
-    h+='<hr><div class="tot"><span>TOTAL</span><b>'+money(b.cost)+(b.k==='pro'?'<small>/mo</small>':'')+'</b></div>';
+    h+='<hr><div class="tot"><span>Total</span><b>'+money(b.cost)+(b.k==='pro'?'<small>/mo</small>':'')+'</b></div>';
     h+='<div class="fine">Credits never expire.<br>Unused packs refunded within 14 days.<br>Pro cancels at the end of the month.</div></div>';
     return h;
   }

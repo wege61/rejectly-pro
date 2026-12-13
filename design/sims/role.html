@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rejectly · Rol rehberi</title>
+<meta name="claude:search" content="Simulation of entry-level resume guides for data analyst, software engineer, nurse and marketing: one realistic one-page resume is fixed in three passes (readable by a parser, found by a recruiter's boolean search run live on the page, worth reading), the grade rises 60 to 100, and a final step shows the application knockout questions that actually reject applications. Laptop, tablet and phone views.">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="public.css">
+<style>
+
+/* round 2: one sheet gets fixed as you go. The role is a menu inside the headline. */
+.rtop { max-width: 820px; }
+.rtop .h1 { font-size: 60px; }
+.rolebtn { position: relative; display: inline-flex; align-items: baseline; gap: 10px; padding: 0 4px; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: rgba(13,14,16,.22); text-underline-offset: 8px; }
+.rolebtn svg { width: 26px; height: 26px; flex: none; stroke: var(--ink-3); stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; transform: translateY(2px); }
+.rmenu { position: absolute; z-index: 30; left: 0; top: 100%; margin-top: 10px; width: 300px; padding: 6px; border-radius: 16px; background: rgba(255,255,255,.86); backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 0 0 .5px rgba(13,14,16,.14), 0 24px 50px -16px rgba(0,0,0,.35); text-align: left; animation: pop .22s var(--ease) both; transform-origin: top left; }
+.rmenu a { display: flex; justify-content: space-between; padding: 9px 12px; border-radius: 10px; font: 500 16px/1.2 var(--font-ui); letter-spacing: 0; color: var(--ink); text-decoration: none; }
+.rmenu a.on { background: rgba(13,14,16,.06); font-weight: 600; } .rmenu a.on::after { content: "✓"; color: var(--ink-2); }
+@keyframes pop { from { opacity: 0; transform: scale(.94); } }
+.story { display: grid; grid-template-columns: minmax(0,1fr) 600px; gap: 72px; align-items: start; }
+.lcol { position: relative; }
+.rtop { position: relative; }
+.story .rtop .h1 { font-size: 54px; }
+.cap2 { padding-top: 44px; }
+.cap2 .of { font-size: 15px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.cap2 h2 { margin: 8px 0 0; font: 700 36px/1.08 var(--font-ui); letter-spacing: -.03em; text-wrap: balance; }
+.cap2 > p { margin: 14px 0 0; font-size: 17px; line-height: 1.5; color: var(--ink-2); max-width: 420px; }
+.cap2 ul { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 14px; max-width: 420px; }
+.cap2 li { display: grid; grid-template-columns: 54px 1fr; gap: 10px; font-size: 15px; line-height: 1.42; color: var(--ink-2); }
+.cap2 li b { display: block; color: var(--ink); font-weight: 600; }
+.cap2 li em { font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--pass); }
+.cap2 li.red em { color: var(--pen); }
+.blank2 { display: inline-block; min-width: 54px; border-bottom: 2px dashed var(--slot); color: transparent; }
+.rdots { display: flex; gap: 6px; margin-top: 30px; }
+.rdots i { width: 22px; height: 4px; border-radius: 2px; background: rgba(13,14,16,.12); } .rdots i.on { background: var(--ink); }
+.sh2 { position: relative; height: 760px; }
+.sh2 .lay { position: absolute; inset: 0; background: #fff; box-shadow: var(--sheet-sh); overflow: hidden; }
+.sh2 .sheet { position: absolute; inset: 0; overflow: hidden; box-shadow: var(--sheet-sh); padding: 60px 56px; font-size: 13px; animation: swapin .6s var(--ease) both; }
+@keyframes swapin { from { opacity: .3; filter: blur(3px); } }
+.rchg { position: relative; background: linear-gradient(transparent 68%, rgba(47,123,255,0.26) 68%, rgba(47,123,255,0.26) 96%, transparent 96%); }
+.sh2 .gpos { right: 22px; top: 18px; z-index: 6; }
+.sh2 .was { position: absolute; z-index: 6; right: 104px; top: 36px; font: 700 20px var(--font-ui); color: var(--pen); font-variant-numeric: tabular-nums; }
+.sh2 .was::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 2px; background: var(--pen); transform: rotate(-12deg); }
+.ring { position: absolute; z-index: 4; border: 1.8px solid var(--pen); border-radius: 48% 52% 46% 54% / 60% 50% 56% 44%; transform: rotate(-1.5deg); opacity: 0; animation: ringin .45s var(--ease) forwards; }
+@keyframes ringin { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: .85; clip-path: inset(0 0 0 0); } }
+.myths { margin: 120px auto 0; max-width: 760px; }
+.myths .h2 { text-align: center; margin-bottom: 26px; }
+.myth { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 32px; padding: 20px 0; border-top: 1px solid rgba(13,14,16,.1); }
+.myth s { font: 500 20px/1.35 var(--font-ui); color: #9a9a9a; text-decoration-color: var(--pen); text-decoration-thickness: 2px; }
+.myth p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+/* narrow: the sheet on top, the story under it */
+.app:not([data-dev="desktop"]) .rtop .h1 { font-size: 44px; }
+.app[data-dev="iphone"] .rtop .h1 { font-size: 34px; }
+.app:not([data-dev="desktop"]) .story { grid-template-columns: minmax(0,1fr); gap: 24px; margin-top: 30px; }
+.app:not([data-dev="desktop"]) .lcol { display: contents; }
+.app:not([data-dev="desktop"]) .rtop { order: 1; } .app:not([data-dev="desktop"]) .sh2 { order: 2; }
+.app:not([data-dev="desktop"]) .cap2 { order: 3; padding-top: 0; }
+.app:not([data-dev="desktop"]) .story .rtop .h1 { font-size: 42px; } .app[data-dev="iphone"] .story .rtop .h1 { font-size: 32px; }
+.app:not([data-dev="desktop"]) .cap2 h2 { font-size: 28px; }
+.app[data-dev="ipad"] .sh2 { height: 640px; }
+.app[data-dev="iphone"] .sh2 { height: 430px; }
+.app[data-dev="iphone"] .sh2 .sheet { padding: 30px 20px; font-size: 10.5px; } .app[data-dev="iphone"] .sh2 .sheet h3 { font-size: 20px; } .app[data-dev="iphone"] .sh2 .sheet h4 { margin: 12px 0 5px; }
+.app[data-dev="iphone"] .cv2 { grid-template-columns: 110px 1fr; } .app[data-dev="iphone"] .cv2 .sd { padding: 24px 10px; font-size: 9.5px; } .app[data-dev="iphone"] .cv2 .mn { padding: 24px 14px; font-size: 10px; } .app[data-dev="iphone"] .cv2 .mn h3 { font-size: 21px; } .app[data-dev="iphone"] .cv2 .pie { width: 66px; height: 66px; }
+.app[data-dev="iphone"] .sh2 .gpos { transform: scale(.7); right: 2px; top: 2px; } .app[data-dev="iphone"] .sh2 .was { right: 70px; top: 22px; font-size: 15px; }
+.app[data-dev="iphone"] .myth { grid-template-columns: minmax(0,1fr); gap: 6px; }
+.app[data-dev="iphone"] .rmenu { width: 250px; }
+
+.rolebtn { display: inline; padding: 0; } .rolebtn svg { display: inline-block; vertical-align: baseline; margin-left: 6px; transform: translateY(3px); }
+/* round 3: four real-looking people, one letter-size page each, fixed in three passes. */
+.story { grid-template-columns: minmax(0,1fr) 640px; gap: 64px; }
+.sh3 { position: sticky; top: 84px; }
+.rpgw { position: relative; width: 100%; }
+.rpg { position: absolute; left: 0; top: 0; width: 640px; height: 828px; transform-origin: 0 0; background: #fff; box-shadow: var(--sheet-sh); overflow: hidden; animation: swapin .6s var(--ease) both; }
+.sh3 .gpos { right: 18px; top: 16px; z-index: 6; }
+.sh3 .was { position: absolute; z-index: 6; right: 100px; top: 34px; font: 700 20px var(--font-ui); color: var(--pen); font-variant-numeric: tabular-nums; }
+.sh3 .was::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 2px; background: var(--pen); transform: rotate(-12deg); }
+.app[data-dev="iphone"] .sh3 .gpos { transform: scale(.66); right: -2px; top: -2px; } .app[data-dev="iphone"] .sh3 .was { right: 62px; top: 16px; font-size: 15px; }
+/* the finished page: what a recruiter prints. Helvetica-like, 10.5pt at letter size. */
+.rx { padding: 38px 46px; font: 400 10.6px/1.42 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1b1c1f; }
+.rx h3 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -.01em; }
+.rx .hl1 { margin-top: 1px; font-size: 12px; color: #333; }
+.rx .ctc { margin-top: 3px; color: #333; }
+.rx h4 { margin: 11px 0 4px; padding-bottom: 2px; border-bottom: .8px solid #1b1c1f; font-size: 10.6px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.rx .rw { display: flex; justify-content: space-between; gap: 12px; }
+.rx .rw b { font-weight: 700; } .rx .rw span { white-space: nowrap; }
+.rx .sb { color: #333; }
+.rx ul { margin: 2px 0 4px; padding-left: 13px; } .rx li { margin: 1px 0; }
+.rx p { margin: 0; }
+.rx .sk div { display: grid; grid-template-columns: 74px 1fr; gap: 6px; } .rx .sk b { font-weight: 700; }
+.rx .rot { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; } .rx .rot i { font-style: normal; color: #333; }
+.rx .rot .rd { grid-column: 1 / span 2; color: #1b1c1f; padding-left: 10px; margin-bottom: 2px; }
+.rxm { background: var(--hl); border-radius: 2px; box-shadow: 0 0 0 1.5px var(--hl); }
+.rxc { background: linear-gradient(transparent 86%, rgba(13,14,16,.28) 86%, rgba(13,14,16,.28) 96%, transparent 96%); }
+.rpg.srch .rxc { background: none; }
+/* the first draft: a designed two-column template */
+.r0 { display: grid; grid-template-columns: 200px 1fr; height: 100%; font: 400 10.5px/1.5 "Avenir Next", "Helvetica Neue", Arial, sans-serif; color: #2b2b33; }
+.r0 .sd { background: #3b2c5a; color: #ECE8F4; padding: 42px 20px; }
+.r0 .sd h5 { margin: 18px 0 6px; font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #F5C451; }
+.r0 .sd h5:first-child { margin-top: 0; }
+.r0 .ic { display: grid; grid-template-columns: 14px 1fr; gap: 6px; align-items: center; margin: 3px 0; }
+.r0 .ic i { width: 12px; height: 12px; border-radius: 50%; background: #F5C451; opacity: .9; }
+.r0 .bars div { margin: 5px 0; } .r0 .bars s { display: block; height: 5px; margin-top: 3px; border-radius: 3px; background: linear-gradient(90deg, #F5C451 var(--w), rgba(255,255,255,.18) var(--w)); text-decoration: none; }
+.r0 .mn { padding: 40px 28px; }
+.r0 .mn h3 { margin: 0; font-size: 27px; font-weight: 700; color: #3b2c5a; letter-spacing: -.01em; }
+.r0 .mn .rtg { margin-top: 2px; font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: #E0A82E; }
+.r0 .mn h5 { margin: 15px 0 5px; display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #3b2c5a; }
+.r0 .mn h5::after { content: ""; flex: 1; height: 1.5px; background: #E0A82E; }
+.r0 .mn ul { margin: 2px 0 4px; padding-left: 14px; } .r0 .mn b { color: #3b2c5a; }
+/* the search: what a recruiter types, run on this page */
+.qx { margin-top: 26px; max-width: 440px; }
+.qx small { display: block; font-size: 14px; color: var(--ink-3); margin-bottom: 8px; }
+.qbox { padding: 14px 16px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(13,14,16,.08), 0 10px 24px -18px rgba(0,0,0,.3); font: 500 15px/1.75 var(--font-ui); color: var(--ink-2); }
+.qbox .op { color: var(--ink-3); font-weight: 400; font-size: 13px; margin: 0 3px; }
+.qbox .tm { padding: 1px 3px; border-radius: 4px; }
+.qbox .tm.y { background: var(--hl); color: var(--ink); }
+.qbox .tm { white-space: nowrap; }
+.qbox .gp.no { text-decoration: underline wavy var(--pen); text-decoration-thickness: 1.2px; text-underline-offset: 4px; }
+.qres { margin-top: 12px; display: flex; gap: 10px; align-items: baseline; font-size: 15px; line-height: 1.45; }
+.qres b { font-weight: 600; } .qres.no b { color: var(--pen); } .qres.ok b { color: var(--pass); }
+.qsrc { margin-top: 10px; font-size: 13px; line-height: 1.45; color: var(--ink-3); }
+/* the application questions */
+.kq { margin-top: 24px; max-width: 460px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px rgba(13,14,16,.08), 0 10px 24px -18px rgba(0,0,0,.3); overflow: hidden; }
+.kq div { padding: 12px 16px; border-top: 1px solid rgba(13,14,16,.07); font-size: 15px; line-height: 1.4; }
+.kq div:first-child { border-top: 0; }
+.kq div span { display: block; margin-top: 3px; font-size: 13.5px; color: var(--ink-3); }
+.cap2 .fx { margin-top: 18px; }
+.cap2 li .bf { display: block; margin-top: 3px; color: var(--ink-3); text-decoration: line-through; text-decoration-color: rgba(224,53,43,.6); }
+.app:not([data-dev="desktop"]) .sh3 { position: relative; top: 0; }
+.app:not([data-dev="desktop"]) .sh3 { order: 2; }
+.tapr { display: none; }
+.app[data-dev="iphone"] .cap2 { order: 2; } .app[data-dev="iphone"] .sh3 { order: 3; } .app[data-dev="iphone"] .cap2 .rdots { display: none; }
+.app[data-dev="iphone"] .tapr { display: block; margin-top: 10px; text-align: center; font-size: 13px; color: var(--ink-3); }
+.app:not([data-dev="desktop"]) .story { grid-template-columns: minmax(0,1fr); }
+
+</style></head>
+<body><div class="wrap">
+  <header class="studio">
+    <h1>Rejectly · Rol rehberi <span>tur 3 · dört gerçekçi CV: okunur, aranır, okunmak istenir; ve asıl eleme</span></h1>
+    <div class="controls">
+      <a class="nav prev" href="index.html#gece3" style="text-decoration:none">‹ Rapor</a>
+      <button class="nav prev" id="prev" type="button">‹ Geri</button><span class="dots" id="dots"></span><button class="nav" id="next" type="button">İleri ›</button>
+      <span style="flex:1"></span>
+      <div class="seg" role="group" aria-label="Cihaz"><button data-dev="desktop">MacBook Air</button><button data-dev="ipad">iPad mini</button><button data-dev="iphone">iPhone 16 Pro</button></div>
+    </div>
+    <div class="cap"><div class="n" id="cn">1</div><div class="act" id="ca"></div><h2 id="ch"></h2><p id="cp"></p><p class="try" id="ct"></p></div>
+  </header>
+  <div class="stage" id="stage"><div class="stage-inner" id="stageInner"><div class="device mac" id="device">
+    <div class="chrome"><i></i><i></i><i></i><span id="url">rejectly.pro/resume/data-analyst</span></div><div class="island"></div>
+    <div class="screen" id="screen">
+      <div class="app" lang="en" id="app">
+        <header class="bar mbar">
+          <span class="mark" style="display:block">Rejectly<i></i></span>
+          <nav class="index glass"><a href="#">How it works</a><a href="#">Pricing</a><a href="#" aria-current="page">Guides</a><a href="#">About</a></nav>
+          <span class="rt"><a href="#">Log in</a><a class="cta" href="#">Scan free</a></span>
+        </header>
+        <div class="desk" id="desk"><div class="pg" id="pg"></div></div>
+        <div class="edge" id="edge"></div>
+        <div class="pill glass" id="pill"><div class="pane" id="pane"></div></div>
+      </div>
+    </div>
+  </div></div></div>
+  <section class="notes">
+
+    <h2>Tur 3 <small>dört gerçekçi CV, gerçek arama, gerçek eleme</small></h2>
+    <ol>
+      <li><b>Sahiplerden:</b> rol sayfaları insan çeken sayfalar; CV'ler zengin ve gerçekçi olmalı, ATS'nin gerçekte neye baktığı araştırılmalı.</li>
+      <li><b>Araştırmanın özeti:</b> otomatik ret neredeyse yalnızca başvuru sorularından gelir (Greenhouse'un auto-reject kuralları yalnız soru cevaplarına bakar). CV'nin işi bulunmaktır: işe alımcı biriken adaylarda arama yapar ve Greenhouse'ta arama birebir kelime eşleşmesi ister. Ve okunmaktır: iki sütun, tablo, ikon ve başlık/altbilgideki metin ayrıştırmada kaybolur.</li>
+      <li><b>Bu yüzden üç geçiş:</b> okunur (19 kontrolden biçim), aranır (gerçek bir boolean arama, sayfanın metninde canlı çalışır), okunmak istenir (sayılar). Sonda dürüst kısım: CV'nin değiştiremeyeceği başvuru soruları.</li>
+      <li><b>CV'ler:</b> data analyst, software engineer, nurse ve marketing için tek sayfalık, letter boyutunda, 10.5pt. İçerik kalıpları üniversite kariyer merkezlerinin örneklerinden ve gerçek CV örneklerinden; kişiler hayalî.</li>
+      <li><b>Puan dürüst:</b> 60 → 84 → 90 → 100, her artış ürünün kendi kontrol puanı. 100'ün "işe alınma şansı" olmadığı hapta yazıyor.</li>
+    </ol>
+
+  </section>
+</div>
+<script src="simkit.js"></script>
+<script>
+/* Four example people. None is real. Every field has a first-draft version (b) and a finished one (a).
+   Stage 1 fixes layout only, stage 2 swaps in the words a search looks for (title, dates, degree, skills, certs),
+   stage 3 swaps in what a person wants to read (summary, bullets). */
+var ROLESX = {
+da: {
+  role: 'Data analyst', slug: 'data-analyst', name: 'Maya Chen', sym: '◆', head: {b: 'Student', a: 'Data Analyst'},
+  contact: ['Lakeside, CA', '(555) 014-2290', 'maya.chen@mail.com', 'linkedin.com/in/mayachen', 'github.com/mayachen'],
+  sum: {b: 'Passionate, detail-oriented economics student who loves turning data into stories.',
+        a: 'Economics graduate (B.S., May 2026) with a data analyst internship and two public projects in SQL and Python. Builds Tableau dashboards and writes the queries behind them. Looking for an entry-level data analyst role.'},
+  exp: [
+   {t: {b: 'Intern', a: 'Data Analyst Intern'}, org: 'Halden Analytics', loc: 'Lakeside, CA', d: {b: 'Summer 2025', a: 'Jun 2025 – Aug 2025'},
+    k: {b: ['Helped the team with weekly reports in Tableau', 'Responsible for data entry tasks', 'Attended client meetings'],
+        a: ['Rebuilt the weekly sales report as a Tableau dashboard fed by SQL queries, cutting prep from about 5 hours to 40 minutes a week',
+            'Cleaned and merged 14 months of CRM and order data (about 210,000 rows) in Python (pandas) for a pricing review',
+            'Found duplicate customer IDs on 3% of accounts and wrote the SQL check the team now runs every month',
+            'Presented regional sales trends to 8 account managers; two of their questions became new dashboard filters']}},
+   {t: {b: 'Research Assistant', a: 'Research Assistant, Department of Economics'}, org: 'Lakeside University', loc: 'Lakeside, CA', d: {b: '2024 – 2026', a: 'Sep 2024 – May 2026'},
+    k: {b: ['Assisted a professor with research'],
+        a: ['Collected and cleaned county-level wage data from the Bureau of Labor Statistics (3,100 counties, 10 years) for a study on minimum wage',
+            'Ran fixed-effects regressions in R and wrote the methods appendix of the working paper']}}],
+  proj: [
+   {t: {b: 'Group project predicting churn', a: 'Subscription churn analysis · Python, scikit-learn, Tableau Public'}, d: {b: '', a: 'Jan 2026 – May 2026'},
+    k: {b: ['Used Python and made charts for class'],
+        a: ['With a team of 4, built a logistic regression on a public telecom dataset of 7,043 customers that flagged likely cancellations with 80% accuracy',
+            'Found that month-to-month customers left at about 15 times the rate of two-year customers; published the dashboard on Tableau Public']}},
+   {t: {b: '', a: 'Lakeside bike-share demand · SQL (BigQuery), Looker Studio'}, d: {b: '', a: 'Sep 2025 – Dec 2025'},
+    k: {b: [], a: ['Queried 1.2 million public trip records to find peak hours by station and wrote the findings up in a two-page memo']}}],
+  edu: [{deg: {b: 'Economics', a: 'B.S. Economics, minor in Statistics'}, org: 'Lakeside University', loc: 'Lakeside, CA', d: {b: '2022 – Present', a: 'May 2026'},
+         x: {b: '', a: 'GPA 3.6 · Dean’s List, four semesters · Coursework: Econometrics, Probability and Statistics, Database Systems, Data Visualization'}}],
+  skills: {img: ['Excel', 'SQL', 'Python', 'Tableau'], b: 'Excel, SQL, Python, Tableau',
+           a: [['Languages', 'SQL, Python (pandas, NumPy, scikit-learn), R'], ['Tools', 'Tableau, Power BI, Excel (pivot tables, XLOOKUP, Power Query), Google BigQuery, Looker Studio, Git'], ['Methods', 'Data cleaning, regression, A/B test analysis, data visualization']]},
+  certs: {b: 'Google cert ✓', a: 'Google Data Analytics Professional Certificate (Coursera), 2025'},
+  extra: {b: ['Social media for Marketing Society'], a: []},
+  search: {who: 'A recruiter filling an entry-level data analyst role', g: [['data analyst', 'reporting analyst', 'BI analyst'], ['SQL'], ['Tableau', 'Power BI', 'Looker'], ['Python', 'Excel']]},
+  stat: 'SQL is named in 71% of data analyst postings, Python in 46%, Power BI in 32%, Tableau in 31% and Excel in 29% (Huntr, 62,963 postings).',
+  knock: [['Are you legally authorized to work in the United States?', 'Yes · No'], ['Will you now or in the future require visa sponsorship?', 'Yes · No'], ['Do you have a bachelor’s degree, or will you complete one by June 2026?', 'Yes · No'], ['This role is hybrid, three days a week in our Chicago office. Can you commit to that?', 'Yes · No'], ['How many years of SQL experience do you have?', 'None · Less than 1 · 1–2 · 3+']]
+},
+rn: {
+  role: 'Nurse', slug: 'nurse', name: 'Aisha Bello', sym: '✚', head: {b: 'Future Nurse', a: 'Registered Nurse (New Graduate)'},
+  contact: ['Lakeside, CA', '(555) 018-4471', 'aisha.bello@mail.com', 'linkedin.com/in/aishabello'],
+  sum: {b: 'Caring and compassionate nursing graduate ready to make a difference!',
+        a: 'New graduate RN (BSN, May 2026; licensed in California) with 765 clinical hours, including a 180-hour emergency department preceptorship, and two years as a patient care technician on a med-surg unit. BLS certified. Seeking a new graduate residency in medical-surgical or emergency nursing.'},
+  lic: {b: 'NCLEX: passed!', a: [['Registered Nurse, California Board of Registered Nursing', 'Active, issued Jul 2026'], ['Basic Life Support (BLS), American Heart Association', 'Expires Mar 2028']]},
+  exp: [
+   {t: {b: 'PCT', a: 'Patient Care Technician, 4 West Medical-Surgical (28 beds)'}, org: 'Lakeside General Hospital', loc: 'Lakeside, CA', d: {b: '2024 – 2026', a: 'Jun 2024 – May 2026'},
+    k: {b: ['Took vitals', 'Helped patients', 'Charting'],
+        a: ['Took vital signs, blood glucose checks and intake and output for up to 10 patients a shift, documented in Epic',
+            'Completed hourly rounding and reported changes in condition to the charge nurse',
+            'Trained 5 new technicians on the unit’s fall-prevention and turning schedule']}}],
+  rot: {b: 'Clinicals: Med-surg, Peds, OB, Psych, ICU, ER',
+        a: [['Emergency Department preceptorship', 'Lakeside General Hospital', '180 hrs', 'Cared for 3–4 patients a shift with an RN preceptor in a 32-bed Level II trauma center; assisted with triage and started peripheral IVs under supervision'],
+            ['Medical-Surgical', 'Lakeside General Hospital', '135 hrs', ''], ['Critical Care (ICU)', 'St. Anne Medical Center', '90 hrs', ''],
+            ['Pediatrics', 'Children’s Hospital of Lakeside', '90 hrs', ''], ['Obstetrics', 'St. Anne Medical Center', '90 hrs', ''],
+            ['Mental Health', 'Bayview Behavioral Health', '90 hrs', ''], ['Community Health', 'Lakeside County Public Health', '90 hrs', '']]},
+  proj: [],
+  edu: [{deg: {b: 'Nursing', a: 'Bachelor of Science in Nursing (BSN)'}, org: 'Lakeside University School of Nursing', loc: 'Lakeside, CA', d: {b: '2022 – 2026', a: 'May 2026'},
+         x: {b: '', a: 'GPA 3.7 · Sigma Theta Tau International Honor Society'}}],
+  skills: {img: ['Patient care', 'Epic', 'IVs', 'Teamwork'], b: 'Patient care, Epic, IVs, Teamwork',
+           a: [['Clinical', 'Medication administration, peripheral IV insertion, wound care, telemetry monitoring, patient education'], ['Systems', 'Epic, Pyxis MedStation'], ['Languages', 'English, Spanish (conversational)']]},
+  certs: {b: '', a: ''},
+  extra: {b: ['Volunteer'], a: []},
+  search: {who: 'A nurse recruiter filling a new graduate residency', g: [['registered nurse', 'RN'], ['BLS'], ['new graduate', 'graduate nurse', 'new grad'], ['medical-surgical', 'med-surg', 'emergency']]},
+  stat: 'Nursing guides from university career centers put the license and BLS near the top and list each rotation with its unit, site and hours.',
+  knock: [['Do you hold an active RN license in California, or will you by your start date?', 'Yes · No'], ['Do you have a current BLS certification from the American Heart Association?', 'Yes · No'], ['Did you graduate from an accredited nursing program in the last 12 months?', 'Yes · No'], ['Can you work 12-hour shifts, including nights, weekends and holidays?', 'Yes · No']]
+},
+swe: {
+  role: 'Software engineer', slug: 'software-engineer', name: 'Sam Rivera', sym: '</>', head: {b: 'Coder · Builder · Learner', a: 'Software Engineer'},
+  contact: ['Austin, TX', '(555) 012-7730', 'sam.rivera@mail.com', 'linkedin.com/in/samrivera', 'github.com/samrivera'],
+  sum: {b: 'Passionate coder who loves solving problems and learning new technologies.',
+        a: 'Computer science graduate (B.S., May 2026) with a backend internship in Java and Spring Boot and a full-stack app with 300 users. Looking for a new grad software engineer role.'},
+  exp: [
+   {t: {b: 'SWE Intern', a: 'Software Engineering Intern'}, org: 'Northwind Pay', loc: 'Austin, TX', d: {b: 'Summer 2025', a: 'May 2025 – Aug 2025'},
+    k: {b: ['Worked on backend features', 'Wrote tests', 'Fixed bugs'],
+        a: ['Built a refund-status API endpoint in Java (Spring Boot) for the support team, cutting average lookup time from about 4 minutes to under 30 seconds',
+            'Raised test coverage of the refunds service from 61% to 85% with JUnit unit and integration tests',
+            'Closed 14 backlog bugs, each through code review, and shadowed two weeks of on-call']}},
+   {t: {b: 'TA', a: 'Teaching Assistant, Data Structures'}, org: 'Lakeside University', loc: 'Lakeside, CA', d: {b: '2024 – 2026', a: 'Aug 2024 – May 2026'},
+    k: {b: ['Helped students'], a: ['Held weekly office hours for a class of 120 and wrote 40 autograder tests in Python']}}],
+  proj: [
+   {t: {b: 'Book app', a: 'Shelfie, a book-swap web app · React, TypeScript, Node.js, PostgreSQL, Docker, AWS'}, d: {b: '', a: 'Jan 2026 – Apr 2026'},
+    k: {b: ['Made a website for swapping books'], a: ['Designed the schema and REST API; deployed with Docker on AWS (EC2, RDS); 300 sign-ups across two campuses']}},
+   {t: {b: '', a: 'Raft consensus in Go · Distributed Systems course'}, d: {b: '', a: 'Sep 2025 – Dec 2025'},
+    k: {b: [], a: ['Implemented leader election and log replication; passes all 50 course tests, including network partitions']}}],
+  edu: [{deg: {b: 'Computer Science', a: 'B.S. Computer Science'}, org: 'Lakeside University', loc: 'Lakeside, CA', d: {b: '2022 – Present', a: 'May 2026'},
+         x: {b: '', a: 'GPA 3.5 · Coursework: Data Structures, Algorithms, Operating Systems, Databases, Distributed Systems'}}],
+  skills: {img: ['Java', 'Python', 'React', 'Git'], b: 'Java, Python, React, Git',
+           a: [['Languages', 'Java, Python, TypeScript, Go, SQL, C'], ['Frameworks', 'Spring Boot, React, Node.js'], ['Tools', 'Git, Docker, AWS (EC2, S3, RDS), PostgreSQL, Linux, GitHub Actions']]},
+  certs: {b: '', a: ''},
+  extra: {b: ['Hackathon participant'], a: []},
+  search: {who: 'A recruiter filling a new grad software engineer role', g: [['software engineer', 'software developer'], ['Java', 'Python', 'Go'], ['React', 'Node.js', 'Spring Boot'], ['AWS', 'Docker']]},
+  stat: 'Career centers advise 2 to 4 bullets per internship and one or two projects built in depth, with the stack named on the project line.',
+  knock: [['Are you legally authorized to work in the United States?', 'Yes · No'], ['Will you now or in the future require visa sponsorship?', 'Yes · No'], ['When did you, or will you, graduate?', 'Before Dec 2025 · Dec 2025 – Jun 2026 · After Jun 2026'], ['Are you willing to relocate to Seattle, WA?', 'Yes · No']]
+},
+mkt: {
+  role: 'Marketing', slug: 'marketing', name: 'Jordan Lee', sym: '★', head: {b: 'Creative Storyteller', a: 'Marketing Coordinator'},
+  contact: ['Portland, OR', '(555) 016-2208', 'jordan.lee@mail.com', 'linkedin.com/in/jordanlee', 'jordanlee.work'],
+  sum: {b: 'Creative, social-media-savvy storyteller with a passion for brands!',
+        a: 'Communications graduate (B.A., May 2026) with a marketing internship at a regional coffee brand and two years running a student union’s social accounts. Plans content calendars, writes email, and reports results in GA4. Looking for a marketing coordinator role.'},
+  exp: [
+   {t: {b: 'Marketing Intern', a: 'Marketing Intern'}, org: 'Fernhill Coffee Co.', loc: 'Portland, OR', d: {b: 'Summer 2025', a: 'Jun 2025 – Aug 2025'},
+    k: {b: ['Managed social media', 'Helped with emails', 'Worked on analytics'],
+        a: ['Planned and posted 3 Instagram and TikTok posts a week from a monthly content calendar; followers grew from 4,100 to 5,600 over the summer',
+            'Wrote the biweekly email newsletter in Mailchimp for 9,000 subscribers, with a 41% average open rate',
+            'Set up GA4 events for online-order clicks, giving the team its first conversion reporting']}},
+   {t: {b: 'Social Media Lead', a: 'Social Media Lead'}, org: 'Lakeside Student Union', loc: 'Lakeside, CA', d: {b: '2024 – 2026', a: 'Sep 2024 – May 2026'},
+    k: {b: ['Ran Instagram'], a: ['Ran the union’s Instagram (2,300 followers) and promoted 20 or more events a semester', 'Built a Canva template kit now used by 6 student clubs']}}],
+  proj: [],
+  edu: [{deg: {b: 'Communications', a: 'B.A. Communications, minor in Business'}, org: 'Lakeside University', loc: 'Lakeside, CA', d: {b: '2022 – Present', a: 'May 2026'},
+         x: {b: '', a: 'Coursework: Digital Marketing, Consumer Behavior, Public Relations Writing, Marketing Analytics'}}],
+  skills: {img: ['Social', 'Canva', 'Email', 'Writing'], b: 'Social, Canva, Email, Writing',
+           a: [['Marketing', 'Social media marketing, content calendars, email marketing, copywriting, event promotion'], ['Tools', 'HubSpot, Mailchimp, Google Analytics 4 (GA4), Meta Business Suite, Later, Canva, Excel']]},
+  certs: {b: '', a: 'Google Analytics Certification, 2025 · HubSpot Inbound Marketing Certification, 2025'},
+  extra: {b: ['Portfolio available'], a: []},
+  search: {who: 'A recruiter filling a marketing coordinator role', g: [['marketing coordinator', 'marketing assistant', 'marketing associate'], ['social media'], ['HubSpot', 'Mailchimp'], ['Google Analytics', 'GA4']]},
+  stat: 'Marketing resume guides advise naming each platform twice: in Skills, and again in the bullet where you used it, with its number (open rate, followers, clicks).',
+  knock: [['Are you legally authorized to work in the United States?', 'Yes · No'], ['This role is on-site in Portland four days a week. Can you commit to that?', 'Yes · No'], ['Please share a link to your portfolio or work samples.', 'Required'], ['What are your salary expectations?', 'Free text']]
+}};
+
+var ARROW='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+var ORDER=['da','swe','rn','mkt'], MENU=[['Data analyst','da'],['Software engineer','swe'],['Product manager'],['UX designer'],['Marketing','mkt'],['Nurse','rn'],['Accountant'],['Financial analyst'],['Business analyst'],['Graphic designer'],['Sales'],['Teacher']];
+var G=[60,84,90,100];
+function v(f,on){ return f?(on?f.a:f.b):''; }
+function C(t,on){ return on&&t?'<span class="rxc">'+t+'</span>':t; }
+function draft(R){
+  var sk=R.skills.img.map(function(s,i){ return '<div>'+s+'<s style="--w:'+[88,72,64,80][i]+'%"></s></div>'; }).join('');
+  return '<div class="r0"><div class="sd"><h5>Contact me</h5>'+R.contact.slice(0,4).map(function(c){ return '<div class="ic"><i></i>'+c+'</div>'; }).join('')+
+   '<h5>Skills</h5><div class="bars" data-img="1">'+sk+'</div>'+(R.extra.b.length?'<h5>Also</h5>'+R.extra.b.join('<br>'):'')+(R.certs.b?'<h5>Certificates</h5>'+R.certs.b:'')+(R.lic?'<h5>License</h5>'+R.lic.b:'')+'</div>'+
+   '<div class="mn"><h3>'+R.name+' '+R.sym+'</h3><div class="rtg">'+R.head.b+'</div><h5>About me</h5>'+R.sum.b+
+   '<h5>Experience</h5>'+R.exp.map(function(e){ return '<b>'+e.t.b+'</b>, '+e.org+' <span style="color:#888">'+e.d.b+'</span><ul>'+e.k.b.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>'; }).join('')+
+   (R.rot?'<h5>Clinicals</h5>'+R.rot.b:'')+
+   (R.proj.length&&R.proj[0].t.b?'<h5>Projects</h5>'+R.proj.filter(function(p){ return p.t.b; }).map(function(p){ return '<b>'+p.t.b+'</b><ul>'+p.k.b.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>'; }).join(''):'')+
+   '<h5>Education</h5>'+R.edu.map(function(e){ return '<b>'+e.org+'</b><br>'+e.deg.b+', '+e.d.b; }).join('')+'</div></div>';
+}
+function page1(R,k){
+  /* k: 1 readable, 2 the words, 3 a person reads */
+  var w=k>=2, p=k>=3, n2=k===2, n3=false;
+  var h='<div class="rx"><h3>'+R.name+'</h3><div class="hl1">'+C(v(R.head,w),n2)+'</div><div class="ctc">'+C(R.contact.join(' · '),k===1)+'</div>';
+  h+='<h4>Summary</h4><p>'+C(v(R.sum,p),n3)+'</p>';
+  if(R.lic) h+='<h4>License and certification</h4>'+(w?R.lic.a.map(function(l){ return '<div class="rw"><span style="white-space:normal">'+C(l[0],n2)+'</span><span>'+C(l[1],n2)+'</span></div>'; }).join(''):'<p>'+R.lic.b+'</p>');
+  h+='<h4>Education</h4>'+R.edu.map(function(e){ return '<div class="rw"><b>'+C(v(e.deg,w),n2)+'</b><span>'+C(v(e.d,w),n2)+'</span></div><div class="sb">'+e.org+', '+e.loc+'</div>'+(p&&e.x.a?'<div>'+C(e.x.a,n3)+'</div>':''); }).join('');
+  if(R.rot) h+='<h4>Clinical rotations</h4>'+(w?'<div class="rot">'+R.rot.a.map(function(r){ return '<span>'+C('<b>'+r[0]+'</b>, '+r[1],n2)+'</span><i>'+C(r[2],n2)+'</i>'+(p&&r[3]?'<div class="rd">• '+C(r[3],n3)+'</div>':''); }).join('')+'</div>':'<p>'+R.rot.b+'</p>');
+  h+='<h4>Experience</h4>'+R.exp.map(function(e){ return '<div class="rw"><b>'+C(v(e.t,w),n2)+'</b><span>'+C(v(e.d,w),n2)+'</span></div><div class="sb">'+e.org+', '+e.loc+'</div><ul>'+(p?e.k.a:e.k.b).map(function(x){ return '<li>'+C(x,n3)+'</li>'; }).join('')+'</ul>'; }).join('');
+  var pj=R.proj.filter(function(q){ return p||q.t.b; });
+  if(pj.length) h+='<h4>Projects</h4>'+pj.map(function(q){ return '<div class="rw"><b>'+C(v(q.t,w)||q.t.a,n2)+'</b><span>'+C(v(q.d,w),n2)+'</span></div><ul>'+(p?q.k.a:q.k.b).map(function(x){ return '<li>'+C(x,n3)+'</li>'; }).join('')+'</ul>'; }).join('');
+  h+='<h4>Skills</h4><div class="sk">'+(w?R.skills.a.map(function(s){ return '<div><b>'+s[0]+'</b><span>'+C(s[1],n2)+'</span></div>'; }).join(''):'<p>'+C(R.skills.b,k===1)+'</p>')+'</div>';
+  var cert=v(R.certs,w); if(cert) h+='<h4>Certifications</h4><p>'+C(cert,n2)+'</p>';
+  if(!p&&R.extra.b.length) h+='<h4>Activities</h4><p>'+R.extra.b.join(', ')+'</p>';
+  return h+'</div>';
+}
+function rx(t){ return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+function termRe(t){ var cs=t.length<=3||/^[A-Z0-9.]+$/.test(t); return new RegExp('(^|[^A-Za-z0-9])('+rx(t)+')(?![A-Za-z0-9])',cs?'g':'gi'); }
+function sheetText(el){ var c=el.cloneNode(true); c.querySelectorAll('[data-img]').forEach(function(x){ x.remove(); }); var w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT), out=[]; while(w.nextNode()) out.push(w.currentNode.nodeValue); return out.join(' ').replace(/\s+/g,' '); }
+function runSearch(R,txt){ return R.search.g.map(function(g){ return g.map(function(t){ termRe(t).lastIndex=0; return termRe(t).test(txt); }); }); }
+function qbox(R,res){
+  return '<div class="qbox">'+R.search.g.map(function(g,gi){ var ok=res&&res[gi].some(Boolean);
+    return '<span class="gp'+(res&&!ok?' no':'')+'">'+(g.length>1?'(':'')+g.map(function(t,ti){ var q=t.indexOf(' ')>-1?'“'+t+'”':t; return '<span class="tm'+(res&&res[gi][ti]?' y':'')+'">'+q+'</span>'; }).join(' <span class="op">OR</span> ')+(g.length>1?')':'')+'</span>'; }).join(' <span class="op">AND</span> ')+'</div>';
+}
+function mark(el,R){
+  var terms=[]; R.search.g.forEach(function(g){ g.forEach(function(t){ terms.push(t); }); });
+  var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(function(n){ if(n.parentNode.closest('[data-img]')) return; var s=n.nodeValue, out=s, hit=false;
+    terms.forEach(function(t){ out=out.replace(termRe(t),function(m,a,b){ hit=true; return a+'\u0001'+b+'\u0002'; }); });
+    if(!hit) return; var span=document.createElement('span'); span.innerHTML=out.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\u0001/g,'<mark class="rxm">').replace(/\u0002/g,'</mark>'); n.parentNode.replaceChild(span,n); });
+}
+function grade(v,c){ return '<div class="grade gpos '+c+'">'+v+'<svg viewBox="0 0 100 100"><path pathLength="1" d="M60 6 C 28 2, 4 22, 6 52 C 8 82, 40 98, 70 90 C 96 82, 100 46, 86 24 C 78 12, 64 6, 50 8"/></svg></div>'; }
+function fixes(R,k){
+  var e=R.exp[0];
+  if(k===1) return [['Two columns become one','The sidebar no longer runs into the profile.','+10'],['Contact moves into the page','Phone, email and LinkedIn as plain text, not in a colored panel.','+7'],['The skill bars become words',R.skills.b+'.','+4'],['No symbol after the name',R.sym+' comes out as noise.','+3']];
+  if(k===2) return [['A headline that is a job title','<span class="bf">'+R.head.b+'</span>'+R.head.a,''],['The title the job really had','<span class="bf">'+e.t.b+'</span>'+e.t.a,''],['Dates in one format','<span class="bf">'+e.d.b+'</span>'+e.d.a,'+6'],[R.lic?'License and BLS, spelled out':'Skills by name, grouped',R.lic?R.lic.a[1][0]+'.':R.skills.a.map(function(s){ return s[0]; }).join(', ')+', each with the names posts use.','']];
+  return [['What you did, not your duties','<span class="bf">'+e.k.b[0]+'</span>'+e.k.a[0],'+10'],['A summary that says what you want','Degree, the experience that fits, and the role.',''],[R.proj.length?'A project framed like work':R.rot?'The preceptorship, with what you did':'Every platform with its number',R.proj.length?'The question, the data, the answer.':R.rot?R.rot.a[0][3]:'Followers, open rate, the first conversion report.',''],['A line with nothing under it, gone','“'+R.extra.b[0]+'” said nothing.','']];
+}
+var S=[
+ {of:'The first draft',h:'It looks good. An ATS reads half of it.',p:'A designed template: a sidebar, skill bars and icons. Scroll, and watch the same resume get fixed in three passes.'},
+ {of:'Pass 1 of 3',h:'First, something it can read.',p:'Same words, one column, contact details in the page. The fixes a parser needs before anything else.'},
+ {of:'Pass 2 of 3',h:'Then, the words a recruiter searches for.',p:'Recruiters search the applicants an ATS has stored. Here is a search like the ones they type, run on this page.'},
+ {of:'Pass 3 of 3',h:'Last, something a person wants to read.',p:'What you did, how much, and what came of it. Every number here is one the person can explain in an interview.'},
+ {of:'Before anyone reads it',h:'What actually rejects an application.',p:'Not the resume. The application questions do: the employer picks the answers that disqualify, and the ATS applies them. Answer them truthfully; no resume changes them.'}
+];
+function lede(R){ return {da:'Maya has one internship, one research job and two class projects.',swe:'Sam has one internship, a teaching job and two projects.',rn:'Aisha has 765 clinical hours and two years as a patient care technician.',mkt:'Jordan has one internship and two years running a student union’s social accounts.'}[R.key]+' An example person, not a real one.'; }
+SIM({
+  steps:[
+    {a:'1 · İlk taslak',url:'rejectly.pro/resume/data-analyst',r:'da',k:0,h:'"A first resume for a Data analyst ⌄". Maya\'nın tasarlanmış şablonu: kenar çubuğu, beceri çubukları, ikonlar. Köşede 60.',p:'İçerik artık gerçek bir yeni mezun CV\'si kadar dolu: staj, araştırma asistanlığı, iki proje, sertifika. Örnekler üniversite kariyer merkezlerinin ve gerçek CV örneklerinin kalıbından yazıldı.',t:'İleri: rol menüsü.'},
+    {a:'2 · Rol menüsü',url:'rejectly.pro/resume/data-analyst',r:'da',k:0,menu:1,h:'12 rol, başlığın içinden açılan menüde. Simülasyonda dört rol tam yazıldı: data analyst, software engineer, nurse, marketing.',p:'Her birinin kendi insanı, kendi ilk taslağı, kendi araması ve kendi başvuru soruları var.',t:'İleri: okunur.'},
+    {a:'3 · Okunur',url:'rejectly.pro/resume/data-analyst',r:'da',k:1,h:'Aynı kelimeler, tek sütun: 60 → 84. Soldaki dört düzeltme puanıyla.',p:'Puanlar ürünün kendi 19 kontrolünden: tek sütun 10, iletişim gövdede 7, çıkarılabilir beceriler 4, temiz karakterler 3.',t:'İleri: arama.'},
+    {a:'4 · Aranır',url:'rejectly.pro/resume/data-analyst',r:'da',k:2,h:'Bir işe alımcının yazdığı türden bir arama, bu sayfanın metninde canlı çalışır. Önce: 4 gruptan 3\'ü eşleşir, yani Maya sonuçlarda hiç çıkmaz. Sonra: 4/4.',p:'Eşleşen kelimeler kâğıtta seçim mavisiyle seçili; rengin yeni anlamı tam olarak bu: "aramanın seçtiği". Greenhouse\'un kendi belgesine göre anahtar kelime araması birebir eşleşme ister.',t:'İleri: insan okur.'},
+    {a:'5 · İnsan okur',url:'rejectly.pro/resume/data-analyst',r:'da',k:3,h:'Görevler yerine yapılanlar, sayılarla: 90 → 100.',p:'Her madde "ne yaptı, ne kadar, ne oldu". Sayılar bu kişinin mülakatta anlatabileceği sayılar; proje gerçek bir açık veri setinden (Telco churn, 7.043 müşteri).',t:'İleri: asıl eleme.'},
+    {a:'6 · Asıl eleme',url:'rejectly.pro/resume/data-analyst',r:'da',k:4,h:'Otomatik reddi CV değil başvuru soruları yapar: çalışma izni, vize, diploma, lokasyon, deneyim yılı.',p:'Dürüst kısım: bu soruları hiçbir CV değiştiremez. Sayfa bunu söyler ve doğru cevaplamayı önerir.',t:'İleri: hemşire.'},
+    {a:'7 · Hemşire',url:'rejectly.pro/resume/nurse',r:'rn',k:2,h:'Rol değişince her şey değişir: Aisha\'nın aramasında lisans, BLS ve "new graduate" var. İlk taslakta 4 gruptan 1\'i tutuyordu.',p:'Hemşirelikte lisans ve BLS en üstte, rotasyonlar birim, hastane ve saatle yazılır (kariyer merkezlerinin önerdiği düzen).',t:'İleri: hemşirenin başvuru soruları.'},
+    {a:'8 · Hemşirenin soruları',url:'rejectly.pro/resume/nurse',r:'rn',k:4,h:'Hemşirelikte eleme soruları başka: lisans, AHA BLS, son 12 ayda mezuniyet, 12 saatlik gece vardiyaları.',p:'',t:'İleri: yazılım.'},
+    {a:'9 · Yazılım mühendisi',url:'rejectly.pro/resume/software-engineer',r:'swe',k:3,h:'Sam: staj, asistanlık, iki derin proje. Her projenin satırında kullandığı teknolojiler.',p:'Sayılar abartısız: kapsama %61 → %85, 14 hata, 300 kayıt.',t:'İleri: pazarlama.'},
+    {a:'10 · Pazarlama',url:'rejectly.pro/resume/marketing',r:'mkt',k:2,h:'Jordan: her platform hem becerilerde hem maddede. Arama: "marketing coordinator", "social media", HubSpot veya Mailchimp, GA4.',p:'',t:'Bitti.'}
+  ],
+  render:function(st,c){
+    var R=ROLESX[st.r]; R.key=st.r; var k=st.k;
+    var head='<div class="rtop"><h1 class="h1">A first resume for a <span class="rolebtn" role="button" tabindex="0">'+R.role+ARROW+'</span></h1>'+(st.menu?'<div class="rmenu">'+MENU.map(function(m){ return '<a class="'+(m[1]===st.r?'on':'')+'"'+(m[1]?'':' style="color:var(--ink-3)"')+'>'+m[0]+'</a>'; }).join('')+'</div>':'')+(k===0?'<p class="lede">'+lede(R)+'</p>':'')+'</div>';
+    var s=S[k], g=G[Math.min(k,3)], pre=k>=1&&k<=3?G[k-1]:null;
+    var cap='<div class="cap2"><div class="of">'+s.of+'</div><h2>'+s.h+'</h2><p>'+s.p+'</p>';
+    if(k===2) cap+='<div class="qx"><small>'+R.search.who+' might type:</small><div id="qb"></div><div class="qres" id="qr"></div><div class="qsrc">'+R.stat+'</div></div>';
+    if(k===4) cap+='<div class="kq">'+R.knock.map(function(q){ return '<div>'+q[0]+'<span>'+q[1]+'</span></div>'; }).join('')+'</div>';
+    if(k>=1&&k<=3) cap+='<ul class="fx">'+fixes(R,k).map(function(l){ return '<li><em>'+(l[2]||'')+'</em><span><b>'+l[0]+'</b>'+l[1]+'</span></li>'; }).join('')+'</ul>';
+    cap+='<div class="rdots">'+[0,1,2,3,4].map(function(i){ return '<i class="'+(i===k?'on':'')+'"></i>'; }).join('')+'</div></div>';
+    var inner=k===0?draft(R):page1(R,Math.min(k,3));
+    var sheet='<div class="sh3" id="sh"><div class="rpgw" id="rpgw"><div class="rpg" id="rpg">'+inner+'</div></div>'+(pre?'<span class="was">'+pre+'</span>':'')+grade(g,g>=80?'ok':'red')+'<div class="tapr">Tap the page to read it full size.</div></div>';
+    return '<div class="story"><div class="lcol">'+head+cap+'</div>'+sheet+'</div>';
+  },
+  pill:function(st){
+    var R=ROLESX[st.r], g=G[Math.min(st.k,3)];
+    if(st.k===4) return '<span class="tx"><b>'+R.name.split(' ')[0]+'’s resume, '+g+'.</b><small>100 means all 19 readability checks pass. It isn’t a chance of being hired.</small></span><button class="btn" type="button">Start from '+R.name.split(' ')[0]+'’s resume</button>';
+    return '<span class="tx"><b>'+g+' of 100</b><small>'+['Three passes ahead. Keep scrolling.','Readable. Two passes to go.','Searchable. One pass to go.','Done. Same person, same experience.'][st.k]+'</small></span><button class="btn" type="button">Start from '+R.name.split(' ')[0]+'’s resume</button>';
+  },
+  after:function(st,c){
+    var R=ROLESX[st.r], pg=c.$('rpg'), w=c.$('rpgw'); if(!pg) return;
+    var fit=function(){ var s=w.clientWidth/640; pg.style.transform='scale('+s+')'; w.style.height=(828*s)+'px'; }; fit(); setTimeout(fit,300);
+    if(st.k===2){
+      var before=document.createElement('div'); before.innerHTML=page1(R,1); var r0=runSearch(R,sheetText(before)), r1=runSearch(R,sheetText(pg));
+      var n0=r0.filter(function(g){ return g.some(Boolean); }).length, n1=r1.filter(function(g){ return g.some(Boolean); }).length, all=R.search.g.length;
+      c.$('qb').innerHTML=qbox(R,r1);
+      c.$('qr').className='qres '+(n1===all?'ok':'no');
+      c.$('qr').innerHTML='<span>Before this pass: '+n0+' of '+all+' groups, so '+R.name.split(' ')[0]+' wasn’t in the results at all. <b>Now: '+n1+' of '+all+'. '+(n1===all?'In the results.':'Still missing.')+'</b></span>';
+      pg.classList.add('srch'); mark(pg,R);
+    }
+  }
+});
+
+</script></body></html>

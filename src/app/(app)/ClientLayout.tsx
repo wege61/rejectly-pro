@@ -6,7 +6,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { PieChart, FileUser, Settings2, Wand2 } from "lucide-react";
 import { ROUTES } from "@/lib/constants";
 import { signOut } from "@/lib/auth";
-import { Spinner } from "@/components/ui/Spinner";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { CreditsProvider } from "@/contexts/CreditsContext";
@@ -715,12 +714,25 @@ const PageMain = styled.main<{ $animating?: boolean }>`
   }
 `;
 
+/* While the session loads: the bare desk, with the empty pill already where it lives. */
 const LoadingScreen = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  background: #0a0a0a;
+  position: fixed;
+  inset: 0;
+  z-index: 1045;
+  background: #F3F4F1;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: max(24px, env(safe-area-inset-bottom));
+    width: min(600px, calc(100% - 32px));
+    height: 64px;
+    border-radius: 26px;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, .74);
+    box-shadow: inset 0 0 0 1px rgba(13, 14, 16, .08), 0 24px 60px -24px rgba(0, 0, 0, .35), 0 2px 8px -2px rgba(0, 0, 0, .12);
+  }
 `;
 
 // ─── Icons ───────────────────────────────────────────────────────────────────
@@ -874,9 +886,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <LoadingScreen>
-        <Spinner size="xl" />
-      </LoadingScreen>
+      <LoadingScreen aria-busy="true" />
     );
   }
 

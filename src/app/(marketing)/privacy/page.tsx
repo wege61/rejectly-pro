@@ -1,11 +1,5 @@
-import { PrivacyPage } from "@/components/legal/pages";
-import { Footer } from "@/components/ui/Footer";
+import { Privacy as PrivacyPage } from "@/components/r5/legal/Legal";
 
 export default function Privacy() {
-  return (
-    <>
-      <PrivacyPage />
-      <Footer />
-    </>
-  );
+  return <PrivacyPage />;
 }

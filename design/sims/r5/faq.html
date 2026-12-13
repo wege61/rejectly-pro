@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejectly · Questions</title>
+<meta name="claude:search" content="Rejectly questions page simulation: the headline is the search field, big answers, and an unanswered question becomes a letter.">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="letter.css">
+<style>
+.top { padding: 20vh 0 0; }
+.ask { position: relative; }
+.ask input { display: block; width: 100%; padding: 0 0 14px; border: 0; border-bottom: 2px solid rgba(13,14,16,.12); outline: 0; background: none; font: 700 clamp(46px, 7vw, 108px)/1.05 var(--ui); letter-spacing: -.05em; color: var(--ink); caret-color: var(--hl-ink); }
+.ask input::placeholder { color: var(--ink); opacity: 1; }
+.ask input:focus::placeholder { color: rgba(13,14,16,.22); }
+.ask input:focus { border-color: var(--ink); }
+.hint { margin-top: 16px; font-size: 16px; color: var(--ink-3); }
+
+/* the answers are big; the questions are small */
+.list { padding: 10vh 0 6vh; }
+.grp { margin: 10vh 0 0; }
+.grp:first-child { margin-top: 0; }
+.grp h2 { margin: 0 0 2vh; font: 600 16px var(--ui); color: var(--ink-3); }
+.qa { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: baseline; padding: 3.4vh 0; border-top: 1px solid rgba(13,14,16,.1); cursor: pointer; }
+.qa .a { font: 700 clamp(34px, 4.6vw, 68px)/1 var(--ui); letter-spacing: -.045em; }
+.qa .a.red { color: var(--pen); }
+.qa .q { font: 600 19px/1.35 var(--ui); }
+.qa .d { display: block; margin-top: 10px; font: 400 17px/1.55 var(--ui); color: var(--ink-2); max-height: 0; overflow: hidden; opacity: 0; transition: max-height .45s var(--ease), opacity .3s; }
+.qa.open .d { max-height: 300px; opacity: 1; }
+.qa mark { padding: 0 .08em; }
+.none { padding: 4vh 0 8vh; display: none; }
+.none.on { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; align-items: start; }
+.none h2 { margin: 0; font: 700 clamp(30px, 3.4vw, 48px)/1.05 var(--ui); letter-spacing: -.04em; }
+.none p { margin: 14px 0 0; color: var(--ink-2); font-size: 18px; }
+@media (max-width: 999px) {
+  .qa { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .none.on { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+}
+</style>
+</head>
+<body>
+
+<section class="top wrap">
+  <label class="ask"><input id="in" type="search" placeholder="Ask us anything." autocomplete="off" aria-label="Ask a question"></label>
+  <div class="hint" id="hint">Sixteen answers below. If yours isn’t one of them, it becomes a letter to us.</div>
+</section>
+<section class="list wrap" id="list"></section>
+<section class="none wrap" id="none">
+  <div><h2>We don’t have an answer for that.</h2><p>So it’s a letter now. Add your email and send it. A person reads every one.</p></div>
+  <div id="lbox"></div>
+</section>
+<footer class="foot"></footer>
+
+<script src="kit.js"></script>
+<script src="faq-data.js"></script>
+<script src="letter.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const TT = { start: 'Getting started', pricing: 'Credits and billing', privacy: 'Your data', ai: 'Scores and the AI', help: 'If something’s wrong' };
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const STOP = new Set('a an the i my me do does is it can how what will to of for on in and or you your be are'.split(' '));
+  const hi = (t, ws) => { let h = esc(t); ws.forEach((w) => { h = h.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); }); return h; };
+  let open = -1, mode = 'list';
+  function draw() {
+    const v = $('in').value.trim().toLowerCase(), ws = v.split(/[^a-z0-9’']+/).filter((w) => w.length > 2 && !STOP.has(w));
+    const hits = Q.map((x, i) => ({ x, i, n: ws.filter((w) => (x[1] + ' ' + x[3]).toLowerCase().includes(w)).length })).filter((r) => !ws.length || r.n === ws.length || (ws.length > 2 && r.n >= ws.length - 1));
+    if (ws.length && hits.length === 1) open = hits[0].i;
+    let h = '', last = '';
+    hits.forEach(({ x, i }) => {
+      if (!ws.length && x[0] !== last) { if (last) h += '</div>'; h += '<div class="grp"><h2>' + TT[x[0]] + '</h2>'; last = x[0]; }
+      h += '<div class="qa' + (i === open ? ' open' : '') + '" data-i="' + i + '"><span class="a' + (x[2] === 'No.' && x[0] === 'ai' ? ' red' : '') + '">' + x[2] + '</span><span><span class="q">' + hi(x[1], ws) + '</span><span class="d">' + hi(x[3], ws) + '</span></span></div>';
+    });
+    if (last) h += '</div>';
+    $('list').innerHTML = h;
+    const none = ws.length && !hits.length;
+    $('none').classList.toggle('on', !!none);
+    if (none && mode !== 'letter') { $('lbox').innerHTML = Letter.render($('in').value.trim()); mode = 'letter'; $('lmail').addEventListener('input', pill); }
+    if (!none && mode === 'letter') mode = 'list';
+    if (none && mode === 'letter' && document.activeElement === $('in')) $('lbody').value = $('in').value.trim();
+    $('hint').textContent = !ws.length ? 'Sixteen answers below. If yours isn’t one of them, it becomes a letter to us.' : none ? 'No answer for that yet.' : hits.length + (hits.length === 1 ? ' answer.' : ' answers.') + ' Not it? Keep typing.';
+    pill();
+  }
+  function pill() {
+    if (mode === 'sent') return;
+    if (mode === 'letter') {
+      const ok = Letter.valid();
+      Kit.pill('l' + ok, '<span class="tx"><b>To hello@rejectly.pro</b><small>' + (ok ? 'Ready when you are.' : 'Add your email to send it.') + '</small></span><button class="btn" type="button" id="send"' + (ok ? '' : ' disabled style="opacity:.4"') + '>Send</button>');
+      const s = $('send'); if (s) s.onclick = () => { if (!Letter.valid()) return; mode = 'sent'; Letter.send($('none')); $('list').innerHTML = ''; Kit.pill('sent', '<span class="tx"><b>Sent.</b><small>While you wait: see what an ATS reads in your resume.</small></span><a class="btn" href="ats.html">Scan free</a>'); };
+      return;
+    }
+    Kit.pill('q', '<span class="tx"><b>16 answers</b><small>Can’t find yours? Ask it above.</small></span><button class="btn two" type="button" id="wr">Write to us</button>');
+    const w = $('wr'); if (w) w.onclick = () => { scrollTo({ top: 0, behavior: 'smooth' }); $('in').focus(); };
+  }
+  $('in').addEventListener('input', () => { open = -1; draw(); });
+  $('list').addEventListener('click', (e) => { const r = e.target.closest('.qa'); if (!r) return; open = open === +r.dataset.i ? -1 : +r.dataset.i; draw(); });
+  Kit.chrome('');
+  const q = new URLSearchParams(location.search).get('q'); if (q) $('in').value = q;
+  draw();
+  Kit.start();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejectly · Log in</title>
+<meta name="claude:search" content="Rejectly log in and sign up simulation: Google or email, with a switch between the two.">
+<link rel="stylesheet" href="kit.css">
+<style>
+.lg { min-height: 100vh; max-width: 1100px; margin: 0 auto; padding: 120px 32px 140px; display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 80px; align-items: center; }
+.lg .lede { max-width: 440px; }
+.card { padding: 40px 40px 34px; background: #fff; box-shadow: var(--sheet-sh); }
+.card h2 { margin: 0 0 22px; font: 700 26px/1.1 var(--ui); letter-spacing: -.025em; }
+.g { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 50px; border: 0; border-radius: 999px; font: 600 15.5px var(--ui); color: var(--ink); background: #fff; box-shadow: inset 0 0 0 1px rgba(13,14,16,.18); cursor: pointer; }
+.g svg { width: 18px; height: 18px; }
+.or { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; margin: 22px 0; font-size: 13px; color: var(--ink-3); }
+.or::before, .or::after { content: ""; height: 1px; background: rgba(13,14,16,.12); }
+label { display: block; margin-bottom: 16px; font-size: 14px; color: var(--ink-2); }
+label input { display: block; width: 100%; margin-top: 6px; padding: 12px 0 10px; border: 0; border-bottom: 1.5px solid #D3D4D8; outline: 0; font: 400 17px var(--ui); background: none; }
+label input:focus { border-color: var(--ink); }
+.row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 14px; }
+.row a { color: var(--ink-3); }
+.card .btn { width: 100%; margin-top: 20px; }
+.sw { margin-top: 20px; text-align: center; font-size: 15px; color: var(--ink-3); }
+.sw a { color: var(--ink); font-weight: 600; cursor: pointer; }
+@media (max-width: 999px) {
+  .lg { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 110px 20px 140px; align-items: start; }
+  .lg .h1 { font-size: 48px; }
+  .card { padding: 28px 22px; }
+}
+</style>
+</head>
+<body>
+<main class="lg">
+  <div>
+    <h1 class="h1" id="h">Welcome back.</h1>
+    <p class="lede" id="l">Your scans, matches and letters are where you left them.</p>
+  </div>
+  <form class="card" id="f" onsubmit="return false">
+    <h2 id="t">Log in</h2>
+    <button class="g" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+    <div class="or">or with email</div>
+    <label>Email<input type="email" autocomplete="email"></label>
+    <label>Password<input type="password" autocomplete="current-password"></label>
+    <div class="row" id="fg"><span></span><a href="#">Forgot password?</a></div>
+    <button class="btn" type="submit" id="b">Log in</button>
+    <div class="sw" id="sw">New here? <a id="tg">Make an account</a></div>
+  </form>
+</main>
+<footer class="foot"></footer>
+<script src="kit.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  let up = new URLSearchParams(location.search).get('m') === 'signup';
+  function set() {
+    $('h').textContent = up ? 'Start with the free scan.' : 'Welcome back.';
+    $('l').textContent = up ? 'An account keeps your scans, matches and letters in one place. If you saved a scan, it comes with you.' : 'Your scans, matches and letters are where you left them.';
+    $('t').textContent = up ? 'Make an account' : 'Log in'; $('b').textContent = up ? 'Make my account' : 'Log in';
+    $('fg').style.display = up ? 'none' : '';
+    $('sw').innerHTML = up ? 'Have an account? <a id="tg">Log in</a>' : 'New here? <a id="tg">Make an account</a>';
+    $('tg').onclick = () => { up = !up; set(); };
+    Kit.pill('m' + up, up ? '<span class="tx"><b>No account needed to scan.</b><small>19 checks, free.</small></span><a class="btn two" href="ats.html">Scan first</a>' : '<span class="tx"><b>Not signed up yet?</b><small>The scan is free without an account.</small></span><a class="btn two" href="ats.html">Scan free</a>');
+  }
+  Kit.chrome('');
+  set();
+  Kit.start();
+}
+</script>
+</body>
+</html>

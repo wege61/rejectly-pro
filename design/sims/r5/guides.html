@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejectly · Guides</title>
+<meta name="claude:search" content="Rejectly guides index simulation: I am stuck on a topic, real blog covers with parallax, and a list with a sticky preview.">
+<link rel="stylesheet" href="kit.css">
+<style>
+.top { padding: 20vh 0 0; }
+.ask { margin: 0; font: 700 clamp(46px, 7vw, 108px)/.96 var(--ui); letter-spacing: -.05em; }
+.ask .w { position: relative; display: inline-block; }
+.ask .w.ghost { color: rgba(13,14,16,.22); }
+.tps { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 6px 26px; font: 500 19px var(--ui); }
+.tps a { position: relative; color: var(--ink-3); text-decoration: none; cursor: pointer; padding: 4px 0; }
+.tps a:hover { color: var(--ink); }
+.tps a.on { color: var(--ink); }
+.ans { margin-top: 34px; max-width: 680px; font: 600 clamp(22px, 2.1vw, 28px)/1.3 var(--ui); letter-spacing: -.015em; min-height: 1.3em; }
+.ans small { display: block; margin-bottom: 6px; font: 400 15px var(--ui); letter-spacing: 0; color: var(--ink-3); }
+
+/* the first guide: a big picture that moves slower than the page */
+.hero { position: relative; display: block; margin-top: 8vh; height: 74vh; min-height: 440px; overflow: hidden; color: #fff; text-decoration: none; }
+.hero img { position: absolute; left: 0; top: -14%; width: 100%; height: 128%; object-fit: cover; will-change: transform; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgba(0,0,0,.62)); }
+.hero .cap { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; max-width: 1200px; margin: 0 auto; padding: 0 32px 6vh; }
+.hero b { display: block; max-width: 880px; font: 700 clamp(30px, 4vw, 60px)/1.02 var(--ui); letter-spacing: -.04em; }
+.hero span { display: block; margin-top: 14px; font-size: 16px; color: rgba(255,255,255,.78); }
+
+/* the rest: a list; on a mouse, the picture of the one you're on stays beside it */
+.lst { padding: 14vh 0 12vh; display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 64px; align-items: start; }
+.lst h2 { margin: 0 0 18px; font: 600 17px var(--ui); color: var(--ink-3); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: 22px 0; border-top: 1px solid rgba(13,14,16,.1); text-decoration: none; cursor: pointer; }
+.row b { display: block; font: 600 clamp(19px, 1.7vw, 24px)/1.25 var(--ui); letter-spacing: -.015em; transition: color .2s; }
+.row span { display: block; margin-top: 6px; font-size: 14px; color: var(--ink-3); }
+.row .th { display: none; width: 92px; height: 68px; object-fit: cover; }
+.lst:hover .row b { color: var(--ink-3); }
+.lst .row:hover b, .lst .row.on b { color: var(--ink); }
+.peek { position: sticky; top: 110px; }
+.peek img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.peek b { display: block; margin-top: 18px; font: 600 20px/1.25 var(--ui); letter-spacing: -.015em; }
+.peek p { margin: 8px 0 0; color: var(--ink-2); font-size: 16px; }
+
+@media (max-width: 999px) {
+  .top { padding-top: 15vh; }
+  .tps { font-size: 17px; gap: 4px 20px; }
+  .hero { height: 58vh; min-height: 360px; }
+  .lst { grid-template-columns: minmax(0, 1fr); }
+  .peek { display: none; }
+  .row .th { display: block; }
+}
+</style>
+</head>
+<body>
+
+<section class="top wrap">
+  <h1 class="ask">I’m stuck on <span class="w ghost" id="w">my resume.</span></h1>
+  <div class="tps" id="tps"></div>
+  <div class="ans" id="ans"></div>
+</section>
+<a class="hero" id="hero" href="article.html"><img id="himg" alt=""><div class="cap"><b id="ht"></b><span id="hm"></span></div></a>
+<section class="lst wrap" id="lst">
+  <div><h2 id="lh"></h2><div id="rows"></div></div>
+  <aside class="peek" id="peek"></aside>
+</section>
+<footer class="foot"></footer>
+
+<script src="kit.js"></script>
+<script src="guides-data.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id), D = G.DATA, ART = G.ART;
+  // five things people get stuck on; two have their own set of posts in this sim
+  const TOP = {
+    '': { w: 'my resume.', top: D[''].top, rows: D[''].rows, h: 'Or start with these' },
+    kw: { w: 'keywords.', ans: D.kw.ans, top: D.kw.top, rows: D.kw.rows, h: 'Three more on keywords' },
+    ats: { w: 'the ATS.', ans: 'It turns your file into text and sorts it under headings it knows. One column and plain headings keep it in order.', top: ART, rows: [D[''].rows[0], D[''].rows[3], D.kw.rows[0]], h: 'More on the ATS' },
+    rep: { w: 'getting no replies.', ans: 'Most often the resume doesn’t answer the posting’s asks in the posting’s words. Check that before you send more.', top: D[''].rows[1], rows: [D[''].rows[4], D.kw.rows[2], D[''].rows[0]], h: 'More on replies' },
+    int: { w: 'interviews.', ans: 'Have one real story ready for each ask on the posting.', top: D[''].rows[5], rows: [D[''].rows[1], D.kw.rows[2]], h: 'More on interviews' },
+    mkt: { w: 'the job market.', ans: 'Fewer applications, each one checked against its posting, go further than many sent as they are.', top: D[''].rows[6], rows: [D[''].rows[2], D[''].rows[4]], h: 'More on the market' }
+  };
+  const NAMES = [['', 'my resume'], ['kw', 'keywords'], ['ats', 'the ATS'], ['rep', 'getting no replies'], ['int', 'interviews'], ['mkt', 'the job market']];
+  const title = (r) => r.t;
+  $('tps').innerHTML = NAMES.map((n) => '<a data-k="' + n[0] + '">' + n[1] + '</a>').join('');
+  let cur = null;
+  function show(k) {
+    if (k === cur) return; cur = k;
+    const T = TOP[k];
+    $('w').textContent = T.w; $('w').classList.toggle('ghost', !k);
+    $('ans').innerHTML = T.ans ? '<small>The short answer</small>' + T.ans : '';
+    $('himg').src = 'img/' + T.top.i; $('himg').alt = T.top.a || '';
+    $('ht').textContent = (k ? 'Start here: ' : '') + title(T.top); $('hm').textContent = T.top.c + ', ' + T.top.m + ' read';
+    $('lh').textContent = T.h;
+    $('rows').innerHTML = T.rows.map((r, i) => '<a class="row' + (i ? '' : ' on') + '" data-i="' + i + '" href="article.html"><div><b>' + title(r) + '</b><span>' + r.c + ', ' + r.m + ' read</span></div><img class="th" src="img/' + r.i + '" alt="" loading="lazy"></a>').join('');
+    peek(T.rows[0]);
+    document.querySelectorAll('.row').forEach((a) => a.addEventListener('mouseenter', () => {
+      document.querySelectorAll('.row').forEach((x) => x.classList.toggle('on', x === a)); peek(T.rows[+a.dataset.i]);
+    }));
+    // a pencil line under the one you picked
+    document.querySelectorAll('#tps a').forEach((a) => {
+      a.classList.toggle('on', a.dataset.k === k);
+      const s = a.querySelector('svg'); if (s) s.remove();
+    });
+    const on = document.querySelector('#tps a[data-k="' + k + '"]');
+    const t0 = performance.now();
+    Kit.mark(on, 'under', { cls: 'pencil', w: 2.2, off: 2, seed: NAMES.findIndex((n) => n[0] === k) + 2, when: () => Kit.out(Kit.clamp((performance.now() - t0 - 150) / 500, 0, 1)) });
+    Kit.layout();
+    try { history.replaceState(null, '', '#' + (k ? ({ kw: 'keywords', ats: 'the-ats', rep: 'no-replies', int: 'interviews', mkt: 'the-market' })[k] : 'my-resume')); } catch (e) {}
+    Kit.pill('k' + k, '<span class="tx"><b>31 guides.</b><small>Or skip the reading: see what an ATS reads in yours.</small></span><a class="btn" href="ats.html">Scan free</a>');
+  }
+  function peek(r) { $('peek').innerHTML = '<img src="img/' + r.i + '" alt=""><b>' + title(r) + '</b><p>' + r.x + '</p>'; }
+  $('tps').addEventListener('click', (e) => { const a = e.target.closest('a'); if (a) show(a.dataset.k); });
+  // the picture moves at a third of the page's speed
+  Kit.each((y, vh) => {
+    const r = $('hero').getBoundingClientRect();
+    document.getElementById('bar').classList.toggle('dark', r.top < 32 && r.bottom > 32);
+    if (r.bottom < 0 || r.top > vh) return;
+    $('himg').style.transform = 'translate3d(0,' + (-(r.top - vh / 2) * .22) + 'px,0) scale(1.02)';
+  });
+  Kit.chrome('guides');
+  const q = location.hash.slice(1);
+  show({ keywords: 'kw', 'the-ats': 'ats', 'no-replies': 'rep', interviews: 'int', 'the-market': 'mkt' }[q] || '');
+  Kit.start();
+}
+</script>
+</body>
+</html>

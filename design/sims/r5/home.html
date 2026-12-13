@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejectly · Ana sayfa</title>
+<link rel="stylesheet" href="kit.css">
+<meta name="claude:search" content="A scroll-driven homepage prototype for a resume scanner. As the visitor scrolls, a sample resume rises off a desk, a line of light reads it, a large red score is drawn, pen notes mark its lines and a job posting rewrites it. Layers move at different speeds, Apple product-page style, ending on a black band of rules and a drop zone.">
+<style>
+/*
+ * Homepage, round 5. One object, one scroll.
+ * Scrolling IS the scan: Maya's resume rises off the desk, a line of light reads it
+ * top to bottom, a red 54 is drawn, the pen marks it, a job rewrites it.
+ * Every layer moves at its own speed, so the page always answers the scroll.
+ */
+:root {
+  --desk: #F3F3F0; --ink: #0D0E10; --ink-2: #4A4D55; --ink-3: #8A8E96;
+  --pen: #E0352B; --pass: #138A52; --hl: #CFE1FF; --hl-ink: #2F7BFF;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+  --print: ui-monospace, "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+* { box-sizing: border-box; }
+html { background: var(--desk); }
+body { margin: 0; color: var(--ink); font: 16px var(--ui); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+
+/* ---------- bar and pill: the only glass ---------- */
+.glass { background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 0 0 .5px rgba(13,14,16,.12), 0 10px 30px -14px rgba(0,0,0,.25); }
+.bar::before { display: none; }
+.bar { position: fixed; z-index: 40; top: 0; left: 0; right: 0; height: 64px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 20px; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.mark { font: 700 17px var(--ui); letter-spacing: -.02em; color: var(--ink); text-decoration: none; }
+.mark i { display: inline-block; width: 6px; height: 6px; margin-left: 2px; border-radius: 50%; background: var(--hl-ink); }
+.index { display: flex; gap: 2px; padding: 4px; border-radius: 999px; }
+.index a { padding: 7px 14px; border-radius: 999px; font: 500 14px var(--ui); color: var(--ink-2); text-decoration: none; }
+.rt { justify-self: end; display: flex; gap: 6px; align-items: center; }
+.rt a { padding: 9px 14px; border-radius: 999px; font: 500 14px var(--ui); color: var(--ink); text-decoration: none; }
+.rt a.cta { color: #fff; font-weight: 600; background: var(--ink); }
+.rt .menu { display: none; }
+.bar.dark .mark, .bar.dark .rt a:not(.cta):not(.menu) { color: #fff; }
+.bar.dark .rt a.cta { color: var(--ink); background: #fff; }
+.bar .mark, .bar .rt a { transition: color .3s, background .3s; }
+
+.pill { position: fixed; z-index: 40; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); width: min(560px, calc(100% - 28px)); padding: 8px 8px 8px 22px; border-radius: 30px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; min-height: 64px; }
+.pill .tx { flex: 1; min-width: 0; font-size: 15px; line-height: 1.35; color: var(--ink-2); }
+.pill .tx b { display: block; color: var(--ink); font-weight: 600; }
+.pill .tx small { display: block; font-size: 13px; color: var(--ink-3); }
+.pill .tx.swap { animation: swap .35s var(--ease) both; }
+@keyframes swap { from { opacity: 0; transform: translateY(4px); } }
+.btn { flex: none; height: 48px; padding: 0 22px; border: 0; border-radius: 999px; font: 600 15.5px var(--ui); color: #fff; background: var(--ink); cursor: pointer; white-space: nowrap; }
+
+/* ---------- the stage: everything above the black band happens here ---------- */
+#run { position: relative; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+
+/* hero type: behind the sheet, slower than it */
+.hero { position: absolute; left: 0; right: 0; top: 0; text-align: center; pointer-events: none; will-change: transform, opacity; }
+.hero .a { margin: 0; font: 600 clamp(20px, 2.3vw, 30px)/1.2 var(--ui); letter-spacing: -.02em; color: var(--ink-2); }
+.hero .b { margin: .06em 0 0; font: 700 clamp(60px, 12.5vw, 196px)/.92 var(--ui); letter-spacing: -.055em; color: var(--ink); white-space: nowrap; }
+
+/* the sheet: 640 × 828, scaled to the stage */
+.sw { position: absolute; left: 0; top: 0; width: 640px; height: 828px; transform-origin: 50% 50%; will-change: transform; }
+.sheet { position: absolute; inset: 0; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 40px 80px -40px rgba(30,25,15,.55); overflow: hidden; }
+.shadow { position: absolute; left: 0; top: 0; height: 60px; border-radius: 50%; background: radial-gradient(closest-side, rgba(30,25,15,.28), transparent); filter: blur(8px); will-change: transform, opacity; }
+.ly { position: absolute; inset: 0; }
+
+/* layer: what Maya made */
+.d { display: grid; grid-template-columns: 206px 1fr; font: 400 11.2px/1.55 "Avenir Next", "Helvetica Neue", Arial, sans-serif; color: #2b2b33; }
+.d .sd { padding: 44px 22px; color: #ece8f4; background: #3b2c5a; }
+.d h5 { margin: 20px 0 7px; font-size: 9.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #f5c451; }
+.d .sd h5:first-child { margin-top: 0; }
+.d .ic { display: grid; grid-template-columns: 14px 1fr; gap: 7px; align-items: center; margin: 4px 0; }
+.d .ic i { width: 11px; height: 11px; border-radius: 50%; background: #f5c451; }
+.d table { border-collapse: collapse; width: 100%; }
+.d td { padding: 5px 6px; border: 1px solid rgba(255,255,255,.22); }
+.d .bars div { margin: 6px 0; }
+.d .bars s { display: block; height: 5px; margin-top: 3px; border-radius: 3px; text-decoration: none; background: linear-gradient(90deg, #f5c451 var(--w), rgba(255,255,255,.18) var(--w)); }
+.d .mn { padding: 42px 30px; }
+.d .mn h3 { margin: 0; font-size: 31px; font-weight: 700; letter-spacing: -.01em; color: #3b2c5a; }
+.d .mn .rtg { margin-top: 3px; font-size: 10px; letter-spacing: .32em; text-transform: uppercase; color: #e0a82e; }
+.d .mn h5 { display: flex; align-items: center; gap: 8px; color: #3b2c5a; }
+.d .mn h5::after { content: ""; flex: 1; height: 1.5px; background: #e0a82e; }
+.d .mn ul { margin: 3px 0 6px; padding-left: 15px; }
+.d .mn b { color: #3b2c5a; }
+.d .mn p { margin: 0; }
+.d .dt { color: #999; }
+
+/* layer: what an ATS reads */
+.x { padding: 44px 46px; font: 400 12.4px/1.75 var(--print); color: #26282c; }
+.x .k { display: block; margin-bottom: 14px; font: 500 12px var(--ui); color: var(--ink-3); }
+.x u { text-decoration: underline wavy var(--pen); text-decoration-thickness: 1.2px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+
+/* layer: the page, rewritten for the job */
+.f { padding: 42px 50px; font: 400 11.3px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1b1c1f; }
+.f h3 { margin: 0; font-size: 24px; font-weight: 700; }
+.f .ct { margin-top: 3px; color: #444; }
+.f h4 { margin: 15px 0 5px; padding-bottom: 2px; border-bottom: .8px solid #1b1c1f; font-size: 11.3px; text-transform: uppercase; letter-spacing: .04em; }
+.f .rw { display: flex; justify-content: space-between; font-weight: 700; }
+.f .rw span { font-weight: 400; }
+.f .sb { color: #444; }
+.f ul { margin: 3px 0 6px; padding-left: 14px; }
+.f li { margin: 2px 0; }
+.f p { margin: 0; }
+.f mark { color: inherit; background: transparent; border-radius: 2px; box-shadow: 0 0 0 1.5px transparent; transition: background .35s, box-shadow .35s; }
+.f mark.on { background: var(--hl); box-shadow: 0 0 0 1.5px var(--hl); }
+
+/* the reading line */
+.beam { position: absolute; left: -14px; right: -14px; top: 0; height: 3px; border-radius: 3px; background: #9cc2ff; box-shadow: 0 0 14px 5px rgba(47,123,255,.32), 0 0 70px 26px rgba(47,123,255,.12); opacity: 0; will-change: transform, opacity; }
+
+/* grade slot on the sheet */
+.gslot { position: absolute; right: 26px; top: 24px; width: 86px; height: 70px; }
+
+/* the verdict: a red number drawn as big as the screen, then put in the corner */
+.big { position: absolute; left: 0; top: 0; width: 600px; height: 480px; display: grid; place-items: center; transform-origin: 0 0; pointer-events: none; will-change: transform, opacity; color: var(--pen); }
+.big b { position: relative; font: 700 300px/1 var(--ui); letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.big svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.big path { fill: none; stroke: currentColor; stroke-width: 9; stroke-linecap: round; }
+.big.ok { color: var(--pass); }
+.vtx { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; will-change: transform, opacity; opacity: 0; }
+.vtx b { display: block; font: 700 clamp(26px, 3vw, 40px)/1.1 var(--ui); letter-spacing: -.03em; }
+.vtx span { display: block; margin: 12px auto 0; max-width: 520px; padding: 0 24px; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.5; color: var(--ink-2); }
+
+/* captions beside the sheet */
+.cap { position: absolute; width: 300px; pointer-events: none; will-change: transform, opacity; opacity: 0; }
+.cap b { display: block; font: 700 clamp(24px, 2.4vw, 34px)/1.1 var(--ui); letter-spacing: -.03em; color: var(--ink); }
+.cap span { display: block; margin-top: 10px; font-size: 17px; line-height: 1.5; color: var(--ink-2); }
+.cap.l { text-align: right; }
+
+/* pen notes */
+.note { position: absolute; width: 250px; opacity: 0; will-change: transform, opacity; font: 400 18px/1.22 var(--hand); color: var(--pen-ink); }
+.note b { display: block; font-weight: 700; font-size: 20px; color: var(--pen); }
+.note.l { text-align: right; }
+.pin { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; display: grid; place-items: center; border-radius: 50%; font: 700 12px var(--ui); color: #fff; background: var(--pen); opacity: 0; }
+svg.th { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+svg.th path { fill: none; stroke-width: 1.3; stroke-linecap: round; }
+svg.th .red { stroke: var(--pen); }
+svg.th .blue { stroke: var(--hl-ink); }
+
+/* the job: a black band and its asks, as type */
+.job { position: absolute; width: 420px; will-change: transform, opacity; opacity: 0; }
+.band { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 16px 20px; border-radius: 14px; color: #fff; background: var(--ink); font: 600 17px var(--ui); }
+.band span { font-weight: 400; font-size: 14px; color: rgba(255,255,255,.6); }
+.asks { margin: 22px 0 0; padding: 0; list-style: none; }
+.asks li { padding: 12px 0; border-top: 1px solid rgba(13,14,16,.1); font: 600 24px/1.25 var(--ui); letter-spacing: -.02em; color: rgba(13,14,16,.28); transition: color .3s; }
+.asks li.on { color: var(--ink); }
+.asks li em { font-style: normal; border-radius: 3px; transition: background .3s, box-shadow .3s; }
+.asks li.on em { background: var(--hl); box-shadow: 0 0 0 2px var(--hl); }
+.asks li.miss.on em { background: none; box-shadow: none; text-decoration: underline wavy var(--pen); text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+.asks li small { display: block; margin-top: 6px; font: 400 18px/1.25 var(--hand); letter-spacing: 0; color: var(--pen); opacity: 0; transition: opacity .3s; }
+.asks li.on small { opacity: 1; }
+
+/* ---------- the black band: what we won't do ---------- */
+.rules { position: relative; background: var(--ink); color: #fff; padding: 30vh 8vw 34vh; overflow: hidden; }
+.rules p { margin: 0 0 .25em; font: 700 clamp(40px, 5.8vw, 96px)/1.04 var(--ui); letter-spacing: -.05em; will-change: transform; }
+.rules p .lie { color: #5D6068; }
+.rules p.dim { color: #5D6068; }
+.rules .fn { margin-top: 8vh; max-width: 460px; font: 400 17px/1.55 var(--ui); letter-spacing: 0; color: #9A9DA5; }
+
+/* ---------- your turn ---------- */
+.turn { position: relative; min-height: 150vh; padding: 22vh 20px 0; text-align: center; overflow: hidden; }
+.turn h2 { margin: 0; font: 700 clamp(64px, 12vw, 190px)/.92 var(--ui); letter-spacing: -.055em; will-change: transform; }
+.slot { position: relative; width: min(520px, 84vw); aspect-ratio: 640 / 828; margin: 7vh auto 0; border: 2px dashed rgba(13,14,16,.22); border-radius: 4px; display: grid; place-content: center; gap: 10px; padding: 24px; will-change: transform; transition: border-color .2s, background .2s; }
+.slot b { font: 700 clamp(22px, 2.4vw, 30px)/1.15 var(--ui); letter-spacing: -.02em; }
+.slot span { font-size: 16px; color: var(--ink-3); }
+.slot .btn { justify-self: center; margin-top: 14px; }
+body.over .slot { border-color: var(--hl-ink); background: rgba(47,123,255,.05); }
+.turn .foot { max-width: 1100px; margin: 18vh auto 0; padding: 18px 0 140px; border-top: 1px solid rgba(13,14,16,.12); display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-3); text-align: left; }
+.foot b { color: var(--ink); }
+
+/* ---------- narrow ---------- */
+@media (max-width: 860px) {
+  .index { display: none; }
+  .bar { grid-template-columns: 1fr auto; padding: 0 14px; }
+  .rt .menu { display: inline-block; background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 .5px rgba(13,14,16,.14); }
+  .rt .login { display: none; }
+  .note { width: auto; }
+  .asks li { font-size: 19px; padding: 9px 0; }
+  .asks li small { font-size: 13.5px; }
+  .band { font-size: 15px; padding: 12px 16px; }
+}
+@media (max-width: 560px) {
+  .pill { padding-left: 18px; }
+  .pill .tx small { display: none; }
+  .rules { padding: 22vh 22px 26vh; }
+}
+</style>
+</head>
+<body>
+
+
+
+<div id="run">
+  <div class="stage" id="stage">
+    <div class="hero" id="hero">
+      <p class="a">Before anyone reads your resume,</p>
+      <p class="b">a machine does.</p>
+    </div>
+
+    <div class="shadow" id="shadow"></div>
+    <div class="sw" id="sw">
+      <div class="sheet">
+        <!-- what Maya made -->
+        <div class="ly d" id="ld">
+          <div class="sd">
+            <h5>Contact me</h5>
+            <div data-t="side">
+              <div class="ic"><i></i>maya.chen@mail.com</div>
+              <div class="ic"><i></i>(555) 014-2290</div>
+              <div class="ic"><i></i>Lakeside, CA</div>
+            </div>
+            <h5>Computer skills</h5>
+            <table data-t="sk"><tr><td>SQL</td><td>Excel</td></tr><tr><td>Python</td><td>Tableau</td></tr></table>
+            <h5>Strengths</h5>
+            <div class="bars"><div>Teamwork<s style="--w:86%"></s></div><div>Communication<s style="--w:74%"></s></div><div>Creativity<s style="--w:80%"></s></div></div>
+            <h5>Languages</h5>
+            English, Mandarin
+          </div>
+          <div class="mn">
+            <h3>Maya Chen</h3>
+            <div class="rtg">Student</div>
+            <h5>Profile</h5>
+            <p>Economics student who loves working with data and telling stories with numbers.</p>
+            <h5>Experience</h5>
+            <p><b data-t="exp">Halden Analytics, Intern</b></p>
+            <ul>
+              <li>Helped the team with weekly reports in Tableau</li>
+              <li><span data-t="resp">Responsible for data entry</span></li>
+              <li>Attended client meetings</li>
+            </ul>
+            <p><b>Marketing Society, Volunteer</b> <span class="dt">2024 – now</span></p>
+            <ul><li>Social media and events</li></ul>
+            <h5>Projects</h5>
+            <ul>
+              <li>Worked on a group project predicting churn</li>
+              <li>Used Python and made charts for class</li>
+            </ul>
+            <h5>Education</h5>
+            <p><b>Lakeside University</b></p>
+            <p><span data-t="edu">Economics, in progress</span></p>
+            <h5>Activities</h5>
+            <p>Marketing Society, Chess Club, Hiking</p>
+          </div>
+        </div>
+        <!-- what an ATS reads -->
+        <div class="ly x" id="lx">
+                    CONTACT ME Maya Chen<br>
+          maya.chen@mail.com STUDENT<br>
+          <u>(555) 014-2290 PROFILE Economics</u><br>
+          <u>Lakeside, CA student who loves working</u><br>
+          COMPUTER SKILLS with data and telling stories<br>
+          <u>SQL Excel with numbers. EXPERIENCE</u><br>
+          <u>Python Tableau Halden Analytics, Intern</u><br>
+          STRENGTHS • Helped the team with weekly<br>
+          Teamwork reports in Tableau<br>
+          Communication • Responsible for data entry<br>
+          Creativity • Attended client meetings<br>
+          LANGUAGES Marketing Society, Volunteer<br>
+          English, Mandarin 2024 – now<br>
+          • Social media and events<br>
+          PROJECTS • Worked on a group project<br>
+          predicting churn • Used Python and made<br>
+          charts for class EDUCATION Lakeside<br>
+          University Economics, in progress<br>
+          ACTIVITIES Marketing Society, Chess Club,<br>
+          Hiking
+        </div>
+        <!-- rewritten for the job -->
+        <div class="ly f" id="lf">
+          <h3>Maya Chen</h3>
+          <div class="ct">Data Analyst</div>
+          <div class="ct">Lakeside, CA  •  (555) 014-2290  •  maya.chen@mail.com  •  linkedin.com/in/mayachen</div>
+          <h4>Summary</h4>
+          <p>Economics graduate (B.S., May 2026) with a data analyst internship. Builds <mark data-m="0">weekly dashboards in Tableau</mark> and writes the <mark data-m="2">SQL</mark> behind them; cleaned 12,000 CRM records.</p>
+          <h4>Experience</h4>
+          <div class="rw">Data Analyst Intern <span>Jun 2025 – Aug 2025</span></div>
+          <div class="sb">Halden Analytics, Lakeside, CA</div>
+          <ul>
+            <li data-a="0">Rebuilt the team’s <mark data-m="0">weekly sales report as a Tableau dashboard</mark>, cutting prep from 5 hours to 40 minutes</li>
+            <li data-a="1">Cleaned and merged 14 months of <mark data-m="1">CRM data</mark> (12,000 records) and flagged 3% duplicates</li>
+            <li>Presented regional trends to 8 account managers</li>
+          </ul>
+          <div class="rw">Marketing Society Volunteer <span>Sep 2024 – May 2026</span></div>
+          <div class="sb">Lakeside University</div>
+          <ul><li>Ran the society’s social media calendar; grew followers from 400 to 1,100</li></ul>
+          <h4>Projects</h4>
+          <div class="rw">Subscription churn analysis <span>Jan 2026 – May 2026</span></div>
+          <ul><li data-a="3">With a team of 4, built a logistic regression in <mark data-m="3">Python</mark> on 7,043 customers; flagged cancellations with 80% accuracy</li></ul>
+          <h4>Education</h4>
+          <div class="rw" data-a="4"><span style="font-weight:700">B.S. <mark data-m="4">Economics</mark>, minor in Statistics</span><span>May 2026</span></div>
+          <div class="sb">Lakeside University, Lakeside, CA</div>
+          <h4>Skills</h4>
+          <p data-a="2"><b>Languages</b>  <mark data-m="2">SQL</mark>, Python (pandas), R</p>
+          <p><b>Tools</b>  Tableau, Excel (pivot tables, XLOOKUP), Google BigQuery</p>
+        </div>
+        <div class="beam" id="beam"></div>
+        <div class="gslot" id="gslot"></div>
+      </div>
+    </div>
+
+    <div class="cap l" id="capL"><b>What Maya made.</b><span>A designed template: two columns, a table, skill bars.</span></div>
+    <div class="cap r" id="capR"><b>What an ATS reads.</b><span>One line, straight across both columns. Her phone number lands in her profile.</span></div>
+
+    <svg class="th" id="th"></svg>
+    <div id="notes"></div>
+
+    <div class="big" id="big"><svg viewBox="0 0 600 480" aria-hidden="true"><path id="ring" pathLength="1" d="M330 70 C470 62 560 150 548 250 C536 360 420 420 290 414 C150 408 52 340 56 236 C60 130 170 64 312 74 C352 77 388 86 418 100"/></svg><b id="bigN">54</b></div>
+    <div class="vtx" id="vtx"><b>out of 100.</b><span>Nineteen checks, run as code, not AI. The same file gets the same score every time.</span></div>
+
+    <div class="job" id="job">
+      <div class="band">Brightline Health <span>Data Analyst, Chicago</span></div>
+      <ul class="asks" id="asks">
+        <li>Build <em>weekly dashboards in Tableau</em></li>
+        <li>Keep <em>CRM data</em> clean and accurate</li>
+        <li>Write <em>SQL</em> against our claims warehouse</li>
+        <li><em>Python</em> for analysis</li>
+        <li>A degree in <em>Economics</em> or similar</li>
+        <li class="miss">Experience with <em>Looker</em><small>Not on Maya’s resume, so not on the page. We don’t write it in.</small></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<section class="rules ink" id="rules">
+  <p data-k=".10"><span class="lie">Beat the bots.</span></p>
+  <p data-k=".22"><span class="lie">Guaranteed interviews.</span></p>
+  <p data-k=".16"><span class="lie">Led the team.</span> Helped the team.</p>
+  <p data-k=".28">We show you what an ATS reads.</p>
+  <p data-k=".20" class="dim">A person still decides.</p>
+  <p class="fn" data-k=".12">There are no reviews on this page. We don’t have enough yet, and we won’t make them up. Maya is an example, not a customer.</p>
+</section>
+
+<section class="turn" id="turn">
+  <h2 id="turnH">Your turn.</h2>
+  <div class="slot" id="slot">
+    <b>Drop your resume anywhere.</b>
+    <span>PDF or Word. 19 checks, free, no account.</span>
+    <button class="btn" type="button">Choose a file</button>
+  </div>
+  <footer class="foot"></footer>
+</section>
+
+<div class="pill glass" id="pill"><span class="tx" id="ptx"></span><button class="btn" id="pbtn" type="button"></button></div>
+
+<script src="kit.js"></script>
+<script>
+/* ------------------------------------------------------------------ timeline
+ * T is the scroll position in screen heights. Every moment is a range of T:
+ *   0   – 1.0  the sheet rises off the desk; the headline slides away slower
+ *   1.0 – 2.3  the line of light reads it, top to bottom
+ *   2.35– 3.45 a red 54, drawn as big as the screen, then put in the corner
+ *   3.5 – 4.6  the pen marks five lines
+ *   4.65– 6.6  a job arrives, the page is rewritten in its words, its asks are answered
+ */
+var END = 6.7;
+var $ = function (id) { return document.getElementById(id); };
+var clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
+var K = function (t, a, b) { return clamp((t - a) / (b - a), 0, 1); };
+var io = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+var out = function (x) { return 1 - Math.pow(1 - x, 3); };
+var mix = function (a, b, x) { return a + (b - a) * x; };
+
+var run = $('run'), stage = $('stage'), sw = $('sw'), hero = $('hero'), shadow = $('shadow');
+var ld = $('ld'), lx = $('lx'), lf = $('lf'), beam = $('beam'), big = $('big'), ring = $('ring'), vtx = $('vtx');
+var capL = $('capL'), capR = $('capR'), th = $('th'), notesBox = $('notes'), job = $('job'), asks = [].slice.call($('asks').children);
+
+var NOTES = [
+  { t: 'side', side: 'l', b: 'Contact details in a side column', s: 'Read into the middle of her profile.' },
+  { t: 'sk', side: 'l', b: 'Skills in a table', s: 'Read cell by cell, mixed into her job.' },
+  { t: 'exp', side: 'r', b: 'No dates on any job', s: 'Filters for “1+ year” can’t count it.' },
+  { t: 'resp', side: 'r', b: '“Responsible for data entry”', s: 'What she was given, not what she did.' },
+  { t: 'edu', side: 'r', b: '“In progress”, no date', s: 'Graduation filters skip her.' }
+];
+NOTES.forEach(function (n, i) {
+  var el = document.createElement('div');
+  el.className = 'note ' + n.side;
+  el.innerHTML = '<b>' + n.b + '</b>' + n.s;
+  notesBox.appendChild(el); n.el = el;
+  var pin = document.createElement('div'); pin.className = 'pin'; pin.textContent = i + 1;
+  notesBox.appendChild(pin); n.pin = pin;
+});
+
+var L = {};
+function layout() {
+  var vw = innerWidth, vh = stage.clientHeight;
+  L.vw = vw; L.vh = vh; L.phone = vw < 600; L.narrow = vw < 1000;
+  run.style.height = (END * vh + vh) + 'px';
+  var top = L.phone ? 72 : 80, bottom = L.phone ? 100 : 106;
+  L.s = Math.min((vh - top - bottom) / 828, (vw - (L.phone ? 24 : 80)) / 640, 1);
+  if (L.phone) L.s = Math.min(L.s, (vh * .56) / 828);
+  else if (L.narrow) L.s = Math.min(L.s, (vh * .62) / 828);
+  L.cx = vw / 2; L.cy = top + (L.narrow ? 828 * L.s / 2 : (vh - top - bottom) / 2);
+  if (L.phone) { L.js = Math.min(.34, (vh * .38) / 828); L.jx = vw / 2; L.jy = top + 828 * L.js / 2; }
+  else if (L.narrow) { L.js = Math.min(.5, (vh * .4) / 828); L.jx = vw / 2; L.jy = top + 828 * L.js / 2; }
+  else { L.js = L.s * .9; L.jx = vw / 2 - 250; L.jy = L.cy; }
+}
+
+/* ------------------------------------------------------------------ frame */
+var T = 0, target = 0, last = -1, pillKey = '';
+function frame() {
+  T += (target - T) * .16;
+  if (Math.abs(target - T) < .0004) T = target;
+  if (T !== last) { draw(T); last = T; }
+  requestAnimationFrame(frame);
+}
+function readScroll() {
+  var r = run.getBoundingClientRect();
+  target = clamp(-r.top / L.vh, 0, END + 1);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) T = target;
+}
+
+function place(el, x, y, s, rx) {
+  el.style.transform = 'translate(' + (x - 320) + 'px,' + (y - 414) + 'px) perspective(1600px) rotateX(' + (rx || 0) + 'deg) scale(' + s + ')';
+}
+
+function draw(t) {
+  var vw = L.vw, vh = L.vh;
+  /* 1. rise */
+  var rise = io(K(t, 0, 1));
+  var heroY = L.phone ? vh * .44 : vh * .36;
+  var x = L.cx, y = mix(heroY + 828 * L.s * .5, L.cy, rise), s = L.s * mix(L.phone ? 1.1 : 1.12, 1, rise), rx = mix(L.phone ? 32 : 44, 0, rise);
+  var jb = io(K(t, 4.65, 5.05));
+  x = mix(x, L.jx, jb); y = mix(y, L.jy, jb); s = mix(s, L.js, jb);
+  // a slow drift while it's on stage, so the page never sits dead still
+  if (t > 1) y += Math.sin((t - 1) * 1.6) * (L.phone ? 3 : 7);
+  place(sw, x, y, s, rx);
+  var shw = 640 * s * .86;
+  shadow.style.width = shw + 'px';
+  shadow.style.transform = 'translate(' + (x - shw / 2) + 'px,' + (y + 414 * s - 34 + (1 - rise) * 26) + 'px) scaleY(' + mix(.35, 1, rise) + ')';
+  shadow.style.opacity = mix(.35, 1, rise);
+
+  // the headline: slower than the sheet, then gone
+  var hy = (L.phone ? vh * .14 : vh * .1) - t * vh * (L.phone ? .14 : .2);
+  hero.style.transform = 'translateY(' + hy + 'px)';
+  hero.style.opacity = 1 - K(t, .2, .55);
+
+  /* 2. the scan */
+  var b = io(K(t, 1.05, 2.3));
+  var back = K(t, 3.0, 3.3);           // after the verdict, Maya's page comes back under the pen
+  var re = io(K(t, 5.05, 5.6));        // the rewrite: a second pass of light
+  var beamOn = 0, beamY = 0;
+  if (t > 1.0 && t < 2.42) { beamOn = Math.min(1, K(t, 1.0, 1.1) * (1 - K(t, 2.3, 2.42))); beamY = b; }
+  if (t > 5.0 && t < 5.7) { beamOn = Math.min(1, K(t, 5.0, 5.08) * (1 - K(t, 5.58, 5.7))); beamY = re; }
+  beam.style.opacity = beamOn; beam.style.transform = 'translateY(' + (beamY * 828) + 'px)';
+  if (t < 2.95) { ld.style.clipPath = 'inset(' + (b * 100) + '% 0 0 0)'; ld.style.opacity = 1; }
+  else { ld.style.clipPath = 'inset(' + (re * 100) + '% 0 0 0)'; ld.style.opacity = back; }
+  lx.style.clipPath = 'inset(0 0 ' + ((1 - b) * 100) + '% 0)';
+  lx.style.opacity = 1 - back;
+  lf.style.clipPath = 'inset(0 0 ' + ((1 - re) * 100) + '% 0)';
+  lf.style.opacity = re > 0 ? 1 : 0;
+
+  // captions on either side while it's read
+  var capA = K(t, 1.05, 1.25) * (1 - K(t, 2.2, 2.4));
+  if (!L.narrow) {
+    var left = x - 320 * s, right = x + 320 * s;
+    capL.style.opacity = capA * (1 - K(b, .7, .9)); capR.style.opacity = capA;
+    capL.style.left = (left - 340) + 'px'; capL.style.top = (y + 828 * s * .5 - 200) + 'px';
+    capR.style.left = (right + 44) + 'px'; capR.style.top = (y - 828 * s * .5 + 30) + 'px';
+    // each caption rides with its half of the page: parallax against the beam
+    capL.style.transform = 'translateY(' + (-b * 50) + 'px)';
+    capR.style.transform = 'translateY(' + (b * 140) + 'px)';
+  } else {
+    capL.style.opacity = 0;
+    capR.style.opacity = capA; capR.style.left = '20px'; capR.style.width = (vw - 40) + 'px'; capR.style.textAlign = 'left';
+    capR.style.top = (y + 828 * s / 2 + 18) + 'px';
+    capR.style.transform = 'translateY(' + ((1 - K(t, 1.05, 1.4)) * 30) + 'px)';
+  }
+
+  /* 3. the verdict */
+  var vIn = K(t, 2.35, 2.55), vRing = io(K(t, 2.45, 2.95)), vMove = io(K(t, 3.0, 3.45));
+  var g = $('gslot').getBoundingClientRect();
+  var bigW = 600, bigH = 480;
+  var bs0 = Math.min(vw * (L.phone ? .95 : .6) / bigW, vh * .58 / bigH);
+  var bx0 = vw / 2 - bigW * bs0 / 2, by0 = vh * (L.phone ? .38 : .42) - bigH * bs0 / 2;
+  var bs1 = g.width / bigW * 1.25, bx1 = g.left + g.width / 2 - bigW * bs1 / 2, by1 = g.top + g.height / 2 - bigH * bs1 / 2;
+  var bs = mix(bs0, bs1, vMove), bx = mix(bx0, bx1, vMove), byy = mix(by0, by1, vMove);
+  if (t > 3.45) { bs = bs1; bx = bx1; byy = by1; }
+  big.style.transform = 'translate(' + bx + 'px,' + byy + 'px) scale(' + bs + ')';
+  big.style.opacity = t < 2.35 ? 0 : (t < 2.55 ? vIn : 1);
+  var grade = t < 5.4 ? 54 : 93;
+  big.classList.toggle('ok', grade > 80);
+  $('bigN').textContent = grade;
+  var ringDraw = t < 5.35 ? vRing : io(K(t, 5.42, 5.75));
+  ring.style.strokeDasharray = '1'; ring.style.strokeDashoffset = 1 - ringDraw;
+  $('bigN').style.opacity = (t > 5.3 && t < 5.4) ? 1 - K(t, 5.3, 5.36) : 1;
+  // the page steps back while the number stands in front of it
+  var dim = vIn * (1 - vMove);
+  sw.style.opacity = 1 - dim * .84; sw.style.filter = dim > .01 ? 'blur(' + (dim * 3) + 'px)' : 'none';
+  vtx.style.opacity = K(t, 2.6, 2.75) * (1 - K(t, 2.95, 3.1));
+  vtx.style.top = (by0 + bigH * bs0 - (L.phone ? 10 : 20)) + 'px';
+  vtx.style.transform = 'translateY(' + ((1 - K(t, 2.6, 2.9)) * 30 - K(t, 2.95, 3.2) * 40) + 'px)';
+
+  /* 4. the pen */
+  var sr = sw.getBoundingClientRect();
+  var paths = '';
+  var lastY = { l: -1e9, r: -1e9 }, nAlpha = 1 - K(t, 4.6, 4.8), listY = sr.bottom + 14;
+  NOTES.forEach(function (n, i) {
+    var a = K(t, 3.55 + i * .2, 3.75 + i * .2) * nAlpha;
+    var tg = ld.querySelector('[data-t="' + n.t + '"]').getBoundingClientRect();
+    var px = n.side === 'l' ? tg.left : tg.right, py = tg.top + tg.height / 2;
+    n.el.style.opacity = a;
+    if (!L.narrow) {
+      n.el.style.width = '250px';
+      var ny = Math.max(py - 12, lastY[n.side] + 14);
+      lastY[n.side] = ny + n.el.offsetHeight;
+      var nx = n.side === 'l' ? sr.left - 300 : sr.right + 50;
+      n.el.style.left = nx + 'px'; n.el.style.top = ny + 'px';
+      n.el.style.transform = 'translateX(' + ((1 - out(a)) * (n.side === 'l' ? -24 : 24)) + 'px)';
+      var ax = n.side === 'l' ? nx + 258 : nx - 8, ay = ny + 13;
+      if (a > 0.01) {
+        var d = Kit.rough.arrow(ax, ay, px + (n.side === 'l' ? -5 : 5), py, i * 7 + 2, n.side === 'l' ? -.12 : .12);
+        paths += '<path class="red" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="' + (1 - out(a)) + '" opacity="' + (.85 * a) + '" d="' + d + '"/>';
+      }
+      n.pin.style.opacity = 0;
+    } else {
+      // narrow: numbered pins on the page, the notes listed under it
+      n.pin.style.opacity = a; n.pin.style.left = px + 'px'; n.pin.style.top = py + 'px';
+      n.el.style.left = '20px'; n.el.style.width = (vw - 40) + 'px'; n.el.style.textAlign = 'left';
+      n.el.style.top = listY + 'px';
+      n.el.innerHTML = '<b>' + (i + 1) + '. ' + n.b + '</b>' + (L.phone ? '' : n.s);
+      listY += n.el.offsetHeight + 6;
+      n.el.style.transform = 'translateY(' + ((1 - out(a)) * 12) + 'px)';
+    }
+  });
+
+  /* 5. the job */
+  var ja = K(t, 4.75, 5.05);
+  job.style.opacity = ja;
+  if (L.phone) { job.style.width = (vw - 40) + 'px'; job.style.left = '20px'; job.style.top = (L.jy + 828 * L.js / 2 + 52) + 'px'; }
+  else if (L.narrow) { var w = Math.min(600, vw - 80); job.style.width = w + 'px'; job.style.left = ((vw - w) / 2) + 'px'; job.style.top = (L.jy + 828 * L.js / 2 + 40) + 'px'; }
+  else { job.style.width = '440px'; job.style.left = (L.jx + 320 * L.js + 64) + 'px'; job.style.top = (L.cy - 828 * L.js / 2) + 'px'; }
+  // the asks rise faster than the page: parallax
+  var flow = K(t, 5.3, 6.5);
+  var lift = L.phone ? flow * 36 : flow * 60;
+  job.style.transform = 'translateY(' + ((1 - out(ja)) * 70 - lift) + 'px)';
+  asks.forEach(function (li, i) {
+    var on = t > 5.65 + i * .14;
+    li.classList.toggle('on', on);
+    lf.querySelectorAll('mark[data-m="' + i + '"]').forEach(function (m) { m.classList.toggle('on', on && i < 5); });
+    if (on && i < 5 && !L.narrow) {
+      var em = li.querySelector('em').getBoundingClientRect();
+      var tgt = lf.querySelector('[data-a="' + i + '"]');
+      if (tgt) {
+        var tr = tgt.getBoundingClientRect();
+        var ax = li.getBoundingClientRect().left - 10, ay = em.top + em.height / 2, px = sr.right - 4, py = tr.top + tr.height / 2;
+        var k = K(t, 5.65 + i * .14, 5.8 + i * .14);
+        paths += '<path class="blue" pathLength="1" stroke-dasharray="1" stroke-dashoffset="' + (1 - k) + '" opacity=".55" d="M' + ax + ' ' + ay + ' C ' + (ax + px) / 2 + ' ' + ay + ', ' + (ax + px) / 2 + ' ' + py + ', ' + px + ' ' + py + '"/>';
+      }
+    }
+  });
+  th.innerHTML = paths;
+
+  /* the pill says what this moment means */
+  var key = t < 1.0 ? 'a' : t < 2.35 ? 'b' : t < 3.5 ? 'c' : t < 4.7 ? 'd' : t < 6.0 ? 'e' : t < END + .5 ? 'f' : 'g';
+  if (key !== pillKey) { pillKey = key; setPill(key); }
+}
+
+var PILL = {
+  a: ['Scroll to watch a resume get scanned.', 'Or drop yours. Free, no account.', 'Choose a file'],
+  b: ['Scanning Maya’s resume.', 'Maya is an example. Yours takes about ten seconds.', 'Scan mine'],
+  c: ['54 out of 100.', 'Yours might do better. The scan is free.', 'Scan mine'],
+  d: ['54. Five things to fix.', 'Each note sits on the line that caused it.', 'Scan mine'],
+  e: ['Paste a job. The page is rewritten in its words.', 'One credit, from $2. Credits never expire.', 'Paste a job'],
+  f: ['93. Ready to send.', 'Five of six asks answered from her own lines.', 'Fix mine'],
+  g: ['About ten seconds, free.', 'PDF or Word. No account.', 'Choose a file']
+};
+function setPill(k) {
+  var p = PILL[k], tx = $('ptx');
+  tx.classList.remove('swap'); void tx.offsetWidth; tx.classList.add('swap');
+  tx.innerHTML = '<b>' + p[0] + '</b><small>' + p[1] + '</small>';
+  $('pbtn').textContent = p[2];
+}
+
+/* ------------------------------------------------------------------ after the stage: plain parallax */
+var lay = [].slice.call(document.querySelectorAll('[data-k]'));
+function drift() {
+  var vh = innerHeight;
+  var tr = $('turn').getBoundingClientRect(), c2 = clamp(tr.top / vh, -1, 1);
+  $('turnH').style.transform = 'translateY(' + (c2 * vh * .22) + 'px)';
+  $('slot').style.transform = 'translateY(' + (c2 * vh * .42) + 'px) rotate(' + (c2 * -4) + 'deg)';
+}
+
+addEventListener('resize', function () { layout(); readScroll(); last = -1; drift(); });
+addEventListener('scroll', function () { readScroll(); drift(); }, { passive: true });
+addEventListener('dragover', function (e) { e.preventDefault(); document.body.classList.add('over'); });
+addEventListener('dragleave', function (e) { if (!e.relatedTarget) document.body.classList.remove('over'); });
+addEventListener('drop', function (e) { e.preventDefault(); document.body.classList.remove('over'); });
+layout(); readScroll(); T = target; drift(); frame();
+Kit.chrome('home');
+[].forEach.call(document.querySelectorAll('.rules .lie'), function (el, i) { Kit.mark(el, 'strike', { w: innerWidth < 600 ? 4 : 6, seed: i * 5 + 1, at: .7 }); });
+Kit.start();
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejectly · Page not found</title>
+<meta name="claude:search" content="Rejectly page-not-found simulation: a returned letter with the address struck out and three ways on.">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* a letter come back: the address struck out, a red stamp, three ways on */
+.nf { min-height: 100vh; max-width: 1100px; margin: 0 auto; padding: 22vh 32px 16vh; }
+.env { position: relative; max-width: 620px; margin-top: 7vh; padding: 36px 40px 40px; background: #F2EEE6; box-shadow: var(--sheet-sh); transform: rotate(-1.2deg); }
+.env small { display: block; font-size: 13px; color: var(--ink-3); }
+.env .ad { display: inline-block; margin-top: 10px; font: 400 clamp(18px, 2.2vw, 24px)/1.4 var(--ui); color: #3a3c41; word-break: break-all; }
+.env .why { position: absolute; right: 34px; bottom: 28px; font: 700 24px/1 var(--hand); color: var(--pen); transform: rotate(-6deg); }
+.env .pm { position: absolute; right: 28px; top: -26px; width: 108px; height: 108px; border: 2px solid rgba(224,53,43,.75); border-radius: 50%; display: grid; place-items: center; text-align: center; font: 700 10.5px/1.35 var(--print); letter-spacing: .08em; color: rgba(224,53,43,.85); transform: rotate(14deg); }
+.env .pm::before { content: ""; position: absolute; inset: 6px; border: 1px dashed rgba(224,53,43,.5); border-radius: 50%; }
+.ways { margin-top: 9vh; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; max-width: 900px; }
+.ways a { text-decoration: none; }
+.ways b { display: block; font: 700 22px/1.2 var(--ui); letter-spacing: -.02em; }
+.ways span { display: block; margin-top: 6px; color: var(--ink-2); }
+.ways a:hover b { text-decoration: underline; }
+@media (max-width: 999px) { .env .ad { font-size: 15px; white-space: nowrap; } .nf { padding-top: 16vh; } .ways { grid-template-columns: minmax(0, 1fr); gap: 24px; } .env { padding: 28px 22px 64px; } .env .pm { width: 84px; height: 84px; font-size: 8.5px; right: 14px; } }
+</style>
+</head>
+<body>
+<main class="nf">
+  <h1 class="h2">Nothing at this address.</h1>
+  <p class="lede">The page may have moved, or the link has a typo. It isn’t you.</p>
+  <div class="env"><div class="pm">RETURNED<br>NO SUCH<br>PAGE</div><small>Addressed to</small><span class="ad" id="ad"></span><span class="why">moved?</span></div>
+  <div class="ways">
+    <a href="home.html"><b>The home page</b><span>What Rejectly does, in one scroll.</span></a>
+    <a href="ats.html"><b>The free scan</b><span>19 checks on your resume, no account.</span></a>
+    <a href="guides.html"><b>The guides</b><span>31 posts, by what you’re stuck on.</span></a>
+  </div>
+</main>
+<footer class="foot"></footer>
+<script src="kit.js"></script>
+<script>
+document.getElementById('ad').textContent = 'rejectly.pro/blog/ats-resume-tips-2025';
+Kit.chrome('');
+Kit.mark(document.getElementById('ad'), 'strike', { w: 3, when: () => Kit.out(Kit.clamp((performance.now() - 700) / 600, 0, 1)) });
+Kit.pill('nf', '<span class="tx"><b>Page not found.</b><small>The scan is still free.</small></span><a class="btn" href="ats.html">Scan free</a>');
+Kit.start();
+</script>
+</body>
+</html>

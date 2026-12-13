@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejectly · A first resume for a data analyst</title>
+<meta name="claude:search" content="Rejectly role page simulation: one entry-level resume fixed in three passes, graded by the real scorer, then a recruiter search.">
+<link rel="stylesheet" href="kit.css">
+<style>
+.top { padding: 20vh 0 4vh; }
+.top .h1 { font-size: clamp(44px, 6.4vw, 96px); }
+.rb { position: relative; display: inline; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; }
+.rb svg.ch { width: .42em; height: .42em; margin-left: .1em; stroke: var(--ink-3); stroke-width: 3; fill: none; vertical-align: .08em; }
+.rmenu { position: absolute; z-index: 30; margin-top: 10px; width: 280px; padding: 6px; border-radius: 16px; background: rgba(255,255,255,.86); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: 0 0 0 .5px rgba(13,14,16,.14), 0 20px 40px -16px rgba(0,0,0,.3); display: none; }
+.rmenu.open { display: block; }
+.rmenu a { display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 10px; font: 500 16px/1.2 var(--ui); letter-spacing: 0; color: var(--ink); text-decoration: none; }
+.rmenu a.on { background: rgba(13,14,16,.06); font-weight: 600; }
+.rmenu a span { color: var(--ink-3); font-weight: 400; }
+
+/* three passes over one page */
+.ps .stage { height: 100%; max-width: 1220px; margin: 0 auto; padding: 84px 32px 110px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 64px; align-items: center; }
+.cap { position: relative; min-height: 320px; }
+.cap .of { font-size: 15px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.cap h2 { margin: 8px 0 0; font: 700 clamp(32px, 3.6vw, 52px)/1.02 var(--ui); letter-spacing: -.04em; text-wrap: balance; }
+.cap > p { margin: 14px 0 0; max-width: 440px; font-size: 18px; line-height: 1.5; color: var(--ink-2); }
+.cap .fx { margin: 22px 0 0; padding: 0; list-style: none; }
+.cap .fx li { margin: 0 0 6px; }
+.dots { display: flex; gap: 6px; margin-top: 28px; }
+.dots i { width: 26px; height: 4px; border-radius: 2px; background: rgba(13,14,16,.12); transition: background .3s; }
+.dots i.on { background: var(--ink); }
+.cap .in { animation: cin .5s var(--ease) both; }
+@keyframes cin { from { opacity: 0; transform: translateY(12px); } }
+
+.shw { position: relative; }
+.pg { position: absolute; left: 0; top: 0; width: 640px; height: 828px; transform-origin: 0 0; background: #fff; box-shadow: var(--sheet-sh); overflow: hidden; }
+.doc { position: absolute; inset: 0; padding: 40px 50px; font: 400 var(--fs, 11.4px)/1.46 var(--doc); color: #1b1c1f; transition: opacity .35s; }
+.doc .nm { font-size: 2.2em; font-weight: 700; line-height: 1.1; }
+.doc .hd { font-size: 1.15em; color: #333; }
+.doc .ct { margin-top: 3px; color: #444; }
+.doc h4 { margin: 1.2em 0 .4em; padding-bottom: 2px; border-bottom: .8px solid #1b1c1f; font-size: 1em; text-transform: uppercase; letter-spacing: .04em; }
+.doc .rw { display: flex; justify-content: space-between; gap: 14px; font-weight: 700; }
+.doc .rw span { font-weight: 400; white-space: nowrap; }
+.doc .sb { color: #444; }
+.doc .li { position: relative; padding-left: 14px; margin: 2px 0; }
+.doc .li::before { content: "•"; position: absolute; left: 2px; }
+.doc p { margin: 2px 0 4px; }
+.doc .new { position: relative; }
+.doc .new::after { content: ""; position: absolute; left: -22px; top: .2em; bottom: .2em; width: 2.4px; border-radius: 2px; background: var(--pencil); opacity: .75; transform: rotate(1.2deg); }
+.draft { position: absolute; inset: 0; padding: 40px 36px; margin: 0; font: 400 11.2px/1.55 var(--print); white-space: pre; color: #26282c; background: #fff; transition: opacity .35s; }
+.grade { position: absolute; z-index: 5; right: 26px; top: 22px; display: flex; align-items: baseline; gap: 16px; font: 700 40px/1 var(--ui); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.grade .was { position: relative; font-size: 26px; color: var(--ink-3); }
+.grade .now { position: relative; padding: 4px 8px; }
+.grade svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+
+/* the search a recruiter runs */
+.sr { padding: 18vh 0 10vh; }
+.q { margin-top: 6vh; font: 600 clamp(20px, 2vw, 28px)/1.5 var(--ui); letter-spacing: -.01em; }
+.q .op { color: var(--ink-3); font-weight: 400; }
+.q mark { padding: 0 .12em; }
+.q .miss { color: var(--pen); text-decoration: none; }
+.vs { margin-top: 7vh; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.vs b { display: block; font: 700 clamp(44px, 5vw, 76px)/1 var(--ui); letter-spacing: -.045em; }
+.vs span { display: block; margin-top: 10px; color: var(--ink-2); }
+.vs .a b { color: var(--ink-3); }
+.src { margin-top: 6vh; max-width: 640px; font-size: 14px; color: var(--ink-3); }
+
+/* the questions that come before the resume */
+.kq { padding: 8vh 0 14vh; }
+.kn { margin-top: 6vh; }
+.kn div { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; padding: 22px 0; border-top: 1px solid rgba(13,14,16,.1); }
+.kn b { font: 600 20px/1.35 var(--ui); }
+.kn span { color: var(--ink-2); }
+
+@media (max-width: 999px) {
+  .ps .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 16px; padding: 72px 22px 100px; align-items: start; justify-items: center; }
+  .shw { order: 1; } .cap { order: 2; min-height: 0; width: 100%; }
+  .cap h2 { font-size: 26px; } .cap > p { font-size: 16px; margin-top: 8px; }
+  .cap .fx { display: none; } .dots { margin-top: 14px; }
+  .vs { grid-template-columns: 1fr; gap: 26px; }
+  .kn div { grid-template-columns: 1fr; gap: 6px; }
+}
+</style>
+</head>
+<body>
+
+<section class="top wrap">
+  <h1 class="h1">A first resume <span id="prep">for a</span> <button class="rb" id="rb" type="button"><span id="rl"></span><svg class="ch" viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></button>.</h1>
+  <div class="rmenu" id="menu"></div>
+  <p class="lede" id="lede"></p>
+</section>
+
+<section class="scene ps" id="ps">
+  <div class="stick">
+    <div class="stage">
+      <div class="cap" id="cap"></div>
+      <div class="shw" id="shw"><div class="pg" id="pg"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sr wrap">
+  <h2 class="h2">Then a recruiter searches.</h2>
+  <p class="lede" id="who"></p>
+  <div class="q" id="q"></div>
+  <div class="vs">
+    <div class="a"><b id="va"></b><span>found on the first draft.</span></div>
+    <div><b id="vb"></b><span>found on the finished page.</span></div>
+  </div>
+  <p class="src" id="src"></p>
+</section>
+
+<section class="kq wrap">
+  <h2 class="h2">And before any of it: a few questions.</h2>
+  <p class="lede">Many applications ask these first. A wrong answer can end an application whatever the resume says, so answer them as carefully.</p>
+  <div class="kn" id="kn"></div>
+</section>
+
+<footer class="foot"></footer>
+
+<script src="kit.js"></script>
+<script src="role-data.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const NAMES = { single_column: 'One column', no_creative_dividers: 'Plain section lines', no_special_chars: 'No symbols like ◆ or ✓', word_count: 'Enough to read', quantified_achievements: 'Numbers you can back up', has_skills_listed: 'Skills listed one by one', has_contact_info: 'Contact details in the body' };
+  const keys = Object.keys(R);
+  let slug = 'data-analyst', S, step = -1;
+
+  const bt = (b) => b.t === 'row' ? b.l + '|' + b.r : b.t === 'sk' ? b.l + '|' + b.s : b.s;
+  function docHTML(blocks, prev) {
+    const had = new Set((prev || []).map(bt));
+    let h = '';
+    blocks.forEach((b) => {
+      const nw = prev && !had.has(bt(b)) && b.t !== 'ctc' ? ' new' : '';
+      if (b.t === 'name') h += '<div class="nm' + nw + '">' + esc(b.s) + '</div>';
+      else if (b.t === 'head') h += '<div class="hd' + nw + '">' + esc(b.s) + '</div>';
+      else if (b.t === 'ctc') h += '<div class="ct' + (b.c ? ' new' : '') + '">' + esc(b.s) + '</div>';
+      else if (b.t === 'h') h += '<h4' + (nw ? ' class="new"' : '') + '>' + esc(b.s) + '</h4>';
+      else if (b.t === 'row') h += '<div class="rw' + nw + '">' + esc(b.l) + '<span>' + esc(b.r) + '</span></div>';
+      else if (b.t === 'sub') h += '<div class="sb' + nw + '">' + esc(b.s) + '</div>';
+      else if (b.t === 'li') h += '<div class="li' + nw + '">' + esc(b.s) + '</div>';
+      else if (b.t === 'sk') h += '<p class="' + nw + '"><b>' + esc(b.l) + '</b>  ' + esc(b.s) + '</p>';
+      else h += '<p class="' + nw + '">' + esc(b.s) + '</p>';
+    });
+    return h;
+  }
+  const CAPS = [
+    ['The first draft.', 'Two columns, skill bars, a symbol after the name. This is it as an applicant tracking system reads it: straight across both columns.'],
+    ['Pass 1: readable.', 'The same words, in one column, top to bottom. Contact details move out of the sidebar, into the page.'],
+    ['Pass 2: searchable.', 'The words a recruiter types: the job title as a headline, real dates, the degree spelled out, each skill on its own.'],
+    ['Pass 3: worth reading.', 'What a person wants to read: what was done, with the real numbers. Nothing that wasn’t done.']
+  ];
+  function build() {
+    S = R[slug];
+    $('rl').textContent = S.role.toLowerCase(); $('prep').textContent = S.prep;
+    $('lede').textContent = S.lede + ' Scroll, and the page gets fixed in three passes, graded by the same 19 checks as the free scan.';
+    $('menu').innerHTML = keys.map((k) => '<a href="#" data-s="' + k + '" class="' + (k === slug ? 'on' : '') + '">' + R[k].role + '<span>' + R[k].sc.g[0] + ' → ' + R[k].sc.g[3] + '</span></a>').join('');
+    $('pg').innerHTML = '<pre class="draft" id="d0">' + esc(S.draft) + '</pre>' + S.docs.map((b, i) => '<div class="doc" id="d' + (i + 1) + '" style="opacity:0">' + docHTML(b, i ? S.docs[i - 1] : null) + '</div>').join('') +
+      '<div class="grade" id="gr"><span class="was" id="gw"></span><span class="now" id="gn"></span></div>';
+    // the page is letter size; the type steps down if a pass runs long
+    for (let i = 1; i <= 3; i++) { const d = $('d' + i); let f = 11.4; d.style.setProperty('--fs', f + 'px'); d.style.opacity = 1; while (d.scrollHeight > 828 && f > 9) { f -= .2; d.style.setProperty('--fs', f + 'px'); } d.style.opacity = 0; }
+    // the search
+    const fin = S.docs[2].map(bt).join(' \n '), dr = S.draft;
+    const has = (txt, t) => new RegExp('(^|[^a-z])' + t.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)', 'i').test(txt);
+    const found = (txt) => S.search.g.filter((g) => g.some((t) => has(txt, t))).length;
+    $('who').textContent = S.search.who + ' types something like this into the stored applications:';
+    $('q').innerHTML = S.search.g.map((g) => (g.length > 1 ? '(' : '') + g.map((t) => has(fin, t) ? '<mark>' + t + '</mark>' : t).join(' <span class="op">or</span> ') + (g.length > 1 ? ')' : '')).join(' <span class="op">and</span> ');
+    $('va').textContent = found(dr) + ' of ' + S.search.g.length; $('vb').textContent = found(fin) + ' of ' + S.search.g.length;
+    $('src').textContent = S.stat || '';
+    $('kn').innerHTML = (S.knock || []).map((k) => '<div><b>' + k[0] + '</b><span>' + k[1].split(' · ').join(' / ') + '</span></div>').join('');
+    step = -1; fit();
+  }
+  let SC = 1;
+  function fit() {
+    const narrow = innerWidth < 1000, vh = innerHeight;
+    SC = narrow ? Math.min((innerWidth - 44) / 640, (vh * .55) / 828) : Math.min(.82, (vh - 190) / 828);
+    $('pg').style.transform = 'scale(' + SC + ')'; $('shw').style.width = 640 * SC + 'px'; $('shw').style.height = 828 * SC + 'px';
+  }
+  function ring(el, seed) { const w = el.offsetWidth, h = el.offsetHeight; return '<svg class="mk" aria-hidden="true"><path class="' + (seed < 0 ? 'ok' : 'pen') + '" stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="' + Kit.rough.ellipse(w / 2, h / 2, w / 2 + 10, h / 2 + 6, Math.abs(seed)) + '"/></svg>'; }
+  function setStep(k) {
+    if (k === step) return; step = k;
+    for (let i = 0; i <= 3; i++) $('d' + i).style.opacity = i === k ? 1 : 0;
+    const g = S.sc.g, fx = k ? S.sc.fixed[k] : [];
+    $('gw').innerHTML = k ? g[k - 1] : ''; $('gn').innerHTML = g[k];
+    $('gn').style.color = g[k] === 100 ? 'var(--pass)' : 'var(--pen)';
+    $('gn').insertAdjacentHTML('beforeend', ring($('gn'), g[k] === 100 ? -(k + 3) : k + 3));
+    if (k) { const w = $('gw'); w.insertAdjacentHTML('beforeend', '<svg class="mk" aria-hidden="true"><path class="pen" stroke-width="2.6" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="' + Kit.rough.strike(-2, w.offsetWidth + 2, w.offsetHeight / 2, k + 9) + '"/></svg>'); }
+    const t0 = performance.now();
+    const draw = () => { const a = Kit.clamp((performance.now() - t0) / 500, 0, 1); document.querySelectorAll('#gr path').forEach((p, i) => (p.style.strokeDashoffset = 1 - Kit.out(Kit.clamp(a * 1.6 - (p.closest('.now') ? .5 : 0), 0, 1)))); if (a < 1) requestAnimationFrame(draw); };
+    requestAnimationFrame(draw);
+    $('cap').innerHTML = '<div class="in"><div class="of">' + (k ? 'Pass ' + k + ' of 3' : 'Before') + '</div><h2>' + CAPS[k][0] + '</h2><p>' + CAPS[k][1] + '</p>' +
+      (fx.length ? '<ul class="fx pn">' + fx.map((c) => '<li>' + (NAMES[c.id] || c.id) + ', +' + c.points + '</li>').join('') + '</ul>' : '') +
+      '<div class="dots">' + [0, 1, 2, 3].map((i) => '<i class="' + (i <= k ? 'on' : '') + '"></i>').join('') + '</div></div>';
+    Kit.pill('s' + k, '<span class="tx"><b>' + g[k] + ' of 100.</b><small>' + (k === 3 ? 'Same checks as the free scan. Try yours.' : 'Graded by the same 19 checks as the free scan.') + '</small></span><a class="btn" href="ats.html">' + (k === 3 ? 'Scan mine' : 'Scan free') + '</a>');
+  }
+  Kit.scene($('ps'), 3.4, (p) => setStep(Math.min(3, Math.floor(p * 4.1))));
+  $('rb').addEventListener('click', () => { const r = $('rb').getBoundingClientRect(); $('menu').style.left = r.left + 'px'; $('menu').classList.toggle('open'); });
+  $('menu').addEventListener('click', (e) => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); slug = a.dataset.s; $('menu').classList.remove('open'); build(); setStep(0); });
+  Kit.chrome('');
+  build(); setStep(0);
+  addEventListener('resize', fit);
+  Kit.fit(fit);
+  Kit.start();
+}
+</script>
+</body>
+</html>

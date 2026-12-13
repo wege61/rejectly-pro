@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejectly · How ATS Parses Your Resume</title>
+<meta name="claude:search" content="Rejectly guide article simulation: the cover moves at half speed under the paper, with pencil margin notes and reading progress.">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* the post's own picture, pinned; the paper slides up over it */
+.cover { position: fixed; z-index: -1; left: 0; right: 0; top: 0; height: 78vh; overflow: hidden; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform, filter; }
+.cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.25), rgba(0,0,0,0) 40%, rgba(242,242,239,.0) 80%); }
+.row { position: relative; max-width: 1200px; margin: 0 auto; padding: 52vh 32px 0; display: grid; grid-template-columns: 220px minmax(0, 720px) minmax(0, 1fr); gap: 40px; }
+.paper { grid-column: 2; position: relative; padding: 64px 72px 76px; background: #fff; box-shadow: var(--sheet-sh); font: 400 18.5px/1.72 var(--ui); color: #26282c; }
+.paper .meta { font-size: 14px; color: var(--ink-3); }
+.paper h1 { margin: 12px 0 0; font: 700 clamp(34px, 3.8vw, 54px)/1.02 var(--ui); letter-spacing: -.04em; color: var(--ink); text-wrap: balance; }
+.paper .dek { margin: 18px 0 0; font-size: 20px; line-height: 1.5; color: var(--ink-2); }
+.paper .short { margin: 34px 0 30px; padding: 22px 0; border-top: 1px solid rgba(13,14,16,.12); border-bottom: 1px solid rgba(13,14,16,.12); font: 600 21px/1.4 var(--ui); letter-spacing: -.01em; color: var(--ink); }
+.paper .short small { display: block; margin-bottom: 6px; font: 400 14px var(--ui); color: var(--ink-3); }
+.paper h2 { margin: 46px 0 12px; font: 700 28px/1.15 var(--ui); letter-spacing: -.025em; color: var(--ink); }
+.paper h3 { margin: 32px 0 8px; font: 700 20px/1.25 var(--ui); color: var(--ink); }
+.paper p { margin: 0 0 18px; }
+.paper strong { font-weight: 600; }
+.paper #m1 { position: relative; }
+/* Maya, inside the paragraph that talks about her */
+.ex { margin: 30px -24px 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.ex small { display: block; margin-bottom: 8px; font-size: 13px; color: var(--ink-3); }
+.made { display: grid; grid-template-columns: 38% 1fr; min-height: 150px; font: 400 12.5px/1.5 "Avenir Next", "Helvetica Neue", Arial, sans-serif; box-shadow: 0 0 0 1px rgba(13,14,16,.08); }
+.made > div:first-child { padding: 14px; color: #ece8f4; background: #3b2c5a; }
+.made > div:last-child { padding: 14px; color: #2b2b33; }
+.read { min-height: 150px; padding: 14px; background: #fafaf8; box-shadow: 0 0 0 1px rgba(13,14,16,.08); font: 400 13px/1.6 var(--print); color: #26282c; }
+.whose { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: -18px -24px 34px; font-size: 15px; color: var(--ink-3); }
+.mg { grid-column: 1; grid-row: 1; position: relative; }
+.mg .pc { position: absolute; right: 0; width: 210px; text-align: right; }
+.next { grid-column: 2; display: grid; grid-template-columns: 200px 1fr; gap: 24px; align-items: center; margin: 40px 0 0; text-decoration: none; }
+.next img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.next small { display: block; font-size: 14px; color: var(--ink-3); }
+.next b { display: block; margin-top: 6px; font: 700 24px/1.2 var(--ui); letter-spacing: -.02em; }
+.foot { margin-top: 14vh; background: var(--bg, #F2F2EF); }
+body { background: transparent; }
+html { background: #F2F2EF; }
+.below { position: relative; background: #F2F2EF; }
+#pbar { position: absolute; left: 22px; right: 22px; bottom: 0; height: 2px; border-radius: 2px; background: rgba(13,14,16,.08); overflow: hidden; }
+#pbar i { display: block; height: 100%; width: 0; background: var(--ink); }
+
+@media (max-width: 1199px) {
+  .row { grid-template-columns: minmax(0, 1fr); padding: 46vh 18px 0; }
+  .paper, .next { grid-column: 1; }
+  .paper { padding: 34px 24px 44px; font-size: 17.5px; }
+  .ex { margin: 24px 0 30px; grid-template-columns: minmax(0, 1fr); }
+  .whose { margin: -14px 0 30px; flex-direction: column; align-items: flex-start; }
+  .mg { display: none; }
+  .paper .inl { display: block; margin: -4px 0 20px; }
+  .next { grid-template-columns: 110px 1fr; }
+  .next b { font-size: 19px; }
+}
+@media (min-width: 1200px) { .paper .inl { display: none; } }
+</style>
+</head>
+<body>
+
+<div class="cover"><img id="cimg" alt=""></div>
+<div class="row" id="row">
+  <aside class="mg" id="mg">
+    <div class="pc" data-to="m1"><b>Like reading a newspaper straight across.</b>Both columns, one line at a time.</div>
+    <div class="pc" data-to="m3"><b>The free scan lists the headings it found.</b>A missing one is the first thing to fix.</div>
+  </aside>
+  <article class="paper" id="paper"></article>
+  <a class="next" id="next" href="article.html"></a>
+</div>
+<div class="below"><footer class="foot"></footer></div>
+
+<script src="kit.js"></script>
+<script src="guides-data.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id), A = G.ART, N = G.NEXT;
+  $('cimg').src = 'img/' + A.i; $('cimg').alt = A.a || '';
+  const ex = '<div class="ex"><div><small>What Maya made</small><div class="made"><div>Contact Me<br>(555) 014-2290<br>maya.chen@mail.com</div><div><b>Profile</b><br>Economics student who loves working with data.</div></div></div>' +
+    '<div><small>What an ATS reads</small><div class="read" id="rd">Contact Me Profile (555) 014-2290 Economics student maya.chen@mail.com who loves working with data.</div></div></div>' +
+    '<div class="whose"><span>Showing Maya’s resume, our example.</span><a class="btn two" href="ats.html">Show it on mine</a></div>' +
+    '<p class="inl pc"><b>Like reading a newspaper straight across.</b>Both columns, one line at a time.</p>';
+  $('paper').innerHTML = '<span class="meta">' + A.c + ', ' + A.m + ' read</span><h1>' + A.t + '</h1><p class="dek">' + A.x + '</p>' +
+    '<div class="short"><small>The short answer</small>It pulls the text out of your file, sorts it under the headings it knows, then lets a recruiter search it. Columns, tables, headers and pictures are where it goes wrong.</div>' +
+    G.INTRO + G.P1.replace('__EX__', ex) + G.P2.replace('</h3>', '</h3><p class="inl pc"><b>The free scan lists the headings it found.</b>A missing one is the first thing to fix.</p>');
+  $('next').innerHTML = '<img src="img/' + N.i + '" alt=""><div><small>Next</small><b>' + N.t + ' →</b></div>';
+
+  // margin notes sit beside the line they're about
+  function margin() {
+    if (innerWidth < 1200) return;
+    const mr = $('mg').getBoundingClientRect(); let last = 0;
+    $('mg').querySelectorAll('.pc').forEach((n) => { const y = Math.max($(n.dataset.to).getBoundingClientRect().top - mr.top - 4, last); n.style.top = y + 'px'; last = y + n.offsetHeight + 30; });
+  }
+  margin();
+  if (innerWidth >= 1200) $('mg').querySelectorAll('.pc').forEach((n, i) => Kit.mark(n.querySelector('b'), 'arrow', { to: $(n.dataset.to), cls: 'pencil', w: 1.8, fx: n.querySelector('b').offsetWidth + 8, fy: 12, tx: -14, ty: 14, bend: -.18, seed: i + 4, at: .72 }));
+  // the jumbled line: an ATS reading both columns at once, circled in pencil
+  if (innerWidth >= 1200) Kit.mark($('rd'), 'circle', { cls: 'pencil', w: 1.8, pad: 8, padY: 6, at: .7 });
+
+  // the cover moves at half the page's speed and dims as the paper covers it
+  const words = $('paper').innerText.split(/\s+/).length, mins = +A.m.replace(/\D/g, '') || Math.round(words / 230);
+  Kit.each((y, vh) => {
+    $('cimg').style.transform = 'translate3d(0,' + (-y * .5) + 'px,0) scale(' + (1 + y / vh * .06) + ')';
+    $('cimg').style.filter = 'brightness(' + (1 - Kit.clamp(y / vh, 0, 1) * .35) + ')';
+    const pr = $('paper').getBoundingClientRect(), r = Kit.clamp((vh * .5 - pr.top) / pr.height, 0, 1);
+    const left = Math.max(0, Math.ceil(mins * (1 - r)));
+    Kit.pill('m' + left, '<span class="tx"><b>' + (r < .02 ? A.m + ' read' : left ? left + ' min left' : 'Done') + '</b><small>See it on your own resume, free.</small></span><a class="btn" href="ats.html">Scan yours</a><span id="pbar"><i></i></span>');
+    document.getElementById('bar').classList.toggle('dark', pr.top > 64);
+    const b = document.querySelector('#pbar i'); if (b) b.style.width = (r * 100) + '%';
+  });
+  Kit.chrome('guides');
+  addEventListener('resize', margin);
+  Kit.start();
+}
+</script>
+</body>
+</html>

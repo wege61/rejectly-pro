@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejectly · Pricing</title>
+<meta name="claude:search" content="Rejectly pricing simulation: a receipt that reprints for 1, 8 and 20 jobs with the cheapest way circled in pen.">
+<link rel="stylesheet" href="kit.css">
+<style>
+.top { padding: 22vh 0 6vh; }
+.rc .stage { height: 100%; max-width: 1200px; margin: 0 auto; padding: 80px 32px 110px; display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 64px; align-items: center; }
+.big { font: 700 clamp(110px, 15vw, 230px)/.86 var(--ui); letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.big small { display: block; margin-top: 18px; font: 600 clamp(22px, 2.2vw, 30px)/1.2 var(--ui); letter-spacing: -.02em; color: var(--ink-2); }
+.cnt { margin-bottom: 22px; font: 600 20px var(--ui); color: var(--ink-3); }
+.cnt b { color: var(--ink); }
+
+/* the receipt: printed top down as you scroll */
+.rw { position: relative; justify-self: end; width: 460px; }
+.slot { height: 14px; border-radius: 7px; background: #1a1b1e; box-shadow: inset 0 3px 6px rgba(0,0,0,.6); }
+.rcpt { position: relative; margin: -7px 14px 0; padding: 26px 26px 30px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 30px 60px -30px rgba(30,25,15,.45); font: 400 16px/1.5 var(--ui); clip-path: inset(0 0 calc(100% - var(--show, 100%)) 0); }
+.rcpt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; background: linear-gradient(-45deg, transparent 6px, #fff 6px) 0 0 / 12px 8px, linear-gradient(45deg, transparent 6px, #fff 6px) 0 0 / 12px 8px; }
+.rcpt h4 { margin: 0; font: 700 17px var(--ui); }
+.rcpt .d { color: var(--ink-3); font-size: 13px; }
+.rcpt hr { margin: 14px 0; border: 0; border-top: 1px dashed rgba(13,14,16,.25); }
+.ln { position: relative; display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+.ln.free span:last-child { color: var(--pass); font-weight: 600; }
+.ln.opt { padding: 7px 0; }
+.ln.tot { margin-top: 4px; font: 700 20px var(--ui); }
+.rcpt .k { margin: 6px 0 2px; font-size: 13px; color: var(--ink-3); }
+.fine { margin-top: 12px; font-size: 12.5px; line-height: 1.45; color: var(--ink-3); }
+.rcpt svg.mk { z-index: 2; }
+.note { position: absolute; width: 190px; font: 400 18px/1.22 var(--hand); color: var(--pen); opacity: 0; transition: opacity .3s; }
+.note b { display: block; font-weight: 700; }
+
+/* the three answers people want before paying */
+.qs { padding: 14vh 0 12vh; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
+.qs p { margin: 0; font-size: 16px; color: var(--ink-3); }
+.qs b { display: block; margin-top: 6px; font: 700 clamp(30px, 3.6vw, 52px)/1 var(--ui); letter-spacing: -.04em; color: var(--ink); }
+.qs span { display: block; margin-top: 12px; color: var(--ink-2); }
+
+@media (max-width: 999px) {
+  .rc .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 18px; padding: 74px 22px 100px; align-items: start; }
+  .big { font-size: 96px; } .big small { font-size: 20px; margin-top: 10px; }
+  .cnt { margin-bottom: 8px; font-size: 17px; }
+  .rw { justify-self: center; transform-origin: 50% 0; }
+  .note { display: none; }
+  .qs { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+}
+@media (max-width: 600px) { #pill .tx { display: none; } #pill .stp { margin-right: auto; } }
+</style>
+</head>
+<body>
+
+<section class="top wrap">
+  <h1 class="h1">Pay for the jobs you apply to.</h1>
+  <p class="lede">Looking is free: the scan, matching and letters. You pay when you tailor a resume to send. Scroll, or tell the pill how many jobs, and the receipt finds the cheapest way.</p>
+</section>
+
+<section class="scene rc" id="rc">
+  <div class="stick">
+    <div class="stage">
+      <div>
+        <div class="cnt" id="cnt"></div>
+        <div class="big" id="big"></div>
+      </div>
+      <div class="rw" id="rw">
+        <div class="slot"></div>
+        <div class="rcpt" id="rcpt"></div>
+        <div class="note" id="note"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="qs wrap">
+  <div data-k=".06"><p>Do credits expire?</p><b>Never.</b><span>Use them next month or next year.</span></div>
+  <div data-k=".14"><p>Can I get a refund?</p><b>Untouched packs.</b><span>A pack you haven’t used any credits from, within 14 days of buying it.</span></div>
+  <div data-k=".22"><p>Do I need an account to start?</p><b>Not for the scan.</b><span>19 checks, free, no card.</span></div>
+</section>
+
+<footer class="foot"></footer>
+
+<script src="kit.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const money = (v) => '$' + v.toFixed(2).replace(/\.00$/, '');
+  // $2 a credit, 10 for $7, Pro $12 a month for 150 runs. One tailored resume = one credit.
+  function plan(n) {
+    const packs = Math.floor(n / 10), rem = n % 10, topUp = rem * 2 > 7;
+    const opts = [
+      { k: 'single', label: n + ' × 1 credit', cost: n * 2 },
+      { k: 'mix', label: (packs + (topUp ? 1 : 0) ? (packs + (topUp ? 1 : 0)) + ' × 10 credits' : '') + (!topUp && rem && packs ? ' + ' : '') + (!topUp && rem ? rem + ' × 1 credit' : ''), cost: packs * 7 + (topUp ? 7 : rem * 2), left: (packs + (topUp ? 1 : 0)) * 10 + (topUp ? 0 : rem) - n },
+      { k: 'pro', label: 'Pro, one month', cost: 12 }
+    ];
+    const seen = {}, list = opts.filter((o) => !seen[o.label] && (seen[o.label] = 1));
+    const best = list.reduce((a, b) => (b.cost < a.cost ? b : a));
+    return { list, best };
+  }
+  let N = 1, manual = false;
+  function render(n) {
+    const { list, best } = plan(n), jobs = n === 1 ? 'job' : 'jobs';
+    $('cnt').innerHTML = '<b>' + n + ' ' + jobs + '</b>, tailored and sent';
+    $('big').innerHTML = money(best.cost) + '<small>' + (best.k === 'pro' ? 'a month, for ' + n + ' jobs' : 'once, for ' + n + ' ' + jobs) + '</small>';
+    $('rcpt').innerHTML =
+      '<h4>Rejectly</h4><div class="d">Your receipt for ' + n + ' ' + jobs + '</div><hr>' +
+      '<div class="ln free"><span>Free ATS scan, 19 checks</span><span>$0</span></div>' +
+      '<div class="ln free"><span>Match ' + n + ' ' + jobs + '</span><span>$0</span></div>' +
+      '<div class="ln free"><span>' + n + ' cover ' + (n === 1 ? 'letter' : 'letters') + '</span><span>$0</span></div><hr>' +
+      '<div class="ln"><span>Tailored ' + (n === 1 ? 'resume' : 'resumes') + ' × ' + n + '</span><span></span></div>' +
+      '<div class="k">Ways to pay</div>' +
+      list.map((o) => '<div class="ln opt" data-o="' + o.k + '"><span>' + o.label + '</span><span>' + money(o.cost) + (o.k === 'pro' ? '/mo' : '') + '</span></div>').join('') +
+      '<hr><div class="ln tot"><span>Total</span><span>' + money(best.cost) + (best.k === 'pro' ? '/mo' : '') + '</span></div>' +
+      '<div class="fine">Credits never expire. Unused packs refunded within 14 days. Pro cancels at the end of the month.</div>';
+    // the pen: a ring on the cheapest way, a line through the others
+    const rc = $('rcpt'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'mk'); rc.appendChild(svg);
+    let d = '';
+    rc.querySelectorAll('.opt').forEach((row, i) => {
+      const y = row.offsetTop + row.offsetHeight / 2, w = row.offsetWidth, x0 = row.offsetLeft;
+      if (row.dataset.o === best.k) d += '<path class="pen" stroke-width="2.4" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="' + Kit.rough.ellipse(x0 + w / 2, y, w / 2 + 12, row.offsetHeight / 2 + 4, n + i) + '"/>';
+      else d += '<path class="pen" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="' + Kit.rough.strike(x0, x0 + w, y, n * 3 + i) + '"/>';
+    });
+    svg.innerHTML = d;
+    const bestRow = rc.querySelector('[data-o="' + best.k + '"]');
+    const msg = best.k === 'pro' ? '<b>Pro wins here.</b>From 13 jobs a month, it’s cheaper.' : best.left > 0 ? '<b>' + best.left + ' left over.</b>They never expire.' : n === 1 ? '<b>Just one.</b>No pack needed.' : '<b>The cheapest way.</b>';
+    $('note').innerHTML = msg;
+    $('note').style.left = '-206px'; $('note').style.top = (bestRow.offsetTop + 14 - 10) + 'px';
+    Kit.pill('n' + n, '<span class="tx"><b>How many jobs?</b><small>Each one is a tailored resume.</small></span><span class="stp"><button type="button" data-d="-1" aria-label="Fewer">−</button><b>' + n + '<small>' + jobs + '</small></b><button type="button" data-d="1" aria-label="More">+</button></span><a class="btn" href="ats.html">' + (best.k === 'pro' ? 'Go Pro' : 'Buy') + ' · ' + money(best.cost) + '</a>');
+    document.querySelectorAll('#pill [data-d]').forEach((b) => (b.onclick = () => { manual = true; N = Math.max(1, Math.min(60, N + +b.dataset.d)); render(N); draw(1); }));
+  }
+  let lastStep = -1, drawn = 0;
+  function draw(q) {
+    drawn = q;
+    $('rcpt').querySelectorAll('svg.mk path').forEach((p, i) => (p.style.strokeDashoffset = 1 - Kit.out(Kit.clamp(q * 1.6 - i * .2, 0, 1))));
+    $('note').style.opacity = Kit.K(q, .55, .8);
+  }
+  // scroll: 1 job, then 8, then 20; each new receipt prints from the slot and the pen marks it
+  Kit.scene($('rc'), 3, (p) => {
+    const step = p < .34 ? 0 : p < .67 ? 1 : 2, seg = [p / .34, (p - .34) / .33, (p - .67) / .33][step];
+    if (step !== lastStep) { lastStep = step; manual = false; N = [1, 8, 20][step]; render(N); }
+    if (manual) return;
+    $('rcpt').style.setProperty('--show', (Kit.out(Kit.K(seg, 0, .45)) * 100) + '%');
+    draw(Kit.K(seg, .4, .85));
+  });
+  function fit() {
+    const narrow = innerWidth < 1000, rw = $('rw');
+    rw.style.transform = narrow ? 'scale(' + Math.min(1, (innerHeight - 330) / 560, (innerWidth - 44) / 460) + ')' : 'none';
+  }
+  Kit.chrome('pricing');
+  render(1); fit(); addEventListener('resize', fit);
+  Kit.fit(fit);
+  Kit.start();
+}
+</script>
+</body>
+</html>

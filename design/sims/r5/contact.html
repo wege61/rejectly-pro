@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejectly · Write to us</title>
+<meta name="claude:search" content="Rejectly contact page simulation: a lined letter with a matching answer pinned beside it, and an envelope with a postmark when sent.">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="letter.css">
+<style>
+.top { padding: 20vh 0 0; }
+.grid { margin-top: 8vh; display: grid; grid-template-columns: minmax(0, 700px) minmax(0, 1fr); gap: 64px; align-items: start; padding-bottom: 14vh; }
+.side { position: relative; padding-top: 70px; }
+.mx { opacity: 0; transform: translateY(10px); transition: opacity .35s, transform .45s var(--ease); }
+.mx.on { opacity: 1; transform: none; }
+.mx .pc { margin-bottom: 14px; }
+.mx .card { padding: 22px 24px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 18px 36px -22px rgba(30,25,15,.4); }
+.mx .card b { display: block; font: 700 30px/1 var(--ui); letter-spacing: -.035em; }
+.mx .card span { display: block; margin-top: 10px; font-weight: 600; }
+.mx .card p { margin: 6px 0 0; color: var(--ink-2); font-size: 16px; }
+.mx .card a { display: inline-block; margin-top: 12px; font-size: 15px; color: var(--ink-3); }
+.other { margin-top: 44px; font-size: 16px; color: var(--ink-3); }
+.other b { color: var(--ink); font-weight: 600; }
+svg.thr { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+@media (max-width: 999px) {
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .side { padding-top: 0; }
+  .mx:not(.on) { display: none; }
+  .mx .pc { display: none; }
+  svg.thr { display: none; }
+}
+</style>
+</head>
+<body>
+
+<section class="top wrap">
+  <h1 class="h1">Write to us.</h1>
+  <p class="lede">Rejectly is two people. Whatever you write here, one of us reads it.</p>
+  <div class="grid" id="grid">
+    <div id="lbox"></div>
+    <aside class="side" id="side">
+      <div class="mx" id="mx"></div>
+      <div class="other"><b>hello@rejectly.pro</b> works too.<br>Billing questions are fastest from your billing page.</div>
+    </aside>
+    <svg class="thr" id="thr"></svg>
+  </div>
+</section>
+<footer class="foot"></footer>
+
+<script src="kit.js"></script>
+<script src="faq-data.js"></script>
+<script src="letter.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  $('lbox').innerHTML = Letter.render('');
+  $('lbody').placeholder = '';
+  const STOP = new Set('a an the i my me do does is it can how what will to of for on in and or you your be are was have has with this that please hi hello thanks'.split(' '));
+  let shown = -1, sent = false;
+  // as you write, the question we already answered is pinned beside the letter, with a pencil line to it
+  function match() {
+    const ws = $('lbody').value.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !STOP.has(w));
+    let best = -1, bn = 0;
+    Q.forEach((x, i) => { const t = (x[1] + ' ' + x[3]).toLowerCase(); const n = ws.filter((w) => t.includes(w)).length; if (n > bn) { bn = n; best = i; } });
+    if (bn < 2) best = -1;
+    if (best !== shown) {
+      shown = best;
+      const x = Q[best];
+      $('mx').classList.toggle('on', best >= 0);
+      if (x) $('mx').innerHTML = '<div class="pc"><b>This might answer it.</b>If it does, no need to send.</div><div class="card"><b>' + x[2] + '</b><span>' + x[1] + '</span><p>' + x[3] + '</p><a href="faq.html">All 16 answers</a></div>';
+      thread();
+    }
+    pill();
+  }
+  function thread() {
+    if (shown < 0 || innerWidth < 1000) { $('thr').innerHTML = ''; return; }
+    const g = $('grid').getBoundingClientRect(), b = $('lbody').getBoundingClientRect(), c = $('mx').querySelector('.pc b').getBoundingClientRect();
+    const x1 = c.left - g.left - 10, y1 = c.top - g.top + c.height / 2, x2 = b.right - g.left + 14, y2 = b.top - g.top + 22;
+    const t0 = performance.now();
+    $('thr').innerHTML = '<path class="pencil" stroke-width="1.8" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="' + Kit.rough.arrow(x1, y1, x2, y2, 6, .2) + '"/>';
+    const p = $('thr').firstChild;
+    const step = () => { const a = Kit.clamp((performance.now() - t0 - 250) / 550, 0, 1); p.style.strokeDashoffset = 1 - Kit.out(a); if (a < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  function pill() {
+    if (sent) return;
+    const ok = Letter.valid();
+    Kit.pill('c' + ok, '<span class="tx"><b>To hello@rejectly.pro</b><small>' + (ok ? 'Ready when you are.' : 'Write it, add your email, send.') + '</small></span><button class="btn" type="button" id="send"' + (ok ? '' : ' disabled style="opacity:.4"') + '>Send</button>');
+    const s = $('send'); if (s) s.onclick = () => {
+      if (!Letter.valid()) return; sent = true; $('thr').innerHTML = '';
+      Letter.send($('grid'));
+      Kit.pill('sent', '<span class="tx"><b>Sent.</b><small>While you wait: see what an ATS reads in your resume.</small></span><a class="btn" href="ats.html">Scan free</a>');
+    };
+  }
+  $('lbody').addEventListener('input', match);
+  $('lmail').addEventListener('input', pill);
+  addEventListener('resize', thread);
+  Kit.chrome('');
+  // the sim opens with a letter half written, so the card shows
+  const demo = new URLSearchParams(location.search).get('demo');
+  if (demo !== '0') { $('lbody').value = 'Hi, I bought a 10 pack last week and haven’t used any credits. Can I get a refund?'; }
+  match();
+  Kit.start();
+}
+</script>
+</body>
+</html>

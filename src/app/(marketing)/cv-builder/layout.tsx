@@ -46,7 +46,6 @@ const jsonLd = {
   featureList: [
     "One-column layout with standard section headings",
     "Live ATS score from 19 rule-based checks",
-    "AI suggestions for bullets, skills and a summary",
     "Accent colors",
     "PDF download with a free account",
   ],

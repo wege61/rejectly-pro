@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejectly · Resume builder</title>
+<meta name="claude:search" content="Rejectly resume builder simulation: an empty page with the cursor in the name and an example written in grey on every line; drop your old resume to fill it; one look that always fits one page; red pen notes in the margin as an ATS reads it; the PDF is free with no account, and the paid step is fitting it to a job.">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* the page is the tool: no form, no steps, no looks to choose, nothing to read first */
+.bar { grid-template-columns: 1fr auto; }
+.bar .rt a.aux { font: 500 14.5px var(--ui); color: var(--ink-2); }
+
+.bd { position: relative; max-width: 1240px; margin: 0 auto; padding: 96px 32px 170px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; align-items: start; }
+.marg { position: relative; min-height: 100%; }
+.marg h1 { position: sticky; top: 112px; margin: 18px 0 0; font: 700 34px/1.08 var(--ui); letter-spacing: -.035em; transition: opacity .5s, transform .6s var(--ease); }
+.marg h1.gone { opacity: 0; transform: translateY(-10px); pointer-events: none; }
+.col { min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.zoom { width: 816px; }
+
+/* US letter at 96dpi: what you see is the PDF */
+.doc { position: relative; width: 816px; min-height: 1056px; padding: 64px 72px; background: #fff; box-shadow: var(--sheet-sh); font: 400 13.5px/1.5 var(--doc); color: #1b1c1f; --gap: 18px; }
+.doc[data-d="1"] { font-size: 12.8px; line-height: 1.42; padding: 52px 64px; --gap: 13px; }
+.doc[data-d="2"] { font-size: 12px; line-height: 1.36; padding: 44px 56px; --gap: 9px; }
+.doc [contenteditable] { outline: none; border-radius: 2px; transition: background .2s; min-width: 1ch; }
+.doc [contenteditable]:focus { background: rgba(47,123,255,.06); box-shadow: 0 0 0 3px rgba(47,123,255,.06); }
+.doc [data-ph]:empty::before { content: attr(data-ph); color: #B9BBC1; pointer-events: none; }
+.doc .nm { display: block; font-size: 2.15em; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; }
+.doc .ct { margin-top: 6px; color: #4d4f55; }
+.doc .ct [data-k] { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+.doc { overflow-wrap: anywhere; }
+.doc .sep { color: #b0b2b8; margin: 0 .45em; }
+.doc .rule { height: 1.5px; margin: var(--gap) 0 0; background: #1b1c1f; }
+.doc section { margin-top: var(--gap); }
+.doc h2 { margin: 0 0 7px; padding-bottom: 3px; border-bottom: .8px solid #1b1c1f; font-size: .9em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.doc .en { position: relative; margin-top: 8px; }
+.doc .en:first-of-type { margin-top: 0; }
+.doc .r1 { display: flex; justify-content: space-between; gap: 16px; font-weight: 700; }
+.doc .r1 .dt { font-weight: 400; color: #4d4f55; white-space: nowrap; }
+.doc .r2 { color: #4d4f55; }
+.doc ul { margin: 3px 0 0; padding: 0 0 0 16px; }
+.doc li { margin: 1px 0; padding-left: 2px; }
+.doc li::marker { color: #888; }
+.doc .more { display: inline-block; margin-top: 6px; padding: 0; border: 0; background: none; font: 400 12.5px var(--ui); color: var(--ink-3); cursor: pointer; opacity: 0; transition: opacity .2s; }
+.doc section:hover .more, .doc section:focus-within .more { opacity: 1; }
+.doc .more:hover { color: var(--ink); }
+.doc .add { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 4px 18px; font: 400 13px var(--ui); color: var(--ink-3); }
+.doc .add button { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.doc .add button:hover { color: var(--ink); }
+
+.under { margin-top: 18px; display: flex; gap: 22px; font-size: 13px; color: var(--ink-3); }
+.under button { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(13,14,16,.2); }
+.under .two { color: var(--pencil); font: 400 17px var(--hand); text-decoration: none; }
+
+/* red pen in the margin, tied to its line */
+.fn { position: absolute; left: 0; right: 10px; font: 400 18px/1.22 var(--hand); color: var(--pen); transition: top .35s var(--ease), opacity .4s; animation: n-in .45s var(--ease) both; }
+.fn b { display: block; font-weight: 700; }
+.fn span { display: block; font-size: 16px; color: var(--pen-ink); }
+.fn.pencil { color: var(--pencil); }
+.fn.pencil span { color: #6a6e76; }
+.fn.x b, .fn.x span { text-decoration: line-through; text-decoration-thickness: 2px; }
+.fn.x { opacity: .55; }
+@keyframes n-in { from { opacity: 0; transform: translateX(-8px); } }
+svg.thr { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+svg.thr path { fill: none; stroke: var(--pen); stroke-width: 1.4; stroke-linecap: round; opacity: .75; }
+svg.thr path.pencil { stroke: var(--pencil); }
+
+/* bring your old one: drop it anywhere */
+.drop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(243,243,240,.82); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 700 clamp(34px, 5vw, 64px)/1 var(--ui); letter-spacing: -.04em; opacity: 0; pointer-events: none; transition: opacity .2s; }
+body.over .drop { opacity: 1; }
+.doc.filling [contenteditable] { animation: fill .5s var(--ease) both; }
+@keyframes fill { from { opacity: 0; filter: blur(3px); } }
+
+/* the pill */
+.pill .btn:disabled { opacity: .35; cursor: default; }
+.pill .note { color: var(--pen); font-family: var(--hand); font-size: 17px; line-height: 1.2; }
+.pill .note small, .pill .tx.note small { display: block; color: var(--pen-ink); font-family: var(--hand); font-size: 15px; }
+
+/* narrower than the margin needs: the red pen underlines the line, and the pill says why */
+@media (max-width: 999px) {
+  .bd { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 88px 20px 160px; }
+  .marg { min-height: 0; }
+  .marg h1 { position: static; margin: 4px 0 0; font-size: 28px; }
+  .marg .fn, svg.thr { display: none; }
+  .doc .flag { text-decoration: underline wavy var(--pen); text-decoration-thickness: 1.3px; text-underline-offset: 3px; text-decoration-skip-ink: none; }
+  .doc .flag.pencil { text-decoration-style: dotted; text-decoration-color: var(--pencil); text-decoration-thickness: 1.5px; }
+}
+/* a phone: the page reflows at a size you can type on; the PDF is still the letter page */
+@media (max-width: 600px) {
+  .bd { padding: 80px 12px 150px; }
+  .marg h1 { padding: 0 6px; font-size: 26px; }
+  .zoom { width: 100% !important; zoom: 1 !important; }
+  .doc, .doc[data-d] { width: 100%; min-height: 0; padding: 30px 20px 34px; font-size: 15px; line-height: 1.5; --gap: 18px; }
+  .doc .nm { font-size: 1.75em; }
+  .doc .r1 { flex-direction: column; gap: 0; }
+  .doc .more { opacity: 1; }
+  .under { padding: 0 6px; }
+}
+@media print {
+  @page { size: letter; margin: 0; }
+  html, body { background: #fff; }
+  .bar, .pill, .marg, .under, .drop, svg.thr, .doc .more, .doc .add { display: none !important; }
+  .bd { display: block; padding: 0; max-width: none; }
+  .zoom { width: auto !important; zoom: 1 !important; }
+  .doc { box-shadow: none; width: 8.5in; min-height: 11in; }
+  .doc [data-ph]:empty::before { content: none; }
+  .doc [contenteditable]:focus { background: none; box-shadow: none; }
+  .doc .flag { text-decoration: none; }
+  .doc .sep.off { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="bar" id="bar"><a class="mark" href="home.html">Rejectly<i></i></a><span class="rt"><a class="aux" href="login.html">Log in</a></span></header>
+
+<main class="bd" id="bd">
+  <aside class="marg" id="marg" aria-label="What an ATS would trip on"><h1 id="h1">Write over the grey.</h1></aside>
+  <div class="col">
+    <div class="zoom" id="zoom"><article class="doc" id="doc" aria-label="Your resume"></article></div>
+    <div class="under" id="under"></div>
+  </div>
+  <svg class="thr" id="thr" aria-hidden="true"></svg>
+</main>
+<div class="drop" aria-hidden="true">Drop it anywhere.</div>
+<input type="file" id="file" accept=".pdf,.doc,.docx" hidden>
+
+<script src="kit.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const KEY = 'rj-sim-builder';
+  const wide = () => innerWidth >= 1000, phone = () => innerWidth <= 600;
+
+  // Maya is the example, written in grey on every empty line; the second of anything gets plain hints
+  const EX = {
+    name: 'Maya Chen', email: 'maya.chen@mail.com', phone: '(555) 014-2290', city: 'Lakeside, CA', link: 'linkedin.com/in/mayachen',
+    edu: [{ school: 'Lakeside University', degree: 'B.S. Economics', date: 'May 2026' }],
+    exp: [{ title: 'Data Analyst Intern', org: 'Halden Analytics', place: 'Lakeside, CA', dates: 'June 2026 – August 2026', bullets: ['Built weekly sales reports in Tableau for a team of 8', 'Cleaned 12,000 CRM records and removed 900 duplicates'] }],
+    skills: 'SQL, Python, Tableau, Excel',
+  };
+  const HINT = { school: 'School', degree: 'Degree', date: 'When', title: 'Role', org: 'Where', place: 'City', dates: 'From – to', bullet: 'What you did, with a number' };
+  const blank = () => ({ name: '', email: '', phone: '', city: '', link: '', edu: [{ school: '', degree: '', date: '' }], exp: [{ title: '', org: '', place: '', dates: '', bullets: [''] }], skills: '', extra: [] });
+  // what "your old resume" reads as in the sim: Maya's, with the three things an ATS trips on
+  const IMPORTED = {
+    name: 'Maya Chen', email: 'maya.chen@mail.com', phone: '(555) 014-2290', city: 'Lakeside, CA', link: 'linkedin.com/in/mayachen',
+    edu: [{ school: 'Lakeside University', degree: 'B.S. Economics', date: 'May 2026' }],
+    exp: [
+      { title: 'Data Analyst Intern', org: 'Halden Analytics', place: 'Lakeside, CA', dates: '6/2026 - 8/2026', bullets: ['Helped build weekly sales reports in Tableau for a team of 8', 'Responsible for data entry for the CRM'] },
+      { title: 'Marketing Society Volunteer', org: 'Lakeside University', place: 'Lakeside, CA', dates: 'September 2024 – May 2026', bullets: ['Ran the society’s social media accounts and planned the posting calendar'] },
+    ],
+    skills: 'SQL, Python, Tableau, Excel', extra: [],
+  };
+
+  let S = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || blank(); } catch (e) { return blank(); } })();
+  if (new URLSearchParams(location.search).has('reset')) S = blank();
+  const touched = new Set(JSON.parse(localStorage.getItem(KEY + '-t') || '[]'));
+  let downloaded = false, importing = false, focusKey = '';
+
+  /* ---------------- the page ---------------- */
+  const f = (key, val, ph, cls, tag) => '<' + (tag || 'span') + ' class="' + (cls || '') + '" contenteditable="plaintext-only" spellcheck="true" data-k="' + key + '" data-ph="' + esc(ph) + '">' + esc(val) + '</' + (tag || 'span') + '>';
+  function render(focus) {
+    const ex = (arr, i, k) => (arr[i] && arr[i][k]) || HINT[k];
+    let h = f('name', S.name, EX.name, 'nm', 'div') +
+      '<div class="ct">' + ['email', 'phone', 'city', 'link'].map((k, i) => (i ? '<span class="sep">·</span>' : '') + f(k, S[k], EX[k])).join('') + '</div><div class="rule"></div>';
+    h += '<section data-s="edu"><h2>Education</h2>' + S.edu.map((e, i) =>
+      '<div class="en"><div class="r1">' + f('edu.' + i + '.school', e.school, ex(EX.edu, i, 'school')) + f('edu.' + i + '.date', e.date, ex(EX.edu, i, 'date'), 'dt') + '</div>' +
+      '<div class="r2">' + f('edu.' + i + '.degree', e.degree, ex(EX.edu, i, 'degree')) + '</div></div>').join('') +
+      '<button class="more" type="button" data-more="edu">+ another school</button></section>';
+    const entries = (sec, label, arr, exArr) => '<section data-s="' + sec + '"><h2>' + label + '</h2>' + arr.map((e, i) =>
+      '<div class="en"><div class="r1">' + f(sec + '.' + i + '.title', e.title, ex(exArr, i, 'title')) + f(sec + '.' + i + '.dates', e.dates, ex(exArr, i, 'dates'), 'dt') + '</div>' +
+      '<div class="r2">' + f(sec + '.' + i + '.org', e.org, ex(exArr, i, 'org')) + '<span class="sep">·</span>' + f(sec + '.' + i + '.place', e.place, ex(exArr, i, 'place')) + '</div>' +
+      '<ul>' + e.bullets.map((b, j) => f(sec + '.' + i + '.b.' + j, b, (exArr[i] && exArr[i].bullets[j]) || HINT.bullet, '', 'li')).join('') + '</ul></div>').join('') +
+      '<button class="more" type="button" data-more="' + sec + '">+ another</button></section>';
+    h += entries('exp', 'Experience', S.exp, EX.exp);
+    S.extra.forEach((x) => { if (x.kind === 'list') h += entries(x.id, x.label, x.items, []); else h += '<section data-s="' + x.id + '"><h2>' + esc(x.label) + '</h2>' + f(x.id + '.line', x.line, x.ph, '', 'div') + '</section>'; });
+    h += '<section data-s="skills"><h2>Skills</h2>' + f('skills', S.skills, EX.skills, '', 'div') + '</section>';
+    const can = [['projects', 'Projects', 'list'], ['leadership', 'Leadership', 'list'], ['languages', 'Languages', 'line'], ['certs', 'Certifications', 'line']].filter((c) => !S.extra.some((x) => x.id === c[0]));
+    if (can.length) h += '<div class="add">' + can.map((c) => '<button type="button" data-addsec="' + c.join('|') + '">+ ' + c[1] + '</button>').join('') + '</div>';
+    $('doc').innerHTML = h;
+    $('under').innerHTML = filled() ? '<button type="button" id="choose">Bring your old resume</button><button type="button" id="over">Start over</button>' : '';
+    if ($('choose')) $('choose').onclick = () => $('file').click();
+    if ($('over')) $('over').onclick = () => { S = blank(); touched.clear(); downloaded = false; save(); render('name'); };
+    seps();
+    if (focus) { const el = $('doc').querySelector('[data-k="' + focus + '"]'); if (el) { el.focus({ preventScroll: true }); caretEnd(el); } }
+    fit(); check();
+  }
+  const caretEnd = (el) => { const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+  // a dot between two things only when both are there (the example shows them all)
+  function seps() {
+    document.querySelectorAll('.ct, .r2').forEach((row) => {
+      row.querySelectorAll('.sep').forEach((s) => { const a = s.previousElementSibling, b = s.nextElementSibling; s.classList.toggle('off', !(a.textContent.trim() && b.textContent.trim())); });
+    });
+  }
+
+  /* ---------------- reading what you type ---------------- */
+  function setVal(k, v) {
+    const p = k.split('.');
+    if (p.length === 1) S[k] = v;
+    else if (p[0] === 'edu' || p[0] === 'exp') { const e = S[p[0]][+p[1]]; if (p[2] === 'b') e.bullets[+p[3]] = v; else e[p[2]] = v; }
+    else { const x = S.extra.find((x) => x.id === p[0]); if (!x) return; if (x.kind === 'line') x.line = v; else { const e = x.items[+p[1]]; if (p[2] === 'b') e.bullets[+p[3]] = v; else e[p[2]] = v; } }
+  }
+  const list = (sec) => sec === 'edu' || sec === 'exp' ? S[sec] : (S.extra.find((x) => x.id === sec) || {}).items;
+  const filled = () => !!S.name.trim();
+  function save() { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(KEY + '-t', JSON.stringify([...touched])); }
+
+  $('doc').addEventListener('input', (e) => {
+    const k = e.target.dataset.k; if (!k) return;
+    setVal(k, e.target.textContent.replace(/\n/g, ' '));
+    if (k === 'name') $('h1').classList.toggle('gone', filled());
+    seps(); save(); fit(); check(true);
+  });
+  $('doc').addEventListener('focusin', (e) => { focusKey = e.target.dataset.k || ''; pill(); });
+  // a line is read once you've finished it
+  $('doc').addEventListener('focusout', (e) => { const k = e.target.dataset.k; if (k === focusKey) focusKey = ''; if (k && e.target.textContent.trim()) { touched.add(k); save(); } check(); });
+  $('doc').addEventListener('keydown', (e) => {
+    const el = e.target, k = el.dataset.k; if (!k) return;
+    const p = k.split('.');
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (el.tagName === 'LI') {
+        // Enter: a new line under this one. Enter on an empty last line: the next role.
+        const arr = list(p[0]), en = arr[+p[1]], j = +p[3];
+        if (!el.textContent.trim() && j === en.bullets.length - 1 && j > 0) { en.bullets.splice(j, 1); arr.splice(+p[1] + 1, 0, { title: '', org: '', place: '', dates: '', bullets: [''] }); save(); render(p[0] + '.' + (+p[1] + 1) + '.title'); return; }
+        touched.add(k); en.bullets.splice(j + 1, 0, ''); save(); render(p[0] + '.' + p[1] + '.b.' + (j + 1)); return;
+      }
+      // anywhere else, Enter moves on
+      const all = [...$('doc').querySelectorAll('[data-k]')], i = all.indexOf(el);
+      if (el.textContent.trim()) touched.add(k);
+      if (all[i + 1]) { all[i + 1].focus(); caretEnd(all[i + 1]); }
+      check();
+    }
+    if (e.key === 'Backspace' && el.tagName === 'LI' && !el.textContent) {
+      const en = list(p[0])[+p[1]], j = +p[3];
+      if (en.bullets.length > 1) { e.preventDefault(); en.bullets.splice(j, 1); touched.delete(k); save(); render(p[0] + '.' + p[1] + '.b.' + Math.max(0, j - 1)); }
+    }
+  });
+  $('doc').addEventListener('click', (e) => {
+    const m = e.target.closest('[data-more]'), a = e.target.closest('[data-addsec]');
+    if (m) { const sec = m.dataset.more, arr = list(sec); arr.push(sec === 'edu' ? { school: '', degree: '', date: '' } : { title: '', org: '', place: '', dates: '', bullets: [''] }); save(); render(sec + '.' + (arr.length - 1) + (sec === 'edu' ? '.school' : '.title')); }
+    if (a) { const [id, label, kind] = a.dataset.addsec.split('|'); S.extra.push(kind === 'list' ? { id, label, kind, items: [{ title: '', org: '', place: '', dates: '', bullets: [''] }] } : { id, label, kind, line: '', ph: id === 'languages' ? 'English (native), Spanish (conversational)' : 'Google Data Analytics Certificate, 2025' }); save(); render(id + (kind === 'list' ? '.0.title' : '.line')); }
+  });
+  $('doc').addEventListener('paste', (e) => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').replace(/\s*\n\s*/g, ' ')); });
+
+  /* ---------------- one page, always: it tightens itself before it would spill ---------------- */
+  function fit() {
+    const d = $('doc'), col = $('zoom').parentElement;
+    if (phone()) { d.dataset.d = 0; $('zoom').style.zoom = 1; return; }
+    $('zoom').style.zoom = Math.min(1, col.clientWidth / 816).toFixed(3);
+    for (let n = 0; n <= 2; n++) { d.dataset.d = n; if (d.scrollHeight <= 1056) break; }
+  }
+
+  /* ---------------- the ATS, reading as you go ---------------- */
+  const WEAK = /^(helped|assisted|handled|responsible for|worked on|duties included|tasked with|participated in)\b/i;
+  const DATE = /^((jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.? \d{4}|\d{4}|present)$/i;
+  function rules() {
+    const n = [];
+    const on = (k, ok, kind, b, s) => { if (!ok) n.push({ k, kind, b, s }); };
+    if (S.name.trim()) {
+      on('name', /\S+\s+\S+/.test(S.name.trim()), 'pen', 'Your full name.', 'First and last, the way you sign forms.');
+      on('email', /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(S.email.trim()), 'pen', 'No email an ATS can find.', 'Recruiters reply to the email on the page.');
+      if (!S.phone.trim()) on('phone', false, 'pencil', 'A phone number?', 'Most forms ask for one anyway.');
+      else on('phone', (S.phone.match(/\d/g) || []).length >= 7, 'pen', 'That isn’t a phone number.', 'An ATS reads the digits.');
+    }
+    S.edu.forEach((e, i) => {
+      if (!e.school.trim()) return;
+      const k = 'edu.' + i + '.date';
+      if (!e.date.trim()) on(k, false, 'pencil', 'When?', 'The month and year you finish is enough.');
+      else on(k, e.date.split(/\s*[–—-]\s*/).every((x) => DATE.test(x.trim()) || /^expected\b/i.test(x.trim())), 'pen', 'Write it as May 2026.', 'An ATS can’t place a date it can’t read.');
+    });
+    const roles = (sec, arr) => arr.forEach((e, i) => {
+      if (!(e.title.trim() || e.org.trim())) return;
+      const ds = e.dates.split(/\s*[–—-]\s*/).filter(Boolean);
+      on(sec + '.' + i + '.dates', e.dates.trim(), 'pen', 'No dates.', 'An ATS sorts your roles by them.');
+      if (e.dates.trim()) on(sec + '.' + i + '.dates', ds.every((x) => DATE.test(x.trim())), 'pen', 'Write it as June 2026.', 'Some ATS read 6/2026 as nothing.');
+      e.bullets.forEach((b, j) => {
+        const t = b.trim(), k = sec + '.' + i + '.b.' + j; if (!t) return;
+        if (t.split(/\s+/).length < 3) return on(k, false, 'pen', 'Say what you did.', 'A full line: what, for whom, how much.');
+        on(k, !WEAK.test(t), 'pen', '“' + t.split(/\s+/).slice(0, t.match(/^responsible for|^worked on|^duties included|^tasked with|^participated in/i) ? 2 : 1).join(' ') + '” hides what you did.', 'Start with what you did: Built, Cleaned, Led.');
+        if (!WEAK.test(t)) on(k, !/^(i|my)\b/i.test(t), 'pen', 'Drop the “I”.', 'Every line is about you already.');
+        if (!WEAK.test(t) && !/^(i|my)\b/i.test(t)) on(k, /\d/.test(t), 'pencil', 'How many? How much?', 'A number makes a line land.');
+        on(k, t.length <= 190, 'pen', 'Two lines at most.', 'Long lines get skimmed, then skipped.');
+      });
+    });
+    roles('exp', S.exp);
+    S.extra.filter((x) => x.kind === 'list').forEach((x) => roles(x.id, x.items));
+    if (S.name.trim() && S.exp.some((e) => e.title.trim())) on('skills', S.skills.trim(), 'pen', 'No skills line.', 'Most ATS filters search this line first.');
+    return n;
+  }
+  let shown = [], crossed = {};
+  function check(typing) {
+    const all = rules();
+    // a note waits until you've finished its line; while you type in a flagged line, the note stays until it's fixed
+    const live = all.filter((x) => touched.has(x.k) || ['email', 'phone', 'skills'].includes(x.k) && touched.has('name') && S.exp.some((e) => e.bullets.some((b) => b.trim())));
+    const before = new Set(shown.map((x) => x.k + x.b));
+    for (let i = live.length - 1; i >= 0; i--) if (live[i].k === focusKey && !before.has(live[i].k + live[i].b)) live.splice(i, 1);
+    const keys = new Set(live.map((x) => x.k + x.b));
+    shown.forEach((x) => { if (!keys.has(x.k + x.b) && !all.some((y) => y.k === x.k && y.b === x.b)) { crossed[x.k + x.b] = { ...x, until: performance.now() + 1600 }; } });
+    shown = live;
+    document.querySelectorAll('.doc .flag').forEach((el) => el.classList.remove('flag', 'pencil'));
+    shown.forEach((x) => { const el = $('doc').querySelector('[data-k="' + x.k + '"]'); if (el) el.classList.add('flag'), x.kind === 'pencil' && el.classList.add('pencil'); });
+    margin();
+    pill();
+  }
+  // the margin: each note at the height of its line, never on top of another, with a pen line to it
+  const notes = new Map();
+  function margin() {
+    const mg = $('marg'); $('thr').innerHTML = '';
+    if (!wide()) { notes.forEach((n) => n.remove()); notes.clear(); return; }
+    const now = performance.now(), base = $('bd').getBoundingClientRect(), mr = mg.getBoundingClientRect();
+    const items = shown.map((x) => ({ ...x, x: false })).concat(Object.values(crossed).filter((c) => c.until > now).map((c) => ({ ...c, x: true })));
+    const keep = new Set();
+    let floor = 0;
+    items.map((x) => ({ x, el: $('doc').querySelector('[data-k="' + x.k + '"]') })).filter((o) => o.el).sort((a, b) => a.el.getBoundingClientRect().top - b.el.getBoundingClientRect().top).forEach(({ x, el }) => {
+      const id = x.k + '|' + x.b; keep.add(id);
+      let n = notes.get(id);
+      if (!n) { n = document.createElement('div'); n.innerHTML = '<b>' + esc(x.b) + '</b>' + (x.s ? '<span>' + esc(x.s) + '</span>' : ''); mg.appendChild(n); notes.set(id, n); }
+      n.className = 'fn ' + x.kind + (x.x ? ' x' : '');
+      const r = el.getBoundingClientRect(), top = Math.max(r.top - mr.top - 4, floor);
+      n.style.top = top + 'px';
+      floor = top + n.offsetHeight + 14;
+      if (x.x) return;
+      const y1 = mr.top - base.top + top + 12, x1 = mr.right - base.left - 4, x2 = $('doc').getBoundingClientRect().left - base.left + parseFloat(getComputedStyle($('doc')).paddingLeft) * (+$('zoom').style.zoom || 1) - 10, y2 = r.top - base.top + Math.min(r.height, 18) / 2 + 1;
+      $('thr').insertAdjacentHTML('beforeend', '<path class="' + x.kind + '" d="' + Kit.rough.line(x1, y1, x2, y2, (x.k.length * 7) % 97, .04) + '"/>');
+    });
+    notes.forEach((n, id) => { if (!keep.has(id)) { n.remove(); notes.delete(id); } });
+    if (Object.values(crossed).some((c) => c.until > now)) { clearTimeout(margin.t); margin.t = setTimeout(() => { crossed = {}; margin(); }, 1700); }
+  }
+
+  /* ---------------- the pill ---------------- */
+  function pill() {
+    if (importing) return;
+    const here = shown.find((x) => x.k === focusKey);
+    if (!wide() && here) return Kit.pill('n' + here.k + here.b, '<span class="tx note"><b>' + esc(here.b) + '</b><small>' + esc(here.s || '') + '</small></span>');
+    if (downloaded) return Kit.pill('dl', '<span class="tx"><b>Downloaded. No account, no watermark.</b><small>Got a job in mind? We’ll fit this resume to it, $2 a job.</small></span><a class="btn" href="login.html#signup">Fit it to a job</a>');
+    if (!filled()) return Kit.pill('empty', '<span class="tx"><b>Type over the grey.</b><small>Or bring the resume you have; it fills the page.</small></span><button class="btn two" type="button" id="pchoose">Bring yours</button>');
+    const pens = shown.filter((x) => x.kind === 'pen').length;
+    Kit.pill('w' + pens, '<span class="tx"><b>' + (pens ? (pens === 1 ? 'One red note.' : pens + ' red notes.') : S.exp.some((e) => e.bullets.some((b) => b.trim())) ? 'Nothing an ATS would trip on.' : 'It saves as you type.') + '</b><small>' + (pens ? 'Fix them, or download it as it is.' : 'The PDF is free. No account.') + '</small></span><button class="btn" type="button" id="dl">Download PDF</button>');
+  }
+  document.addEventListener('click', (e) => {
+    if (e.target.id === 'pchoose') $('file').click();
+    if (e.target.id === 'dl') {
+      downloaded = true; pill();
+      if (!navigator.webdriver) setTimeout(() => print(), 60);
+    }
+  });
+
+  /* ---------------- bring your old one ---------------- */
+  function bring(name) {
+    importing = true;
+    Kit.pill('imp', '<span class="tx"><b>Reading ' + esc(name || 'your resume') + '…</b><small>The way an ATS does. In this sim every file reads as Maya’s.</small></span><span class="bar2"><i id="ib"></i></span>');
+    const t0 = performance.now();
+    const go = () => { const a = Math.min(1, (performance.now() - t0) / 1300), b = $('ib'); if (b) b.style.setProperty('--r', Kit.out(a)); if (a < 1) return requestAnimationFrame(go);
+      S = JSON.parse(JSON.stringify(IMPORTED)); touched.clear();
+      importing = false; downloaded = false;
+      render(); $('doc').classList.add('filling'); setTimeout(() => $('doc').classList.remove('filling'), 700);
+      $('doc').querySelectorAll('[data-k]').forEach((el) => { if (el.textContent.trim()) touched.add(el.dataset.k); });
+      $('h1').classList.add('gone'); save(); check();
+    };
+    requestAnimationFrame(go);
+  }
+  $('file').addEventListener('change', (e) => { const fl = e.target.files[0]; if (fl) bring(fl.name); e.target.value = ''; });
+  let depth = 0;
+  addEventListener('dragenter', (e) => { e.preventDefault(); depth++; document.body.classList.add('over'); });
+  addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; document.body.classList.remove('over'); } });
+  addEventListener('dragover', (e) => e.preventDefault());
+  addEventListener('drop', (e) => { e.preventDefault(); depth = 0; document.body.classList.remove('over'); const fl = e.dataTransfer.files[0]; bring(fl ? fl.name : ''); });
+
+  addEventListener('resize', () => { fit(); margin(); pill(); });
+  if (new URLSearchParams(location.search).get('demo') === 'import') setTimeout(() => bring('Maya_Chen_Resume.pdf'), 300);
+
+  $('h1').classList.toggle('gone', filled());
+  render(filled() ? '' : 'name');
+  Kit.start();
+}
+</script>
+</body>
+</html>

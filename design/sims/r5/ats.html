@@ -11,7 +11,8 @@
 /* the glass: what an ATS reads, under it. Scrolling moves it down the page; so does your finger. */
 .gl .stage { height: 100%; max-width: 1240px; margin: 0 auto; padding: 84px 32px 110px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 56px; align-items: center; }
 .gl .lede { max-width: 440px; }
-.sh { position: relative; touch-action: pan-y; cursor: grab; }
+.sh { position: relative; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.sh2 { -webkit-user-select: none; user-select: none; }
 .sh:active { cursor: grabbing; }
 .pg { position: absolute; left: 0; top: 0; width: 640px; height: 828px; transform-origin: 0 0; background: #fff; box-shadow: var(--sheet-sh); overflow: hidden; }
 .pg .x { background: #fff; clip-path: circle(var(--r, 120px) at var(--lx, 50%) var(--ly, 20%)); }
@@ -128,7 +129,7 @@ body.over .slot { border-color: var(--hl-ink); background: rgba(47,123,255,.05);
   $('sh').addEventListener('pointerdown', (e) => {
     const r = $('sh').getBoundingClientRect(), move = (ev) => { man = 1; lensAt((ev.clientX - r.left) / S, (ev.clientY - r.top) / S); };
     if (e.pointerType !== 'mouse') { const lr = $('lens').getBoundingClientRect(); if (Math.hypot(e.clientX - (lr.left + lr.width / 2), e.clientY - (lr.top + lr.height / 2)) > 130) return; }
-    move(e); $('sh').setPointerCapture(e.pointerId);
+    e.preventDefault(); move(e); $('sh').setPointerCapture(e.pointerId);
     const up = () => { $('sh').removeEventListener('pointermove', move); $('sh').removeEventListener('pointerup', up); };
     $('sh').addEventListener('pointermove', move); $('sh').addEventListener('pointerup', up);
   });

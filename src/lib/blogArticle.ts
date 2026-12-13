@@ -1,4 +1,4 @@
-import DOMPurify from "isomorphic-dompurify";
+import { sanitizeHtml } from "./sanitizeHtml";
 
 /*
  * Prepares a guide's HTML on the server: every h2/h3 gets a stable id (an
@@ -48,5 +48,5 @@ export function prepareArticle(content: string, title: string): { html: string; 
     return `<img${a}>`;
   });
 
-  return { html: DOMPurify.sanitize(html, { ADD_ATTR: ["target", "loading", "decoding"] }), sections };
+  return { html: sanitizeHtml(html), sections };
 }
